@@ -4,7 +4,7 @@
 
 ## Completed groundwork
 
-- Reviewed the [assignment](../Assignment.pdf), studied levels 1–15 and played 6–15 on Android. [Observations](../Quack-Sort-Observations.md) distinguish evidence from proposals.
+- Reviewed the [assignment](Assignment.pdf), studied levels 1–15 and played 6–15 on Android. [Observations](../Quack-Sort-Observations.md) distinguish evidence from proposals.
 - Produced original models, shared atlas, three- and six-box previews and verified 15 FBX imports. M1 chose Stitched Together. Its model is due in M4.
 - Agreed on a scene-independent session, explicit time, Unity presentation and passive MVP views. Completed the [Stitch design handoff](UI.md). Unity presentation and device verification remain ahead.
 - M1 approved the [architecture](ARCHITECTURE.md), resolved I-01 and I-03 and defined the [I-04 tests](M2_HANDOFF.md). Later-level obstacle overlap remains unverified.

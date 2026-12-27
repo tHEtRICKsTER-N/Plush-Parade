@@ -18,7 +18,7 @@ A portrait mobile puzzle set in a toy packing workshop. Tap a box to send plush 
 | [Architecture](ARCHITECTURE.md) | Approved contracts, ownership, timing and verification |
 | [Architecture agreement](ARCHITECTURE_HANDOFF.md) | Historical foundation before M1 |
 
-Read the [assignment](../Assignment.pdf) for the submission requirements. The [gameplay research](../Quack-Sort-Observations.md) distinguishes firsthand observations from walkthroughs. Keep both at the repository root so existing links continue to work.
+Read the [assignment](Assignment.pdf) for the submission requirements. The [gameplay research](../Quack-Sort-Observations.md) distinguishes firsthand observations from walkthroughs.
 
 ## Working agreements
 

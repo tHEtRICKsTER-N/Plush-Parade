@@ -14,7 +14,7 @@ I have three years of Unity development experience. This technical assignment ex
 
 Before designing, read:
 
-- Assignment.pdf
+- docs/Assignment.pdf
 - Quack-Sort-Observations.md
 - docs/README.md
 - docs/PLAN.md
