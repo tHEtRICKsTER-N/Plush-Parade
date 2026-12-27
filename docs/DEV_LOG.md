@@ -56,3 +56,9 @@ Record the date, milestone, files changed, decisions, checks actually run, unres
 - Two initial fixture failures exposed valid extra collections. Kept a different group at the departure port to test scattered vacancies and separated simultaneous crossings to test a collection that leaves a stitch unaffordable. Both passed after correcting the fixtures.
 - Ran `graphify update Packages/com.plushparade.core --no-cluster` with GRAPHIFY_OUT set to the absolute workspace path for `graphify-out/m2`. Graphify reported 193 nodes and 455 edges. Checked GameSession links to GameState, BoxState, GameEvent and test construction against source. Compared Graphify's SampleScene findings with all three saved script GUIDs and installed metadata and declarations for Volume, UniversalAdditionalCameraData and UniversalAdditionalLightData. No gameplay scene reference.
 - M3 remains pending. No levels, runtime coordination, presentation, art changes or device checks in M2. I-04 still needs layout timing measurements.
+
+## 010 · 2026-12-27 · Playable campaign
+
+- Added the Parade scene, assets, layout tooling, GameSession coordinator, animation, HUD and replays. Preserved Core. Live Blender MCP rendered three result portraits.
+- Verified 30 Core and 13 Runtime Edit Mode tests. Played three wins, a blocked loss, restart and a fresh run via Unity CLI. See [play instructions and waits](PLAY.md) for I-04 and I-06.
+- Checked Graphify dependencies against source and scene GUIDs. Fixed inner clearance, bend spacing and Play Mode teardown. Mobile testing remains open.

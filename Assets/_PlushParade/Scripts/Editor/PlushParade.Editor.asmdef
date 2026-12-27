@@ -1,0 +1,5 @@
+{
+    "name": "PlushParade.Editor",
+    "references": ["PlushParade.Core", "PlushParade.Runtime", "UnityEngine.UI"],
+    "includePlatforms": ["Editor"]
+}

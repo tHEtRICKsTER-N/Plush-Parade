@@ -40,3 +40,7 @@ Open [PlushParade.blend](../Art/Blender/PlushParade.blend) and select the Edit �
 ## UI reference material
 
 [Design inventory and credits](UI.md) · [Button studies](UI/ButtonSprites/) · [Guidance](UI/Guidance.png). Review images and transparent button studies live under docs/UI, outside Unity. Use T01 and B02 for level wins, T01–T02, T04 and C01 for loss and T01–T06 with B02 for the proposed finale. Dedicated Blender renders, obstacle art and production UI import remain M4/M7 work.
+
+## Playable campaign
+
+[Integration and credits](PLAY.md) supersede the pending UI notes above. The scene uses the original toys, boxes and belt, rescaled platform instances and a dynamic outlined thread. Live Blender MCP produced Packed, NoRoom and Parade from the original collections. The Blender source is unchanged.

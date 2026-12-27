@@ -1,0 +1,50 @@
+{
+  "level": 2,
+  "bound": 86,
+  "taps": [
+    {
+      "tick": 0,
+      "box": "E"
+    },
+    {
+      "tick": 2,
+      "box": "D"
+    },
+    {
+      "tick": 4,
+      "box": "C"
+    },
+    {
+      "tick": 6,
+      "box": "B"
+    },
+    {
+      "tick": 10,
+      "box": "C"
+    },
+    {
+      "tick": 14,
+      "box": "A"
+    },
+    {
+      "tick": 14,
+      "box": "E"
+    },
+    {
+      "tick": 22,
+      "box": "C"
+    },
+    {
+      "tick": 32,
+      "box": "E"
+    },
+    {
+      "tick": 46,
+      "box": "D"
+    },
+    {
+      "tick": 56,
+      "box": "D"
+    }
+  ]
+}

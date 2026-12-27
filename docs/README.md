@@ -1,5 +1,7 @@
 # Plush Parade
 
+**[Play the campaign and edit levels](PLAY.md)** · Open Assets/_PlushParade/Scenes/Parade.unity and press Play. Earlier milestone prompts below are historical.
+
 A portrait mobile puzzle set in a toy packing workshop. Tap a box to send plush animals around a conveyor. Collect eight matching toys and watch the box wrap itself.
 
 **Next chat · M3 only** · Editable level data and validation. Read the [M2 results](M2_HANDOFF.md#verified-in-m2) and [architecture](ARCHITECTURE.md). The [Core package](../Packages/com.plushparade.core) contains the simulation and its Edit Mode tests.

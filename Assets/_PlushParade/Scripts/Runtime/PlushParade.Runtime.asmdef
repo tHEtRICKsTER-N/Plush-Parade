@@ -1,0 +1,4 @@
+{
+    "name": "PlushParade.Runtime",
+    "references": ["PlushParade.Core", "Unity.InputSystem", "UnityEngine.UI"]
+}

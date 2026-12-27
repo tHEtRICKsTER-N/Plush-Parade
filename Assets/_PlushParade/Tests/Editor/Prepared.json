@@ -1,0 +1,66 @@
+{
+  "level": 3,
+  "bound": 115,
+  "taps": [
+    {
+      "tick": 0,
+      "box": "F"
+    },
+    {
+      "tick": 1,
+      "box": "E"
+    },
+    {
+      "tick": 2,
+      "box": "D"
+    },
+    {
+      "tick": 3,
+      "box": "C"
+    },
+    {
+      "tick": 4,
+      "box": "B"
+    },
+    {
+      "tick": 5,
+      "box": "A"
+    },
+    {
+      "tick": 8,
+      "box": "B"
+    },
+    {
+      "tick": 8,
+      "box": "F"
+    },
+    {
+      "tick": 22,
+      "box": "C"
+    },
+    {
+      "tick": 27,
+      "box": "E"
+    },
+    {
+      "tick": 42,
+      "box": "B"
+    },
+    {
+      "tick": 52,
+      "box": "D"
+    },
+    {
+      "tick": 63,
+      "box": "F"
+    },
+    {
+      "tick": 73,
+      "box": "C"
+    },
+    {
+      "tick": 85,
+      "box": "A"
+    }
+  ]
+}

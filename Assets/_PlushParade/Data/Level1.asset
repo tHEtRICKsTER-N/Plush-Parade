@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b0c1432d12403d4ca0796442063cbaf, type: 3}
+  m_Name: Level1
+  m_EditorClassIdentifier: PlushParade.Runtime::PlushParade.LevelAsset
+  layout: {fileID: 3061287347885145895, guid: ae5d7c86b3b498d40b8cc62f5f590ce1, type: 3}
+  milliseconds: 180
+  boxes:
+  - id: A
+    groups:
+    - species: 1
+      count: 2
+      link: 0
+    - species: 3
+      count: 4
+      link: 0
+  - id: B
+    groups:
+    - species: 1
+      count: 2
+      link: 0
+    - species: 3
+      count: 4
+      link: 0
+  - id: C
+    groups:
+    - species: 1
+      count: 4
+      link: 0

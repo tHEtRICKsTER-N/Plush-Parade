@@ -1,0 +1,191 @@
+using System;
+using DG.Tweening;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace PlushParade
+{
+    public enum Panel { None, Pause, Won, Lost, Finale }
+    public enum Key { None, Restart, Primary, Secondary, Outside }
+
+    [Serializable]
+    public class CandyButton
+    {
+        public Image face;
+        public RectTransform content;
+        public Sprite[] frames;
+        public bool Contains(Vector2 p) => face.gameObject.activeInHierarchy &&
+            RectTransformUtility.RectangleContainsScreenPoint(face.rectTransform,p);
+        public void Pose(int frame)
+        {
+            face.sprite = frames[frame];
+            content.anchoredPosition = Vector2.up*(frame == 1 ? -9 : frame == 2 ? 12 : 9);
+        }
+    }
+
+    public sealed class HudView : MonoBehaviour
+    {
+        public RectTransform safe, bar, card, badge;
+        public Text level, meter, warning, hint, cost, title, message, primaryLabel, secondaryLabel;
+        public Image fill, shade, banner, portrait;
+        public Sprite[] portraits;
+        public RectTransform[] confetti;
+        public GameObject stripes;
+        Sequence reveal;
+        Tween pulse;
+        public CandyButton restart, primary, secondary;
+        public bool Locked { get; private set; }
+        CandyButton held;
+        Key key;
+        Tween gauge;
+        float target = -1;
+
+        public void Fit(Rect area)
+        {
+            safe.anchorMin = new Vector2(area.xMin/Screen.width,area.yMin/Screen.height);
+            safe.anchorMax = new Vector2(area.xMax/Screen.width,area.yMax/Screen.height);
+        }
+
+        public void Gauge(string value,float ratio,Color tint,string alert)
+        {
+            meter.text = value;
+            fill.color = tint;
+            stripes.SetActive(ratio >= 1);
+            if (ratio == 0)
+            {
+                gauge?.Kill();
+                target = fill.fillAmount = 0;
+            }
+            if (target != ratio)
+            {
+                target = ratio;
+                gauge?.Kill();
+                gauge = DOTween.To(()=>fill.fillAmount,v=>fill.fillAmount=v,ratio,.15f).SetId(this);
+            }
+            warning.transform.parent.gameObject.SetActive(alert.Length>0);
+            warning.text = alert;
+        }
+
+        public void Guide(string text)
+        {
+            hint.transform.parent.gameObject.SetActive(text.Length>0);
+            hint.text = text;
+        }
+
+        public void Thread(string label,Vector3 screen)
+        {
+            badge.gameObject.SetActive(label.Length>0);
+            badge.position = screen;
+            cost.text = label;
+        }
+
+        public void Flash(string text)
+        {
+            cost.text = text;
+            pulse?.Kill();
+            meter.transform.localScale = Vector3.one;
+            pulse = meter.transform.DOPunchScale(Vector3.one*.18f,.35f,3).SetId(this);
+            badge.DOKill();
+            badge.localScale = Vector3.one;
+            badge.DOPunchScale(Vector3.one*.3f,.35f,3).SetId(this);
+        }
+
+        public void Show(Panel panel,string heading,string body,string yes,string no,Color color)
+        {
+            Cancel();
+            bool open = panel != Panel.None;
+            bar.gameObject.SetActive(!open || panel == Panel.Pause);
+            shade.gameObject.SetActive(open);
+            card.gameObject.SetActive(open);
+            reveal?.Kill();
+            foreach (var bit in confetti) bit.gameObject.SetActive(false);
+            if (!open) return;
+            portrait.gameObject.SetActive(panel != Panel.Pause);
+            portrait.sprite = portraits[panel == Panel.Lost ? 1 : panel == Panel.Finale ? 2 : 0];
+            reveal = DOTween.Sequence().SetId(this).SetUpdate(true);
+            var dim = shade.color;
+            dim.a = 0;
+            shade.color = dim;
+            reveal.Insert(0,DOTween.To(()=>shade.color.a,a=>{ dim.a=a; shade.color=dim; },.47f,.16f));
+            if (panel != Panel.Pause)
+            {
+                portrait.transform.localScale = Vector3.zero;
+                reveal.Insert(.15f,portrait.transform.DOScale(1,.31f).SetEase(Ease.OutBack));
+            }
+            if (panel == Panel.Won || panel == Panel.Finale)
+            {
+                for (int i=0;i<confetti.Length;i++)
+                {
+                    var bit = confetti[i];
+                    bit.gameObject.SetActive(true);
+                    bit.localPosition = new Vector3((i*367)%1080-540,safe.rect.height*.5f+40);
+                    float duration = 1.35f+i%5*.23f;
+                    reveal.Insert(.04f*i,bit.DOLocalMoveY(-safe.rect.height*.5f-80,duration).SetEase(Ease.InSine));
+                    reveal.Insert(.04f*i,bit.DOLocalRotate(new Vector3(0,350,610),duration,RotateMode.FastBeyond360));
+                }
+            }
+            title.text = heading;
+            banner.color = color;
+            message.text = body;
+            primaryLabel.text = yes;
+            secondaryLabel.text = no;
+            secondary.face.gameObject.SetActive(no.Length>0);
+            primary.face.rectTransform.anchoredPosition = new Vector2(no.Length>0 ? 180 : 0,-207);
+            card.localScale = Vector3.one*.85f;
+            reveal.Insert(0,card.DOScale(1,.26f).SetEase(Ease.OutBack));
+        }
+
+        public Key Down(Vector2 p,Panel panel)
+        {
+            if (Locked) return Key.None;
+            if (panel != Panel.None)
+            {
+                if (primary.Contains(p)) key = Key.Primary;
+                else if (secondary.Contains(p)) key = Key.Secondary;
+                else if (!RectTransformUtility.RectangleContainsScreenPoint(card,p)) key = Key.Outside;
+            }
+            else if (restart.Contains(p)) key = Key.Restart;
+            held = key == Key.Primary ? primary : key == Key.Secondary ? secondary :
+                key == Key.Restart ? restart : null;
+            held?.Pose(1);
+            return key;
+        }
+
+        public void Drag(Vector2 p)
+        {
+            if (held != null && !held.Contains(p)) Cancel();
+        }
+
+        public void Up(Vector2 p,Action<Key> submit)
+        {
+            Drag(p);
+            var action = key;
+            var button = held;
+            held = null;
+            key = Key.None;
+            if (button == null)
+            {
+                if (action == Key.Outside && !RectTransformUtility.RectangleContainsScreenPoint(card,p)) submit(action);
+                return;
+            }
+            Locked = true;
+            DOTween.Sequence().SetUpdate(true).SetId(this)
+                .AppendInterval(.04f).AppendCallback(()=>button.Pose(2))
+                .AppendInterval(.105f).AppendCallback(() =>
+                {
+                    button.Pose(0);
+                    Locked = false;
+                    submit(action);
+                });
+        }
+
+        public void Cancel()
+        {
+            held?.Pose(0);
+            held = null;
+            key = Key.None;
+        }
+
+        void OnDestroy() => DOTween.Kill(this);
+    }
+}
