@@ -5,14 +5,14 @@
 - Reviewed the brief and levels 1–15. Levels 6–15 were played on Android.
 - Selected the plush packaging theme. Established local Git and the project notes.
 
-## 1 · Establish the look — next
+## 1 · Establish the look — rendered
 
 1. Inspect the active Blender session through MCP. Protect existing work.
 2. Model a pink bunny, an open gift box and a short belt with one port.
 3. Show eight bunnies packed two across, a toy in transit and the wrapped box in a portrait camera test. Check the image at 360 pixels wide.
 4. Adjust proportions, lighting, seams and colour separation before duplicating parts. Save editable source and a preview.
 
-## 2 · Finish the 3D kit
+## 2 · Finish the 3D kit — imported except the undecided obstacle
 
 - Build the roster, modular conveyor, packaging parts and factory base in the [register](ASSETS.md). Reuse materials and common parts.
 - Resolve the level 3 obstacle before modelling its unique parts. Only ship one obstacle.

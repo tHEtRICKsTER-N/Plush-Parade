@@ -9,4 +9,10 @@
 | I-05 | Asset handoff | Will the art survive export? | Reimport one box, bunny and bend before exporting the set. Verify Unity materials and pivots later. |
 | I-06 | Level validation | Can each board be solved without boosters? | Store a reproducible winning sequence per board and test the obstacle in both legal and blocked states. |
 
+I-01 · Both candidates remain open. No obstacle mesh produced.
+
+I-02 · Provisional fit at 0.95 × 1.026 spacing. Eight faces visible in Phone and Mixed. Ears overlap some paws in projection. Elephant narrowed to 0.912. Six_Grey shows weak species separation at the densest scale. Review with the player before locking the framing.
+
+I-05 · Blender round trip and Unity import verified in logs 003–004. Remaining checks include visual appearance under game lighting, flap motion, opposing ports and device cost. B01 needs a transition to B02 because its short flaps cannot span the lid.
+
 When resolving a row, add the decision, evidence and milestone to the [log](DEV_LOG.md). Keep the ID stable for cross-references.

@@ -2,7 +2,7 @@
 
 A portrait mobile puzzle set in a toy packing workshop. Tap a box to send plush animals around a conveyor. Collect eight matching toys and watch the box wrap itself.
 
-**Current milestone** · Produce the original 3D art through the live Blender MCP. Unity architecture follows asset review. No assets or Unity project exist at kickoff.
+**Current milestone** · The core art is imported under Assets/_PlushParade/Art. Begin the [architecture discussion](ARCHITECTURE_HANDOFF.md) before implementing gameplay. The obstacle is still open.
 
 | Document | Purpose |
 |---|---|
