@@ -1,0 +1,7 @@
+{
+  "name": "com.plushparade.core",
+  "displayName": "Plush Parade Core",
+  "version": "0.1.0",
+  "unity": "6000.7",
+  "description": "Scene-independent puzzle rules and Edit Mode tests."
+}

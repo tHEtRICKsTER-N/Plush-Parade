@@ -2,7 +2,7 @@
 
 A portrait mobile puzzle set in a toy packing workshop. Tap a box to send plush animals around a conveyor. Collect eight matching toys and watch the box wrap itself.
 
-**Next chat · M2 only** · [Pure C# simulation and tests](M2_HANDOFF.md). Read the [approved architecture](ARCHITECTURE.md) first. M1 defines the rules. No gameplay code has been implemented.
+**Next chat · M3 only** · Editable level data and validation. Read the [M2 results](M2_HANDOFF.md#verified-in-m2) and [architecture](ARCHITECTURE.md). The [Core package](../Packages/com.plushparade.core) contains the simulation and its Edit Mode tests.
 
 | Document | Purpose |
 |---|---|

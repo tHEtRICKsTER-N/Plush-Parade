@@ -2,7 +2,7 @@
 
 [Architecture](ARCHITECTURE.md) defines the contracts. [Game design](GAME_DESIGN.md) separates observations from decisions. The starting point is imported art and approved documentation. M1 added no simulation, assemblies, levels or running tests.
 
-## Scope and order
+## Original scope and order
 
 1. Inspect Git status, [agreements](README.md), [plan](PLAN.md), [issues](ISSUES.md) and latest [log](DEV_LOG.md). Preserve unrelated work. Read the installed official unity:unity-cli skill before connecting to the Editor. Use the official Unity CLI for Editor operations. Use Graphify for Unity impact analysis outside Assets, verify against source and saved references, and report any missing tool before substituting.
 2. Introduce only PlushParade.Core with No Engine References and PlushParade.Core.Tests. Build immutable definitions and validation, then fresh session state and read-only access. Construct fixtures directly without scene objects.
@@ -13,7 +13,7 @@ Leave Unity authoring, layout prefabs, level solutions and Runtime assemblies to
 
 ## Acceptance matrix
 
-These tests are planned. Use small legal fixtures with balanced species totals. Partial board examples below describe relevant state only. Check conservation per species, unique active transit IDs and occupied ≤ capacity after every action and tick.
+This matrix records the requested coverage. See the verification notes below. Use small legal fixtures with balanced species totals. Partial board examples below describe relevant state only. Check conservation per species, unique active transit IDs and occupied ≤ capacity after every action and tick.
 
 | Area | Required checks |
 |---|---|
@@ -31,6 +31,15 @@ These tests are planned. Use small legal fixtures with balanced species totals. 
 
 M3 will replay authored solutions and measure the longest reservation wait plus one full lap on each layout. Keep these timings separate from rule correctness.
 
+## Verified in M2
+
+The [embedded package](../Packages/com.plushparade.core) contains PlushParade.Core and PlushParade.Core.Tests. All 30 Edit Mode cases passed. See [log 008](DEV_LOG.md) for commands and checks.
+
+- Construct immutable LevelDefinition data with a positive TimeSpan interval. LevelValidator reports all independent errors. Use CampaignValidator.Validate(level, number) before starting a campaign session. It also checks numbered stitch placement. Standalone definitions can expose a stitch immediately.
+- GameSession.State is live. Use State.Snapshot() for historical comparisons. Preview and TryRelease share the same decision. Priority is terminal, unknown ID, sealed, busy, empty, full, then insufficient stitch space. Rejections emit no events.
+- Advance time before ordered taps. DrainEvents() returns each batch once. A session starting fully sealed emits one LevelWon at tick zero without completion events. Both outcomes freeze the clock with zero remainder.
+- Below capacity, an uninterrupted blocked lap cannot occur with one stitch. With no pending departures or legal taps, only the stitched box can hold unsealed toys. Its two species each require at least eight unsealed toys by conservation. That leaves at least two unsealed boxes, one empty, and toys in transit. An empty box must collect within a lap unless another collection already reset it. ClockTests verifies partial recovery with valid sessions and exercises expiry independently through the same BlockedLap rule. Full loss is covered end to end.
+
 ## Next chat prompt
 
-> Plush Parade, Unity 6000.7.0f1 URP, E:/Work/UnityTests/Assignment. Work on M2 only. Follow the supplied AGENTS.md instructions and docs/README.md. Read Assignment.pdf, Quack-Sort-Observations.md, docs/PLAN.md, ARCHITECTURE.md, GAME_DESIGN.md, M2_HANDOFF.md, ISSUES.md, UI.md and the latest DEV_LOG.md. Implement only the pure C# session and scene-independent tests in Core and Core.Tests. Follow the M2 acceptance matrix, run tests, verify Graphify against source and saved references, update docs, commit locally and prepare the M3 handoff. Stop before authoring levels or implementing Unity presentation.
+> Plush Parade, Unity 6000.7.0f1 URP, E:/Work/UnityTests/Assignment. Work on M3 only following AGENTS.md and docs/README.md. Review the assignment, docs/PLAN.md, ARCHITECTURE.md, GAME_DESIGN.md, ISSUES.md, M2_HANDOFF.md and latest DEV_LOG.md. Use the verified Core package for editable level data and logical layout prefabs. Validate three levels across at least two layouts, replay winning sequences and measure I-04 waits. Keep Git local and preserve unrelated files. Stop before art and presentation.

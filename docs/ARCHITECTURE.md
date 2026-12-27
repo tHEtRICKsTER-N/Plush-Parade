@@ -1,6 +1,6 @@
 # Plush Parade architecture
 
-M1 design for Unity 6000.7.0f1 URP. Approved for the [M2 handoff](M2_HANDOFF.md). All types and tests below describe future work. See [rules and evidence](GAME_DESIGN.md), [UI behaviour](UI.md) and [milestones](PLAN.md).
+M1 design for Unity 6000.7.0f1 URP. Approved for the [M2 handoff](M2_HANDOFF.md). M2 implemented the [Core simulation and Edit Mode tests](M2_HANDOFF.md#verified-in-m2). Unity coordination and presentation remain planned. See [rules and evidence](GAME_DESIGN.md), [UI behaviour](UI.md) and [milestones](PLAN.md).
 
 ## Follow one tap
 

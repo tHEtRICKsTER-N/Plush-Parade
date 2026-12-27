@@ -27,7 +27,7 @@ Open [PlushParade.blend](../Art/Blender/PlushParade.blend) and select the Edit �
 | [C03_Port](../Art/Exports/C03_Port.fbx) | Port | Guarded bridge | 1932 | [Phone](../Art/Previews/Phone.png) |
 | [C04_Lamp](../Art/Exports/C04_Lamp.fbx) | Beacon | Separate lens and housing | 448 | [Phone](../Art/Previews/Phone.png) |
 | [S01_Platform](../Art/Exports/S01_Platform.fbx) | Workshop base | Rounded edge trim | 564 | [Three](../Art/Previews/Three.png) |
-| O01 | Stitched Together | M1 selects a gold thread between two groups. M4 authors it with live Blender MCP. M7 provides the dynamic cost badge. No obstacle model yet | — | — |
+| O01 | Stitched Together | M2 verified the two-group release and dynamic cost in Core. M4 authors it with live Blender MCP. M7 provides the dynamic cost badge. No obstacle model yet | — | — |
 
 ## Assembly dimensions
 

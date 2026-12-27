@@ -1,0 +1,83 @@
+using System;
+using System.Linq;
+using NUnit.Framework;
+using static PlushParade.Core.Species;
+
+namespace PlushParade.Core.Tests
+{
+    public class DefinitionTests : Fixture
+    {
+        [Test]
+        public void ReportsIndependentErrorsAndRefusesInvalidSession()
+        {
+            var invalid = new LevelDefinition(3, TimeSpan.Zero,
+                Box(0, G(Bunny, 9), G(Bunny, 1)), Box(0, G((Species)99, -2)),
+                new BoxDefinition("", 3, G(Bear, 0)), null);
+            var errors = LevelValidator.Validate(invalid);
+            CollectionAssert.IsSubsetOf(new[] { "Interval", "Id", "Port", "Count", "Adjacent", "Size",
+                "Species", "MissingBox", "Total" }, errors.Select(e => e.Code));
+            Assert.IsTrue(errors.Any(e => e.Code == "Size" && e.BoxId == "0" && e.Message.Length > 0));
+            Assert.Throws<ArgumentException>(() => new GameSession(invalid));
+            CollectionAssert.Contains(LevelValidator.Validate(Level(0)).Select(e => e.Code), "Capacity");
+            CollectionAssert.Contains(LevelValidator.Validate(Level(2, Box(0))).Select(e => e.Code), "Empty");
+        }
+
+        [Test]
+        public void RejectsDanglingOverlappingRepeatedAndTooExpensiveStitches()
+        {
+            var level = Level(3, Box(0, G(Bunny, 4, true), G(Bear, 2, true), G(Bunny, 2)),
+                Box(1, G(Bear, 6), G(Bunny, 2, true)));
+            CollectionAssert.IsSubsetOf(new[] { "Dangling", "RepeatedStitch", "StitchCost" },
+                LevelValidator.Validate(level).Select(e => e.Code));
+        }
+
+        [Test]
+        public void CampaignAddsPlacementRulesToGeneralValidation()
+        {
+            var exposed = Level(8, Box(0, G(Bunny, 4, true), G(Bear, 4)), Box(1, G(Bear, 4), G(Bunny, 4)));
+            var buried = Level(8, Box(0, G(Bunny, 2), G(Bear, 4, true), G(Bunny, 2)), Box(1, G(Bear, 4), G(Bunny, 4)));
+            Assert.IsEmpty(LevelValidator.Validate(exposed));
+            Assert.IsNotEmpty(CampaignValidator.Validate(exposed, 3));
+            Assert.IsNotEmpty(CampaignValidator.Validate(Endgame(), 3));
+            Assert.IsNotEmpty(CampaignValidator.Validate(buried, 1));
+            Assert.IsNotEmpty(CampaignValidator.Validate(buried, 2));
+            Assert.IsEmpty(CampaignValidator.Validate(buried, 3));
+        }
+
+        [Test]
+        public void InitialVictoryEmitsOnlyOnceForRepeatedSetsAndSpare()
+        {
+            Start(Level(4, Box(0, G(Bunny, 8)), Box(1), Box(2, G(Bunny, 8))));
+            Assert.AreEqual(Status.Won, S.Result);
+            Assert.AreEqual(EventKind.LevelWon, game.DrainEvents().Single().Kind);
+            Tap(0, Rejection.Terminal);
+            Step();
+            Assert.AreEqual(0, S.Tick);
+            Assert.IsEmpty(game.DrainEvents());
+        }
+
+        [Test]
+        public void DefinitionAndSnapshotsStayIndependentAcrossSessions()
+        {
+            var groups = new[] { G(Bunny, 2, true), G(Bear, 2) };
+            var boxes = new[] { Box(0, groups), Box(1, G(Bunny, 6)), Box(2, G(Bear, 6)) };
+            var level = Level(4, boxes);
+            groups[0] = default;
+            boxes[0] = null;
+            Start(level);
+            var live = S;
+            var fresh = new GameSession(level);
+            Tap(0);
+            var history = S.Snapshot();
+            Step();
+            Assert.AreEqual(3, live.Pending);
+            Assert.AreEqual(4, history.Pending);
+            Assert.IsNull(history.Slots[0]);
+            Assert.AreEqual(4, fresh.State.Boxes[0].StitchCost);
+            Assert.AreEqual(0, fresh.State.Occupancy);
+            Assert.AreEqual(0, fresh.State.Tick);
+            Assert.IsEmpty(fresh.DrainEvents());
+            Assert.IsTrue(level.Boxes[0].Groups[0].StitchedToNext);
+        }
+    }
+}
