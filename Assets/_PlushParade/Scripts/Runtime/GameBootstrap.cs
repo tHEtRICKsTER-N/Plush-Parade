@@ -8,7 +8,10 @@ namespace PlushParade
 {
     public sealed class GameBootstrap : MonoBehaviour
     {
-        public Campaign campaign;
+        public Feedback feedback;
+        [Tooltip("Zero rolls a fresh campaign. A nonzero seed reproduces the Level Editor preview.")]
+        public int fixedSeed;
+        public int Seed { get; private set; }
         public WorkshopArt art;
         public Transform board;
         public Camera view;
@@ -28,13 +31,7 @@ namespace PlushParade
         void Start()
         {
             if (Application.isMobilePlatform) Screen.orientation = ScreenOrientation.Portrait;
-            var report = LevelChecks.Campaign(campaign);
-            if (report.Errors.Count > 0)
-            {
-                Debug.LogError(string.Join("\n",report.Errors),campaign);
-                enabled = false;
-                return;
-            }
+            feedback.Setup(view,hud);
             ui = new HudPresenter(hud,view);
             Load(startLevel,true);
         }
@@ -43,9 +40,15 @@ namespace PlushParade
         {
             presentation?.Dispose();
             Number = number;
-            var level = campaign.Stages[number-1].level;
+            if (fresh) Seed = fixedSeed != 0 ? fixedSeed : UnityEngine.Random.Range(1,int.MaxValue);
+            feedback.ResetBoard();
+            feedback.PlayMusic(number);
+            var level = ScriptableObject.CreateInstance<LevelAsset>();
+            level.layout = RouteBuilder.Build(number,art.CreateTile);
+            PuzzleGenerator.Generate(level,number,Seed);
             session = new GameSession(level.Convert());
-            presentation = new BoardPresenter(level.layout,board,art,State);
+            presentation = new BoardPresenter(level.layout,board,art,State,feedback);
+            Destroy(level);
             Dialog = Panel.None;
             finishing = 0;
             ui.Begin(number,fresh && number == 1);
@@ -55,6 +58,7 @@ namespace PlushParade
 
         void Fit()
         {
+            feedback.StopShake();
             area = Screen.safeArea;
             screenSize = new Vector2(Screen.width,Screen.height);
             if (screenSize.x <= 0 || screenSize.y <= 0) return;
@@ -98,6 +102,7 @@ namespace PlushParade
             var pointer = Pointer.current;
             if (pointer == null) return;
             Vector2 p = pointer.position.ReadValue();
+            if (pointer.press.wasPressedThisFrame) feedback.Tap(p);
             if (pointer.press.wasPressedThisFrame && hud.Down(p,Dialog) == Key.None && Dialog == Panel.None)
             {
                 string id = presentation.Pick(view.ScreenPointToRay(p));
@@ -108,6 +113,7 @@ namespace PlushParade
                     else
                     {
                         presentation.Reject(id);
+                        feedback.Reject();
                         if (result.Reason == Rejection.InsufficientStitchSpace)
                             hud.Flash($"{result.Required}/{result.Free}");
                     }
@@ -131,6 +137,7 @@ namespace PlushParade
 
         void Show(Panel panel)
         {
+            if (panel == Panel.Won || panel == Panel.Finale) feedback.Celebrate();
             Dialog = panel;
             presentation.Pause(panel != Panel.None);
             ui.Dialog(panel);
@@ -139,6 +146,7 @@ namespace PlushParade
         void Submit(Key key)
         {
             if (Dialog == Panel.None && State.Result != Status.Playing) return;
+            feedback.Click();
             if (key == Key.Restart)
             {
                 if (State.HasProgress) Show(Panel.Pause);

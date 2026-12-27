@@ -1,5 +1,7 @@
 # Open decisions and risks
 
+**Next review** · [Workshop and toy audio](NEXT_SESSION.md). Keep new props clear of ports, the gold stitch and touch targets. Compare repeated group taps against the music and landing sounds. Physical haptics, audio balance, frame cost and device builds remain unverified.
+
 I-07 · Eight portrait projection cases pass across all three layouts. The [device matrix](PLAY.md) covers static safe areas. Verify physical cutouts, fold transitions, touch targets, pause and frame time on hardware during polish.
 
 | ID | When | Question | How to close |

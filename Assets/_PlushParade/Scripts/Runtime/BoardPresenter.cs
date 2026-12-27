@@ -14,6 +14,13 @@ namespace PlushParade
         public GameObject packing, parcel, lamp;
         public GameObject[] toys;
         public Material thread;
+        public GameObject platform, straight, dock, corner, bridge;
+
+        public GameObject CreateTile(string code) => Object.Instantiate(code switch
+        {
+            "S01" => platform, "C01_Straight" => straight, "C01_Dock" => dock,
+            "C02" => corner, "C03" => bridge, _ => throw new ArgumentException(code)
+        });
     }
 
     public sealed class BoardPresenter : IDisposable
@@ -27,10 +34,41 @@ namespace PlushParade
         public readonly BoardLayout Layout;
         public readonly float Interval;
 
-        public BoardPresenter(BoardLayout layout, Transform parent, WorkshopArt art, GameState state)
+        internal readonly Feedback Effects;
+        readonly MovingBelt belt;
+        internal readonly Material Cotton, Outlined;
+        readonly Dictionary<Transform,Renderer> toys = new();
+
+        internal void Register(Transform toy) => toys.Add(toy,toy.GetComponentInChildren<Renderer>());
+        internal void Outline(Transform toy,bool on)
+        {
+            var renderer = toys[toy];
+            var material = on ? Outlined : Cotton;
+            if (renderer.sharedMaterial!=material) renderer.sharedMaterial=material;
+        }
+
+        public void RefreshOutlines(GameState state)
+        {
+            foreach (var box in state.Boxes)
+                crates[box.Id].OutlineFront(state.Preview(box.Id).Count);
+        }
+
+        public Vector3 GuideTarget(string id,int count) => crates[id].Center(count);
+
+        internal BoardPresenter(BoardLayout layout, Transform parent, WorkshopArt art, GameState state, Feedback effects)
         {
             Interval = (float)state.Interval.TotalSeconds;
-            Layout = Object.Instantiate(layout, parent);
+            Effects = effects;
+            Layout = layout;
+            Layout.transform.SetParent(parent,false);
+            Cotton = art.straight.GetComponentInChildren<Renderer>().sharedMaterial;
+            Outlined = new Material(Cotton) { name="Ready to release" };
+            Outlined.SetFloat("_Outline",1);
+            Outlined.SetFloat("_OutlineWidth",1.85f);
+            Outlined.SetFloat("_OutlineSmooth",.28f);
+            Outlined.SetColor("_OutlineColor",new Color32(65,42,87,255));
+            Outlined.SetShaderPassEnabled("SRPDefaultUnlit",true);
+            belt = new MovingBelt(Layout,Cotton);
             foreach (var dock in Layout.docks)
             {
                 var box = state.Boxes.First(b => b.Id == dock.id);
@@ -80,12 +118,13 @@ namespace PlushParade
 
         public void Draw(GameState state)
         {
+            belt.Draw((float)state.Fraction);
             for (int i=0;i<state.Capacity;i++)
             {
                 if (!(state.Slots[i] is Toy toy)) continue;
                 var piece = moving[toy.Id];
                 float t = (float)state.Fraction;
-                var position = Layout.Point(i,t) + Vector3.up*.23f;
+                var position = belt.Seat(i,t);
                 if (launches.TryGetValue(toy.Id,out var launch))
                 {
                     // Blend onto the moving slot, even after a frame spans several ticks.
@@ -124,6 +163,8 @@ namespace PlushParade
         public void Dispose()
         {
             DOTween.Kill(this);
+            belt.Dispose();
+            Object.Destroy(Outlined);
             if (!Layout) return;
             Layout.gameObject.SetActive(false);
             Object.Destroy(Layout.gameObject);

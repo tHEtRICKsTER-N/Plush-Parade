@@ -78,3 +78,11 @@ Record the date, milestone, files changed, decisions, checks actually run, unres
 - All 30 Core and 21 Runtime tests passed, including eight portrait cases. Verified the meter in Play Mode and a three-tap Level 1 win. No current console errors. Hardware and build checks remain open under I-07.
 - Next work is [sound and effects](POLISH_HANDOFF.md) using the assets the user supplies.
 - The next session also covers a design discussion about runtime layout generation and shared editor previews. Existing prefabs remain active.
+
+## 013 · 2026-12-27 · Generated campaign, presentation and handbook
+
+- Replaced runtime level prefabs with generated routes and replay-checked puzzles. The editor shares the generator and can pin a campaign seed. The old catalogue remains for regression tests.
+- Applied Stylized Lit across 15 models, added release outlines, moving trays, an animated tutorial, side confetti, tap bursts, landing smoke, camera shake, haptic hooks, click sounds and three stage tracks.
+- Added the offline [handbook](index.html), search, script links, editor capture and interactive release example. AGENTS.md requires ongoing updates.
+- Verified 54 Edit Mode tests including 32 seeds per stage. Prior Play Mode checks covered three wins, the finale, retry and new seeds. Subsequent checks confirmed preview counts, moving tread, paused motion and music transitions. The closing Unity console check showed zero errors and warnings. Hardware and player builds remain open.
+- [Next session](NEXT_SESSION.md) explores the board surroundings, animal sounds and an optional nutcracker interaction. No gameplay changes were made during closeout.

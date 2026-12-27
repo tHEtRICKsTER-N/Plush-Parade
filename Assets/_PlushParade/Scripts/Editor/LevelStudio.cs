@@ -11,6 +11,10 @@ namespace PlushParade.Editor
     {
         [SerializeField] LevelAsset level;
         [SerializeField] int selected;
+        [SerializeField] int seed = 1, stageNumber = 1;
+        LevelAsset preview;
+        BoardLayout routePreview;
+        int previewSeed;
         Campaign campaign;
         readonly Dictionary<Species,Texture2D> pictures = new();
         readonly List<Row> clipboard = new();
@@ -42,14 +46,57 @@ namespace PlushParade.Editor
         {
             minSize = new Vector2(840,620);
             campaign = AssetDatabase.LoadAssetAtPath<Campaign>(Workshop.Catalogue);
-            if (!level && campaign) level = campaign.first.level;
+            if (!level) Generate(stageNumber);
             foreach (Species species in Enum.GetValues(typeof(Species)))
                 pictures[species] = AssetDatabase.LoadAssetAtPath<Texture2D>(
                     Workshop.Root+"Scripts/Editor/Portraits/"+species+".png");
             Undo.undoRedoPerformed += ResetTrial;
         }
 
-        void OnDisable() => Undo.undoRedoPerformed -= ResetTrial;
+        void OnDisable()
+        {
+            Undo.undoRedoPerformed -= ResetTrial;
+            ClearPreview();
+        }
+
+        void ClearPreview()
+        {
+            if (preview) DestroyImmediate(preview);
+            if (routePreview) DestroyImmediate(routePreview.gameObject);
+        }
+
+        void Generate(int number)
+        {
+            ClearPreview();
+            stageNumber = number;
+            previewSeed = seed;
+            preview = CreateInstance<LevelAsset>();
+            preview.hideFlags = HideFlags.HideAndDontSave;
+            preview.name = $"Stage {number} seed {seed}";
+            routePreview = RouteBuilder.Build(number,code=>new GameObject(code));
+            routePreview.gameObject.hideFlags = HideFlags.HideAndDontSave;
+            preview.layout = routePreview;
+            PuzzleGenerator.Generate(preview,number,seed);
+            level = preview;
+            selected = 0;
+            groupScroll = Vector2.zero;
+            ResetTrial();
+        }
+
+        void Pin(int value)
+        {
+            var game = UnityEngine.Object.FindAnyObjectByType<GameBootstrap>();
+            if (!game || Application.isPlaying)
+            {
+                ShowNotification(new GUIContent("Open Parade in Edit Mode first"));
+                return;
+            }
+            Undo.RecordObject(game,"Set campaign seed");
+            game.fixedSeed = value;
+            EditorUtility.SetDirty(game);
+            UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(game.gameObject.scene);
+            ShowNotification(new GUIContent(value==0 ? "Random campaigns enabled" : $"Pinned seed {value} for all stages"));
+        }
         void OnInspectorUpdate() => Repaint();
 
         void ResetTrial()
@@ -62,6 +109,7 @@ namespace PlushParade.Editor
         void Bind(LevelAsset asset)
         {
             GUI.FocusControl(null);
+            ClearPreview();
             level = asset;
             selected = 0;
             issuesScroll = groupScroll = Vector2.zero;
@@ -143,7 +191,7 @@ namespace PlushParade.Editor
             {
                 selected = Mathf.Clamp(selected,0,Mathf.Max(0,level.boxes.Count-1));
                 var checks = LevelChecks.Level(level);
-                int stage = campaign ? Array.FindIndex(campaign.Stages,s=>s.level==level)+1 : 0;
+                int stage = level==preview ? stageNumber : campaign ? Array.FindIndex(campaign.Stages,s=>s.level==level)+1 : 0;
                 if (stage>0 && level.boxes.All(b=>b?.groups!=null))
                     foreach (var e in CampaignValidator.Validate(level.Convert(),stage))
                         if (e.Code=="Placement" || e.Code=="MissingStitch") checks.Errors.Add(e.ToString());
@@ -162,15 +210,25 @@ namespace PlushParade.Editor
         {
             Tile(new Rect(0,0,w+16,60),Ink,0);
             Label(new Rect(18,0,153,60),"Plush Parade",19,Paper,true);
-            if (campaign)
+            for (int i=1;i<=3;i++)
+                if (Button(new Rect(167+(i-1)*72,13,66,34),"Level "+i,
+                    preview && stageNumber==i ? Pink : "E7DFF5","Generate a temporary board"))
+                    Generate(i);
+            if (preview)
             {
-                var stages = campaign.Stages;
-                for (int i=0;i<3;i++)
+                Label(new Rect(390,15,42,30),"Seed",12,Paper,true);
+                seed = EditorGUI.IntField(new Rect(432,20,89,20),seed);
+                if (Button(new Rect(530,13,70,34),"Apply",Mint)) Generate(stageNumber);
+                if (Button(new Rect(606,13,66,34),"Roll",Gold))
                 {
-                    var entry = stages[i].level;
-                    if (Button(new Rect(167+i*72,13,66,34),"Level "+(i+1),entry==level ? Pink : "E7DFF5",
-                        "Open campaign level",entry)) Bind(entry);
+                    seed = UnityEngine.Random.Range(1,int.MaxValue);
+                    Generate(stageNumber);
                 }
+                if (Button(new Rect(678,13,64,34),"Pin",Paper,"Use this preview seed in Parade",previewSeed!=0))
+                    Pin(previewSeed);
+                if (Button(new Rect(748,13,72,34),"Unpin",Paper,"Randomize every new campaign"))
+                    Pin(0);
+                return;
             }
             EditorGUI.BeginChangeCheck();
             var asset = (LevelAsset)EditorGUI.ObjectField(new Rect(392,20,w-626,20),level,typeof(LevelAsset),false);
@@ -323,20 +381,27 @@ namespace PlushParade.Editor
         {
             Tile(area,Paper,16);
             float x=area.x+16, y=area.y+14, w=area.width-32;
-            Label(new Rect(x,y,70,22),"Layout",12,Muted,true);
-            EditorGUI.BeginChangeCheck();
-            var route = (BoardLayout)EditorGUI.ObjectField(new Rect(x+56,y+2,w-258,20),level.layout,typeof(BoardLayout),false);
-            if (EditorGUI.EndChangeCheck()) Change("Choose route",()=>{
-                level.layout=route;
-                if (route) LevelInspector.Sync(level);
-                selected=0;
-            });
-            if (Button(new Rect(x+w-195,y-2,60,27),"Sync",Sand,"Add missing boxes without removing existing contents",level.layout))
-                Change("Sync boxes",()=>LevelInspector.Sync(level));
-            Label(new Rect(x+w-122,y,68,22),"ms / slot",12,Muted,true);
-            EditorGUI.BeginChangeCheck();
-            int ms = EditorGUI.DelayedIntField(new Rect(x+w-58,y+2,58,20),level.milliseconds);
-            if (EditorGUI.EndChangeCheck()) Change("Change travel speed",()=>level.milliseconds=Math.Max(1,ms));
+            if (preview)
+            {
+                Label(new Rect(x,y,w,22),$"Seed {previewSeed}   ·   Trial edits are temporary. Pin keeps only the seed.",12,Muted,true);
+            }
+            else
+            {
+                Label(new Rect(x,y,70,22),"Layout",12,Muted,true);
+                EditorGUI.BeginChangeCheck();
+                var route = (BoardLayout)EditorGUI.ObjectField(new Rect(x+56,y+2,w-258,20),level.layout,typeof(BoardLayout),false);
+                if (EditorGUI.EndChangeCheck()) Change("Choose route",()=>{
+                    level.layout=route;
+                    if (route) LevelInspector.Sync(level);
+                    selected=0;
+                });
+                if (Button(new Rect(x+w-195,y-2,60,27),"Sync",Sand,"Add missing boxes without removing existing contents",level.layout))
+                    Change("Sync boxes",()=>LevelInspector.Sync(level));
+                Label(new Rect(x+w-122,y,68,22),"ms / slot",12,Muted,true);
+                EditorGUI.BeginChangeCheck();
+                int ms = EditorGUI.DelayedIntField(new Rect(x+w-58,y+2,58,20),level.milliseconds);
+                if (EditorGUI.EndChangeCheck()) Change("Change travel speed",()=>level.milliseconds=Math.Max(1,ms));
+            }
             y+=36;
             float tabWidth=Mathf.Min(58,w/Mathf.Max(1,level.boxes.Count));
             for (int i=0;i<level.boxes.Count;i++)
@@ -395,7 +460,7 @@ namespace PlushParade.Editor
                 }
                 else if (stage==0 && campaign)
                 {
-                    if (Button(new Rect(x,y,w,28),"Assign to campaign…"))
+                    if (Button(new Rect(x,y,w,28),"Assign to legacy test data…"))
                     {
                         var menu = new GenericMenu();
                         for (int i=0;i<3;i++)

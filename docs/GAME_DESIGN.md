@@ -1,6 +1,6 @@
 # Plush Parade game design
 
-All three boards have winning [replays](PLAY.md). The [next presentation pass](POLISH_HANDOFF.md) preserves these rules.
+All three boards have winning [replays](PLAY.md). See [generated levels](index.html#levels) and the [next presentation brief](NEXT_SESSION.md).
 
 M1 rules for three portrait puzzles. See [architecture](ARCHITECTURE.md) for the tick order, public contract and worked endgame.
 
@@ -25,14 +25,14 @@ Show “Stitched groups leave together. Make room for both.” Outline both grou
 
 Level 15 supports partial release and recovery, level 14 shows odd occupancy, and levels 8 and 10 support checking destinations during travel. Single-toy releases, ties, re-entry, discrete slots and the blocked-lap test are Plush Parade decisions. The reference observations do not establish those exact rules.
 
-## Starting values to playtest
+## Current generated stages
 
 | Level | Layout idea | Boxes / species | Belt slots | Decision |
 |---|---|---|---|---|
-| 1 | Compact oval | 3 / 3 | 14 | Expose a match |
-| 2 | Long rounded rectangle, inside and outside ports | 5 / 5 | 22 | Make room for a large group |
-| 3 | Staggered ports and inner boxes | 6 / 6 | 18 | Plan around one special group |
+| 1 | Compact oval | 3 / 2 | 14 | Expose a match |
+| 2 | Wide loop with outside ports | 5 / 5 | 22 | Make room for a large group |
+| 3 | Staggered ports and inner boxes | 6 / 6 | 20 | Plan around one special group |
 
-These are tuning targets. Contents and winning paths still need design and validation.
+The stage fixes the route. The seed varies stack contents and species. Each generated puzzle must pass a simulation replay. Restart keeps the seed. Play Again rerolls unless pinned.
 
 Author eight of each species initially. The validator allows positive multiples of eight. Capacity comes from ordered slot anchors. M3 verifies at least two layouts, increasing challenge, a meaningful stitch decision and a winning replay for each board. See the [acceptance matrix](M2_HANDOFF.md#acceptance-matrix).

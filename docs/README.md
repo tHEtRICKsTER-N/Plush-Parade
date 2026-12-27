@@ -1,15 +1,15 @@
 # Plush Parade
 
-**[Play the campaign and edit levels](PLAY.md)** · Open Assets/_PlushParade/Scenes/Parade.unity and press Play. Earlier milestone prompts below are historical.
+**Next session** · [Workshop setting, animal sounds and optional toy interaction](NEXT_SESSION.md) · [Level 2 reference](guide/level-two-reference.png)
 
-A portrait mobile puzzle set in a toy packing workshop. Tap a box to send plush animals around a conveyor. Collect eight matching toys and watch the box wrap itself.
+**[Open the developer handbook](index.html)** in a browser. It works offline and covers the generated campaign, Level Editor, gameplay, presentation, audio and tests.
 
-**Next chat · [Runtime layout discussion, sound and visual effects](POLISH_HANDOFF.md).** Bring the supplied assets into the existing presentation after reviewing them. The current campaign and level editor are ready.
+Open Assets/_PlushParade/Scenes/Parade.unity and press Play. The [generator notes](GENERATED_PLAY.md) include music prompts. See [play and edit instructions](PLAY.md) for the current workflow and earlier verification records.
 
 | Document | Purpose |
 |---|---|
 | [Plan](PLAN.md) | Milestones, scope and completion criteria |
-| [Game design](GAME_DESIGN.md) | Proposed rules, levels and test cases |
+| [Game design](GAME_DESIGN.md) | Rules, generated stages and test cases |
 | [Art direction](ART_DIRECTION.md) | Visual targets and phone-scale review |
 | [Asset register](ASSETS.md) | Models, dependencies and handoff requirements |
 | [Issues](ISSUES.md) | Decisions and risks to resolve |

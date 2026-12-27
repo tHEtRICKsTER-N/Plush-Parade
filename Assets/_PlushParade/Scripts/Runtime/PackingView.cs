@@ -15,7 +15,7 @@ namespace PlushParade
         readonly LineRenderer seam;
         readonly float step;
         readonly LineRenderer edging;
-        bool pulsed;
+
 
         public PackingView(Dock dock, WorkshopArt art, BoxState state, BoardPresenter owner)
         {
@@ -49,6 +49,7 @@ namespace PlushParade
                 {
                     var toy = Object.Instantiate(art.toys[(int)group.Species-1],dock.box);
                     toy.transform.rotation = Quaternion.identity;
+                    owner.Register(toy.transform);
                     seated.Add(toy.transform);
                 }
             for (int i=0;i<seated.Count;i++) seated[i].position = Seat(i);
@@ -61,9 +62,17 @@ namespace PlushParade
             return dock.box.TransformPoint(cell%2 == 0 ? -.475f : .475f,.14f,cell/2*1.026f-1.539f);
         }
 
+        public void OutlineFront(int count)
+        {
+            for (int i=0;i<seated.Count;i++) owner.Outline(seated[i],i<count);
+        }
+
+        public Vector3 Center(int count) => (Seat(0)+Seat(count-1))*.5f+Vector3.up*.75f;
+
         public Transform Take()
         {
             var piece = seated[0];
+            owner.Outline(piece,false);
             seated.RemoveAt(0);
             waiting.Add(piece);
             return piece;
@@ -109,7 +118,9 @@ namespace PlushParade
             piece.SetParent(dock.box);
             piece.localScale = Vector3.one;
             seated.Insert(0,piece);
-            piece.DOJump(Seat(0),.86f,1,.26f).SetEase(Ease.OutQuad).SetId(owner);
+            var target = Seat(0);
+            piece.DOJump(target,.86f,1,.26f).SetEase(Ease.OutQuad).SetId(owner)
+                .OnComplete(() => owner.Effects.Land(target));
         }
 
         public void Wrap()
@@ -154,14 +165,7 @@ namespace PlushParade
             seam.startColor = seam.endColor = color;
             float front = dock.box.InverseTransformPoint(Seat(start)).z-.5f;
             float rear = dock.box.InverseTransformPoint(Seat(start+count-1)).z+.5f;
-            bool linked = color != Color.white;
-            if (!linked && !pulsed)
-            {
-                pulsed = true;
-                DOTween.To(()=>seam.widthMultiplier,v=>seam.widthMultiplier=v,.18f,.36f)
-                    .SetLoops(2,LoopType.Yoyo).SetId(owner);
-            }
-            seam.positionCount = edging.positionCount = linked ? 8 : 4;
+            seam.positionCount = edging.positionCount = 8;
             void Pin(int i,float x,float z)
             {
                 var p = dock.box.TransformPoint(x,1.37f,z) - Vector3.forward*.32f;
@@ -172,14 +176,11 @@ namespace PlushParade
             Pin(1,1,front);
             Pin(2,1,rear);
             Pin(3,-1,rear);
-            if (linked)
-            {
-                float middle = (front+rear)*.5f;
-                Pin(4,-1,middle-.12f);
-                Pin(5,1,middle+.12f);
-                Pin(6,1,middle-.12f);
-                Pin(7,-1,middle+.12f);
-            }
+            float middle = (front+rear)*.5f;
+            Pin(4,-1,middle-.12f);
+            Pin(5,1,middle+.12f);
+            Pin(6,1,middle-.12f);
+            Pin(7,-1,middle+.12f);
             return dock.box.TransformPoint(0,1.35f,(front+rear)*.5f);
         }
         public void HideCue() => seam.enabled = edging.enabled = false;

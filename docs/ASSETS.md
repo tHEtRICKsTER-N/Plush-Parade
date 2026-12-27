@@ -1,12 +1,12 @@
 # 3D asset register
 
-The visual editor includes seven live Blender MCP toy portraits in Scripts/Editor/Portraits. UI/Capsule.png is a generated nine-sliced sprite for the groove, fill and warning tab. Record new audio and effects sources in the [next pass](POLISH_HANDOFF.md).
+The visual editor includes seven live Blender MCP toy portraits in Scripts/Editor/Portraits. UI/Capsule.png is a generated nine-sliced sprite for the groove, fill and warning tab. Current sound and shader sources are listed below.
 
 All linked models were authored, rendered, exported and reimported through live Blender MCP. Each FBX uses one shared material with the [2048 × 1024 atlas](../Art/Textures/Parade.png). Keep Textures alongside Exports. Blender adds sheen and bump for presentation.
 
 ## Unity import
 
-The [Unity art folder](../Assets/_PlushParade/Art/) contains Models/Toys (T), Models/Packaging (B), Models/Conveyor (C) and Models/Workshop (S). Keep file names and Unity .meta files stable when updating the FBXs. Materials/Parade_Cotton.mat uses URP Lit with Textures/Parade.png, smoothness 0.17 and zero metallic. Blender-only sheen and bump need visual review.
+The [Unity art folder](../Assets/_PlushParade/Art/) contains Models/Toys (T), Models/Packaging (B), Models/Conveyor (C) and Models/Workshop (S). Keep file names and Unity .meta files stable when updating the FBXs. Materials/Parade_Cotton.mat uses Stylized/Stylized Lit with Textures/Parade.png. The same palette drives the moving tread. Blender-only sheen and bump need visual review.
 
 All 15 model roots use unit scale and zero rotation with hierarchy preservation and axis conversion enabled. Unity coordinates map Blender (x, y, z) to (x, z, y). The box opens toward −Z. Front flap pivot (0, 0.133, −2.054), back (0, 0.441, 2.102), sides (±1.036, 0.437, 0). Use the imported child transforms as the starting pose. The dimensions below use Blender axes.
 
@@ -46,3 +46,10 @@ Open [PlushParade.blend](../Art/Blender/PlushParade.blend) and select the Edit �
 ## Playable campaign
 
 [Integration and credits](PLAY.md) supersede the pending UI notes above. The scene uses the original toys, boxes and belt, rescaled platform instances and a dynamic outlined thread. Live Blender MCP produced Packed, NoRoom and Parade from the original collections. The Blender source is unchanged.
+
+## Shader, sound and feedback inventory
+
+- The supplied StylizedShader package contributed the Stylized Lit shader and inspector, FX Particle shader and puff texture/material under Assets/StylizedShader. All 15 game models use the cotton material. BoardPresenter creates a shared outlined variant at runtime.
+- The supplied Free UI Click Sound Effects Pack contributes the Plastic Thin Select 1 button, Wooden Thin 1 landing and Wooden Plastic Negative Back 1 rejection WAVs. Exact source paths live in Workshop.Configure. Confetti and tap graphics are generated in code. The scene has no dependency on the Lana Studio demos.
+- The three user-supplied tracks were trimmed into streaming OGG files under Assets/_PlushParade/Audio. Stage order is Button Eyed Afternoons, A Soft Afternoon, Button and Thread. The game copies omit end silence and the long internal gap in Button and Thread. See [music settings](index.html#audio).
+- [Level Editor capture](guide/level-editor.png) shows stage three at seed 427. The [Level 2 reference](guide/level-two-reference.png) was supplied for the next environment discussion. The handbook cover and paper texture are local SVG artwork.

@@ -1,5 +1,7 @@
 # Plush Parade · Runtime layout discussion, sound and effects
 
+> Archived planning brief. The runtime generator, editor previews, shader, music and feedback are now implemented. See the [current handbook](index.html) and [next session](NEXT_SESSION.md).
+
 The three-level campaign, authoring tools and portrait HUD are playable in Unity 6000.7.0f1 URP. Open [Parade.unity](../Assets/_PlushParade/Scenes/Parade.unity). Read [play and editing instructions](PLAY.md), [architecture](ARCHITECTURE.md), [UI](UI.md) and the workspace agreements. Past milestone prompts are archived.
 
 ## Discuss runtime level generation before changing the workflow

@@ -136,14 +136,22 @@ namespace PlushParade
             }
             if (panel == Panel.Won || panel == Panel.Finale)
             {
+                float width = safe.rect.width, height = safe.rect.height;
                 for (int i=0;i<confetti.Length;i++)
                 {
                     var bit = confetti[i];
                     bit.gameObject.SetActive(true);
-                    bit.localPosition = new Vector3((i*367)%1080-540,safe.rect.height*.5f+40);
-                    float duration = 1.35f+i%5*.23f;
-                    reveal.Insert(.04f*i,bit.DOLocalMoveY(-safe.rect.height*.5f-80,duration).SetEase(Ease.InSine));
-                    reveal.Insert(.04f*i,bit.DOLocalRotate(new Vector3(0,350,610),duration,RotateMode.FastBeyond360));
+                    float side = i%2==0 ? -1 : 1;
+                    float travel = .17f + (i*37%61)*.01f;
+                    float rise = .31f + (i*53%36)*.01f;
+                    bit.localPosition = new Vector3(side*width*.53f,-height*.14f);
+                    reveal.Insert(.023f*(i%11),DOVirtual.Float(0,1,1.32f+.09f*(i%7),t =>
+                    {
+                        float x = side*(.53f-travel*t*(2-t));
+                        float y = -.14f + rise*4*t*(1-t) - .49f*t*t;
+                        bit.localPosition = new Vector3(x*width+12*Mathf.Sin(t*16),y*height);
+                        bit.localRotation = Quaternion.Euler(0,720*t,side*(travel*180+540*t));
+                    }).SetEase(Ease.Linear));
                 }
             }
             title.text = heading;

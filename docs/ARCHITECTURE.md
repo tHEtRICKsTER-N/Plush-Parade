@@ -1,6 +1,6 @@
 # Plush Parade architecture
 
-[Current implementation](PLAY.md) · [Sound and effects integration points](POLISH_HANDOFF.md)
+[Current implementation](PLAY.md) · [Current script index](index.html#scripts) · [Next session](NEXT_SESSION.md)
 
 M1 design for Unity 6000.7.0f1 URP. Approved for the [M2 handoff](M2_HANDOFF.md). M2 implemented the [Core simulation and Edit Mode tests](M2_HANDOFF.md#verified-in-m2). GameBootstrap now coordinates the running game. LevelStudio tests a separate GameSession. PortraitFrame shares safe-area geometry between the HUD and camera. See [rules and evidence](GAME_DESIGN.md), [UI behaviour](UI.md) and [milestones](PLAN.md).
 
@@ -21,16 +21,18 @@ The session already knows the outcome when the wrap begins. The presenter switch
 ## Ownership and references
 
 ```text
-Level asset + layout prefab → conversion and validation → LevelDefinition
-                                                              ↓
-Board taps and UI requests → GameplayCoordinator → GameSession
-                                    ↑                  │
-                                    └─ state + events ─┘
-                                    ↓
-                        Board and UI presenters → passive views
+GameBootstrap.Load → RouteBuilder + PuzzleGenerator → temporary LevelAsset
+                                      ↓
+                              LevelDefinition → GameSession
+                                                    ↓
+GameBootstrap.Update → TryRelease / Advance → Deliver and drain events
+                                                    ↓
+                        BoardPresenter + HudPresenter + Feedback
 ```
 
-One gameplay scene hosts GameBootstrap. Its serialized references supply the ordered level catalogue, board and UI roots. It constructs the coordinator and presenters with explicit dependencies and connects view actions once. Dispose subscriptions on teardown. The coordinator owns run history, session lifetime, input order, pauses and transitions. GameSession alone mutates the puzzle. Views own Unity references and visual effects. No global services, dependency injection package or generic obstacle framework.
+The saved scene supplies board, camera, HUD, art and Feedback references. GameBootstrap owns the seed, session, scene input, pauses and transitions. GameSession alone mutates puzzle state. BoardPresenter owns the generated layout and disposable mesh and outline material. MovingBelt samples the same tick fraction for tray and passenger. PackingView animates seats and parcels. HudPresenter maps Preview counts to outlines and HUD cues. Feedback handles music, effects and haptics.
+
+LevelStudio builds a temporary route and uses the same generator for preview. Pin writes only the applied seed to the scene. The M1 design and M3 fixtures below document the original contracts. The [runtime walkthrough](index.html#flow) describes the current implementation.
 
 | Assembly | References and purpose | First needed |
 |---|---|---|
@@ -109,7 +111,7 @@ Interpolate along the authored path, including the last-to-first segment. Allow 
 
 Run-level guidance history survives level restarts. Use the [approved hint and dismissal rules](UI.md). Keep the seam visible until use, even after the strip is hidden.
 
-## Level authoring and validation
+## Legacy level authoring and validation
 
 M3 creates editable ScriptableObject levels and reusable logical layout prefabs. M5 adds the [production art](ASSETS.md) to those prefabs. Derive N from ordered slot anchors, including the wraparound segment. Use stable box IDs mapped to one box anchor and unique fixed port index each. Stagger inner and outer ports. A board's geometry never enters Core. Capacity changes require editing anchors and replaying solutions.
 

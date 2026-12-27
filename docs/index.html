@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plush Parade · Developer handbook</title>
+<link rel="stylesheet" href="guide/style.css"><script defer src="guide/guide.js"></script>
+</head><body id="top">
+<a class="skip" href="#start">Skip to handbook</a>
+<aside id="rail">
+<a href="#top" class="brand"><svg viewBox="0 0 62 72" aria-hidden="true"><path d="M18 31Q-9 -3 7 2Q18 4 27 27L33 27Q34 -2 48 1Q60 6 42 31Q61 36 58 52Q53 70 27 69Q0 67 1 49Q3 37 18 31" fill="currentColor"/><path stroke="#efe4c9" stroke-width="3" d="M12 44l9 9m-9 0l9-9m17 0l9 9m-9 0l9-9"/><path fill="#d23a22" d="M23 54h12l-6 6z"/></svg><span>Plush Parade<small>Developer handbook</small></span></a>
+<button id="find" aria-label="Search docs"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l7 7"/></svg><span>Search docs</span><kbd>/</kbd></button>
+<button id="menu" aria-expanded="false" aria-controls="contents">Menu</button>
+<nav id="contents" aria-label="Chapters"></nav>
+<a class="up" href="#top">↑ &nbsp; Back to top</a></aside>
+<main>
+<header><div class="eyebrow"><span>Developer handbook</span><span>Unity 6000.7.0f1</span></div>
+<h1><img src="guide/cover.svg" alt="Plush Parade"></h1></header>
+<article>
+<section id="start" data-group="Orientation"><h2>Getting started</h2>
+<p class="lead">Plush Parade is a portrait sorting game. Tap a box to send its front toys around the conveyor. Pack eight matching animals together to seal the box.</p>
+<h3>Run the game</h3>
+<ol><li>In Unity Hub, open the project folder containing <code>Assets</code>, <code>Packages</code> and <code>ProjectSettings</code>. Use Unity <b>6000.7.0f1</b> and let packages resolve.</li>
+<li>Open <code>Assets/<wbr>_PlushParade/<wbr>Scenes/<wbr>Parade.unity</code>. Choose a portrait Game view such as 1080 × 1920. This scene is first in Build Settings. <code>SampleScene</code> is also enabled.</li>
+<li>Press <b>Play</b>. Tap the box under the hand. The outlined toys should jump onto the moving belt, then hop into a compatible box. Watch the capacity counter above the board.</li></ol>
+<div class="note"><b>Reproduce a bug</b>Record the stage and <code>GameBootstrap.Seed</code> while playing. In Edit Mode set <b>Fixed Seed</b> and <b>Start Level</b> on the Plush Parade object. Zero rolls a new campaign. Using the same seed assumes the same generator version.</div>
+<h3>Where things live</h3>
+<dl><dt>Assets/_PlushParade/</dt><dd>Scene, models, shared material, audio, UI, scripts and Edit Mode tests. The legacy data and layout prefabs are still useful for regression tests.</dd>
+<dt>Packages/com.plushparade.core/</dt><dd>Embedded C# rules and their own tests. The simulation has no Unity dependencies.</dd>
+<dt>Assets/Plugins/</dt><dd>DOTween animates presentation. The iOS impact bridge lives in <code>iOS/PlushImpact.mm</code>.</dd>
+<dt>ProjectSettings/ &amp; Packages/manifest.json</dt><dd>Editor version, build scenes and dependencies. This project uses URP 17.7, Input System 6.7, uGUI 2.7 and Unity Pipeline 1.2.</dd></dl>
+</section>
+<section id="rules"><h2>Gameplay rules</h2>
+<p>The front row is nearest the opening toward the belt. A tap releases consecutive toys of the same species from that end. The dark outline shows exactly what the next tap can send.</p>
+<div class="example"><h3>Try a release</h3><p>Four chicks sit in front of four bears. Change the available space to see which toys leave.</p>
+<div id="toyrow" aria-hidden="true"></div>
+<label for="room">Free belt slots <output id="num" for="room">3</output></label>
+<input type="range" min="0" max="8" value="3" id="room">
+<label><input id="sewn" type="checkbox"> The two groups are stitched together</label>
+<p id="answer" role="status"></p></div>
+<p>This example starts after any covering group has left. In a generated puzzle a stitch must start buried. An ordinary group can split when space runs low. A stitched pair must fit in full and separates when released.</p>
+<h3>What happens every 180 ms</h3>
+<ol><li><b>Move.</b> The simulation advances every occupied slot clockwise by one position.</li>
+<li><b>Collect.</b> An empty box can accept any species. A nonempty box needs space and a matching front group. Eight identical toys seal it.</li>
+<li><b>Dispatch.</b> Each box with queued departures inserts one toy if its port is clear. A release reserves capacity immediately, so the meter includes toys still waiting to enter. A box with pending departures cannot release again.</li>
+<li><b>Resolve.</b> Win when every nonempty box is sealed and occupancy reaches zero. Empty spare boxes are allowed. Lose after a full blocked lap with no collection, no pending departure and no legal release. A full belt on its own does not end the game.</li></ol>
+<p>Escape opens the pause panel. Restart with progress asks for confirmation. Replay and restart keep the current seed. Completing stage three opens the finale. Play Again starts at stage one and rolls a seed unless one is pinned.</p></section>
+<section id="flow"><h2>Runtime flow</h2>
+<p>Start in <code>GameBootstrap.cs</code> for scene behavior. Start in <code>GameSession.cs</code> for a rule change. The simulation decides which toys move. The scene animates those decisions.</p>
+<h3>From scene load to a playable board</h3>
+<p><code>Start()</code> sets up feedback and the HUD. <code>Load()</code> disposes the previous board, picks the campaign seed on a fresh run, selects music and creates a temporary <code>LevelAsset</code>. <code>RouteBuilder.Build</code> positions the platform, tiles, slots and docks. <code>PuzzleGenerator.Generate</code> fills the boxes.</p>
+<p><code>LevelAsset.Convert()</code> turns each dock’s port into a slot index and copies the groups into a <code>LevelDefinition</code>. The session owns the new state. The presenter receives the generated layout, so destroying the temporary asset does not remove the board.</p>
+<h3>Follow a tap through the code</h3>
+<ol><li><code>GameBootstrap.Update</code> reads the pointer. HUD controls get first refusal. A camera ray through <code>BoardPresenter.Pick</code> resolves a box collider to an ID.</li>
+<li><code>GameSession.TryRelease</code> checks the same rules as <code>GameState.Preview</code>. Rejections shake the box. A blocked stitch also flashes the required and available space.</li>
+<li><code>Deliver</code> drains events. <code>ReleaseAccepted</code> queues toy transforms. <code>ToyEnteredBelt</code> starts the hop. <code>ToyCollected</code> seats the toy. <code>BoxCompleted</code> wraps the parcel.</li>
+<li><code>HudPresenter.Refresh</code> updates the counter, warnings, highlights and tutorial. Between ticks, <code>BoardPresenter.Draw</code> uses the fractional tick for both trays and passengers.</li></ol>
+<div class="note"><b>Debugging tip</b>If the wrong number of toys leaves, inspect <code>Preview</code> and <code>TryRelease</code>. If the count is correct but a model lags, check <code>BoardPresenter.Apply</code> and <code>PackingView</code> before changing the rules.</div></section>
+<section id="levels" data-group="Level design"><h2>Generated levels</h2>
+<p>All three stages use one scene. Each builds its route from individual models at runtime. The stage determines the geometry. The seed varies species and stacks within that geometry.</p>
+<table><thead><tr><th>Stage</th><th>Boxes</th><th>Slots</th><th>Distinctive rule</th></tr></thead><tbody>
+<tr><td>01</td><td>3</td><td>14</td><td>Short starter stack and tap tutorial</td></tr>
+<tr><td>02</td><td>5</td><td>22</td><td>Wider route with more groups</td></tr>
+<tr><td>03</td><td>6</td><td>20</td><td>Two inside docks and a buried stitch</td></tr></tbody></table>
+<h3>Read a recipe</h3>
+<p>Each string in <code>PuzzleGenerator.Recipes</code> describes a box, starting with A. A digit represents a <b>pair</b> in the shuffled species palette. Repeating a digit merges adjacent pairs. For example, <code>133</code> means two of species 1 followed by four of species 3. The whole first stage starts from <code>133 / 133 / 11</code>.</p>
+<p>The generator tries up to 16 variations, swapping boxes or pairs, then tries the original arrangement with shuffled species. <code>CanWin</code> validates the definition and simulates a recorded sequence of timed taps. Stage one can rotate the tap IDs. A failed replay rejects that candidate even if another solution might exist. If every attempt fails, generation throws.</p>
+<p>Keep IDs unique, one dock per port and every box at eight toys or fewer. Each species total must be divisible by eight. Aim for eight of each. Merge adjacent equal groups. A stitch joins one group to the next and must fit within belt capacity.</p></section>
+<section id="editor"><h2>Level Editor</h2>
+<p>In Edit Mode, open the Parade scene and use <b>Plush Parade → Level Editor</b> or <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>L</kbd> on Windows. If a saved level was selected, click a Level button to switch to a generated preview.</p>
+<figure><a href="guide/level-editor.png" target="_blank" rel="noopener"><img src="guide/level-editor.png" loading="lazy" width="1375" height="912" alt="Level 3 with seed 427. Box A is selected in the board preview. The controls show two bears, two bunnies, two elephants and two cats."></a>
+<figcaption><b>Level 3 · Seed 427.</b> In box A, the bears leave first. The gold row links the bunnies to the elephants below. Once exposed, the pair of groups needs four free slots. Select the image for a full-size view.</figcaption></figure>
+<h3>Preview and reproduce a puzzle</h3>
+<ol><li>Pick <b>Level 1</b>, <b>2</b> or <b>3</b>. Type a nonzero seed such as <code>427</code> and press <b>Apply</b>, or press <b>Roll</b> for a random seed. Check the seed printed above the box controls.</li>
+<li>Click a box on the left or choose its letter on the right. Read the list from <b>FRONT</b> downward. The animal counts below the list cover the whole board.</li>
+<li>Press <b>Test level</b> and click boxes to play inside the window. Watch occupancy, taps and rejection messages. Use <b>Pause</b>, <b>Resume</b> or <b>Start over</b> to retry. Choose <b>End test</b> or <b>Back to editing</b> to return.</li>
+<li>To reproduce the generated board in Play Mode, click <b>Pin</b> and save the scene. Choose the same Start Level in the Inspector. When finished, <b>Unpin</b>, restore Start Level to 1 and save again.</li></ol>
+<div class="note"><b>What Pin saves</b>Pin writes the applied seed to <code>GameBootstrap.fixedSeed</code> for the entire campaign. It does not save manual row changes. Applying a seed, rolling or switching stages replaces the temporary board.</div>
+<h3>Edit a stack</h3>
+<p>Use the species dropdown to replace a group. Use <b>− / +</b> for individual toys, the arrows to reorder, and <b>×</b> to delete. Click an animal below to append a pair, or Shift-click for a single. Copy and Paste replace the destination box’s groups. Undo works with Ctrl+Z.</p>
+<p>For a valid experiment, open stage one and exchange the species in two equal-sized groups across boxes. Keep the totals unchanged and avoid identical neighbors. Resolve errors before testing. In stage three, use <b>Unlink</b> before moving the single stitch to another interior row with a following group.</p>
+<h3>Save a permanent change</h3>
+<p>To change the generated game, edit the recipe and winning replay together, then run the seed tests. To preserve an experimental board as a legacy test fixture, select a saved <code>LevelAsset</code> under <code>Assets/_PlushParade/Data</code>, open the editor, choose <b>Duplicate</b>, recreate the rows and save. Sync adds missing boxes for the chosen route. Assigning a legacy asset changes the test catalogue only.</p></section>
+<section id="extend"><h2>Add a fourth level</h2>
+<p>Adding another seed gives you a variation. A new numbered stage currently requires code changes. For a first pass, reuse stage two’s route and puzzle, then customize one part at a time.</p>
+<ol><li><b>Define the route.</b> In <code>RouteBuilder.Build</code>, map stage 4 to the stage 2 geometry for the entire builder, including width, height, dock placement and bends. Keep the actual stage number as 4 everywhere else. Expect five boxes and 22 slots. For custom geometry, check slot order and spacing, dock clearance and <code>MovingBelt</code>’s rounded rectangle dimensions.</li>
+<li><b>Supply a known win.</b> Append copies of stage two’s entries to <code>Recipes</code> and <code>Solutions</code> in <code>PuzzleGenerator</code>. They are indexed by <code>n - 1</code>. Each move stores a simulation tick and a box letter. Maintain the order of moves on the same tick.</li>
+<li><b>Allow stage four.</b> Extend the range and error text in <code>CampaignValidator.Validate</code> in <code>Definitions.cs</code>. Keep the stage-three-only stitch rule for this example. If changing that rule, coordinate the generator’s link placement, editor Stitch button and validation tests.</li>
+<li><b>Expose it in the window.</b> Update the stage loop in <code>LevelStudio.Header</code> and make space for the fourth button before the seed field. Keep the legacy assignment menu at three unless extending the separate <code>Campaign.Stages</code> catalogue and <code>Workshop</code> fixture tools too.</li>
+<li><b>Move the finale.</b> Change the <code>startLevel</code> range and the <code>Number == 3</code> branch in <code>GameBootstrap</code>. Update the completion message in <code>HudPresenter.Dialog</code>. Prefer one stage count shared by the runtime, validator and editor.</li>
+<li><b>Choose music.</b> Add a fourth slot to <code>Feedback.music</code> in the scene and match it in <code>Workshop.Configure</code>. An existing clip is fine. A missing entry leaves the previous track playing or gives a silent direct start.</li>
+<li><b>Verify.</b> Add <code>[TestCase(4,22,5)]</code> to <code>GeneratedLevels.cs</code> for the reused route. Test direct start, 3 → 4, retry, win and Play Again. Once that works, vary the new recipe and record a winning move list in a simulation test. Check the fallback as well as the variations.</li></ol>
+<div class="note"><b>Common failure</b>A “No winning route” exception means the validator or replay rejected every candidate. Check the stage range, dock IDs, port order and replay timing before increasing the attempt limit.</div></section>
+<section id="presentation" data-group="Presentation"><h2>Art &amp; feedback</h2>
+<p>The scene’s <code>GameBootstrap.art</code> references the platform, conveyor pieces, boxes, lamp and seven animal models. All 15 models share <code>Art/Materials/Parade_Cotton.mat</code>. The supplied <code>Stylized/Stylized Lit</code> shader reads the palette texture. The thread, UI and puff particles have separate rendering needs.</p>
+<h3>Outlines and motion</h3>
+<p><code>BoardPresenter</code> clones the cotton material once per board and enables the shader’s <code>SRPDefaultUnlit</code> outline pass on the clone. <code>PackingView.OutlineFront</code> swaps shared materials on only the first <code>Preview.Count</code> seats. Taking a toy clears its outline. Change width and color on the clone to preserve the unselected look.</p>
+<p><code>MovingBelt</code> draws the moving slats and chevrons over fixed rails. <code>Draw</code> and <code>Seat</code> share the slot clock. Keep the path and mesh aligned when changing the route. Speed belongs to the level’s millisecond interval. Adjusting an animation alone won’t change the rules.</p>
+<h3>Touch, landing and victory</h3>
+<p><code>TapGuide</code> draws the tutorial hand until the first accepted release. <code>TapSplash</code> draws a short burst at the pointer. Both use nonblocking canvas graphics. Keep a CanvasRenderer on each object. The gold loop on stage three identifies a stitched pair.</p>
+<p><code>PackingView.Receive</code> calls <code>Feedback.Land</code> after the jump finishes. It emits seven smoke particles and throttles sound, shake and haptics to one impact every 90 ms. Android uses the platform view and iOS calls <code>PlushLightImpact</code>. Verify both on devices. <code>HudView.Show</code> launches side confetti on wins and the finale.</p>
+<h3>Add a toy species</h3>
+<p>Append a stable, contiguous value to <code>Species.cs</code>. Add the matching model to the scene’s Toys array at index <code>species - 1</code>, extend the model list in <code>Workshop</code>, and add a matching portrait under <code>Scripts/Editor/Portraits</code>. The generator shuffles the enum palette, so check every stage for missing references.</p></section>
+<section id="audio"><h2>Music &amp; sound</h2>
+<p>On the <b>Plush Parade</b> object, <code>Feedback</code> owns the music array, effect clips and puff material. <code>Setup</code> creates an effects source and ensures the camera has a listener. <code>GameBootstrap.Load</code> calls <code>PlayMusic(number)</code>.</p>
+<table><thead><tr><th>Stage</th><th>Music index</th><th>Loop in Audio/</th></tr></thead><tbody><tr><td>01</td><td>0</td><td>button_eyed_afternoons.ogg</td></tr><tr><td>02</td><td>1</td><td>a_soft_afternoon.ogg</td></tr><tr><td>03</td><td>2</td><td>button_and_thread.ogg</td></tr></tbody></table>
+<p>Two looping sources crossfade. The outgoing clip fades over 0.45 seconds and the incoming clip reaches the configured volume over 0.55 seconds. The scene uses <b>0.23</b>. Restarting a stage keeps its playing track. The pause panel stops the board while music continues.</p>
+<h3>Replace a track or click</h3>
+<ol><li>Put the music file under <code>Assets/_PlushParade/Audio</code>. Check loop boundaries and use Streaming to match the current imports.</li><li>In Edit Mode, assign it to the correct Music element in Feedback. Match the filename in <code>Workshop.Configure</code> so rebuilding the scene retains the choice. Save the scene.</li><li>For effects, assign <b>Button</b>, <b>Seat</b> or <b>Negative</b>. The current clips come from <code>Free UI Click Sound Effects Pack</code>. Victory reuses Button. One-shot gains live in <code>Feedback.cs</code>.</li><li>Play directly from that stage, restart, then advance from the previous stage. Listen for a single track after the fade and audible landing sounds over the music.</li></ol></section>
+<section id="scripts" data-group="Reference"><h2>Script index</h2>
+<p>Each filename links to the local source. Your browser may download C# files. The folder names also work as paths from the project root.</p><h3>Core rules</h3><code>Packages/com.plushparade.core/Runtime/</code><dl><dt><a href="../Packages/com.plushparade.core/Runtime/Definitions.cs">Definitions.cs</a></dt><dd>Defines groups, boxes and levels. LevelValidator checks puzzle structure. CampaignValidator adds stage rules.</dd>
+<dt><a href="../Packages/com.plushparade.core/Runtime/GameSession.cs">GameSession.cs</a></dt><dd>Applies taps and ticks, advances the belt and emits ordered gameplay events.</dd>
+<dt><a href="../Packages/com.plushparade.core/Runtime/GameState.cs">GameState.cs</a></dt><dd>Holds slots, reservations, boxes and progress. Preview reports the legal batch or rejection reason.</dd>
+<dt><a href="../Packages/com.plushparade.core/Runtime/Species.cs">Species.cs</a></dt><dd>Defines the stable animal IDs shared by rules, portraits and models.</dd></dl><h3>Runtime</h3><code>Assets/_PlushParade/Scripts/Runtime/</code><dl><dt><a href="../Assets/_PlushParade/Scripts/Runtime/GameBootstrap.cs">GameBootstrap.cs</a></dt><dd>Scene entry point, stage lifecycle, input, time, event delivery and result panels.</dd>
+<dt><a href="../Assets/_PlushParade/Scripts/Runtime/PuzzleGenerator.cs">PuzzleGenerator.cs</a></dt><dd>Seeded recipes, species shuffle, candidate validation and timed solution replays.</dd>
+<dt><a href="../Assets/_PlushParade/Scripts/Runtime/RouteBuilder.cs">RouteBuilder.cs</a></dt><dd>Constructs the platform, docks and clockwise route, then redistributes slots between ports.</dd>
+<dt><a href="../Assets/_PlushParade/Scripts/Runtime/BoardLayout.cs">BoardLayout.cs</a></dt><dd>Stores transforms and dimensions, maps docks to slots and samples a spline for layout work.</dd>
+<dt><a href="../Assets/_PlushParade/Scripts/Runtime/LevelAsset.cs">LevelAsset.cs</a></dt><dd>Stores editable rows and groups and converts them to a core definition.</dd>
+<dt><a href="../Assets/_PlushParade/Scripts/Runtime/LevelChecks.cs">LevelChecks.cs</a></dt><dd>Reports layout, overlap, spacing, contents and catalogue problems to editor tools.</dd>
+<dt><a href="../Assets/_PlushParade/Scripts/Runtime/Campaign.cs">Campaign.cs</a></dt><dd>Three legacy stage references and expected counts used by asset checks and fixtures.</dd>
+<dt><a href="../Assets/_PlushParade/Scripts/Runtime/BoardPresenter.cs">BoardPresenter.cs</a></dt><dd>Creates the board views, resolves picks, routes events, updates toys and owns the outline material.</dd>
+<dt><a href="../Assets/_PlushParade/Scripts/Runtime/MovingBelt.cs">MovingBelt.cs</a></dt><dd>Builds a dynamic mesh and locates the riding position of each toy.</dd>
+<dt><a href="../Assets/_PlushParade/Scripts/Runtime/PackingView.cs">PackingView.cs</a></dt><dd>Manages the seat list, departures, landing jumps, stitched thread and parcel wrapping for one box.</dd>
+<dt><a href="../Assets/_PlushParade/Scripts/Runtime/HudPresenter.cs">HudPresenter.cs</a></dt><dd>Translates state into prompts, alerts, colors, outline counts and dialog text.</dd>
+<dt><a href="../Assets/_PlushParade/Scripts/Runtime/HudView.cs">HudView.cs</a></dt><dd>Owns UI references, hit testing, gauge animation, card transitions and confetti.</dd>
+<dt><a href="../Assets/_PlushParade/Scripts/Runtime/PortraitFrame.cs">PortraitFrame.cs</a></dt><dd>Calculates safe areas, canvas scale and orthographic camera framing.</dd>
+<dt><a href="../Assets/_PlushParade/Scripts/Runtime/TapGuide.cs">TapGuide.cs</a></dt><dd>Draws the moving tutorial glove and contact ring.</dd>
+<dt><a href="../Assets/_PlushParade/Scripts/Runtime/TapSplash.cs">TapSplash.cs</a></dt><dd>Draws short-lived bursts at recent pointer positions.</dd>
+<dt><a href="../Assets/_PlushParade/Scripts/Runtime/Feedback.cs">Feedback.cs</a></dt><dd>Manages looping music, one-shots, smoke, impact shake and device haptics.</dd></dl><h3>Editor tools</h3><code>Assets/_PlushParade/Scripts/Editor/</code><dl><dt><a href="../Assets/_PlushParade/Scripts/Editor/LevelStudio.cs">LevelStudio.cs</a></dt><dd>Implements the Level Editor window, preview lifecycle, row controls, pinning and trial simulation.</dd>
+<dt><a href="../Assets/_PlushParade/Scripts/Editor/Inspectors.cs">Inspectors.cs</a></dt><dd>Provides custom editors for saved levels, layouts and campaigns, with validation and box synchronization.</dd>
+<dt><a href="../Assets/_PlushParade/Scripts/Editor/Workshop.cs">Workshop.cs</a></dt><dd>Finds models, configures scene references and creates missing legacy campaign assets.</dd>
+<dt><a href="../Assets/_PlushParade/Scripts/Editor/InterfaceFactory.cs">InterfaceFactory.cs</a></dt><dd>Builds the HUD hierarchy, button art, portraits, thread material and confetti templates.</dd></dl></section>
+<section id="checks"><h2>Testing &amp; upkeep</h2>
+<h3>Run the Edit Mode suite</h3>
+<p>With the project open, run these commands from the repository root. The official Unity CLI connects through Unity Pipeline. Read the installed Unity CLI skill before connecting.</p>
+<pre><code>unity skill show
+unity status
+unity command console status
+unity command test run --mode editor --filter PlushParade
+unity command console status</code></pre>
+<p>The latest verified run passed 54 tests. Check the reported totals after changing the suite. For a single change, start in the relevant test folder.</p>
+<dl><dt>Packages/com.plushparade.core/Tests/Editor</dt><dd>Assembly boundaries, validation, reservations, release behavior, port order and time stepping.</dd><dt>Assets/_PlushParade/Tests/Editor</dt><dd><code>GeneratedLevels</code> checks 32 seeds per stage for stable output, variety and winning replays. <code>Replays</code> and <code>AssetTests</code> cover the saved fixtures. <code>PortraitTests</code> checks screen fitting.</dd></dl>
+<h3>Before handing over a change</h3>
+<ul><li>Use Graphify for dependency analysis. Keep graphs outside Assets and check the result against C# and the saved Parade scene.</li><li>Run a pinned seed twice. Check a partial release, a blocked stitch, a sealed box, a pause and the finale. Verify screen edges on narrow and tall phones.</li><li>Keep new Unity assets together with their <code>.meta</code> files. Confirm scene references after reopening. Save with Fixed Seed 0 and Start Level 1 for normal play.</li></ul>
+<h3>Update this handbook</h3>
+<p>As required by <a href="../AGENTS.md">AGENTS.md</a>, update this handbook with every project change. Check the affected sections against the implementation and test changed links and examples locally before handing off the work.</p>
+<p>Edit <code>docs/index.html</code> and refresh the browser. Each chapter is a section with a stable ID and an h2. The sidebar and search read those sections automatically. Keep the stage table, audio assignments, script index and test counts in sync with project changes.</p>
+<p>For historical context, see the <a href="README.md">project notes</a>, <a href="GENERATED_PLAY.md">generator notes and music prompts</a> and <a href="ASSETS.md">asset register</a>.</p></section>
+<section id="next"><h2>Next session</h2>
+<p class="lead">The next design question is how to make the board feel like a toy workshop while keeping every move easy to read. These ideas are still proposals.</p>
+<div class="next-layout"><figure><a href="guide/level-two-reference.png" target="_blank" rel="noopener"><img src="guide/level-two-reference.png" loading="lazy" width="410" height="826" alt="Level 2 in portrait with five boxes and plush toys on the belt. The area outside the platform is light blue."></a><figcaption>Level 2 before decoration. Open the image to inspect the available space.</figcaption></figure>
+<div><h3>Frame the play area</h3><p>Try a play mat, a low shelf and a few large toy shapes at the edges. Compare the same seed across all three stages. Keep the HUD, ports and gold thread clear.</p>
+<h3>Sound on departure</h3><p>Try a soft meow when the first cat in a released group boards a tray. Play one call per batch and keep the existing landing click distinct. Check rapid taps and decide how a stitched pair should sound.</p>
+<h3>A toy that responds</h3><p>A nutcracker could salute with a wooden clack when tapped. Keep decorative taps separate from puzzle input. The interaction should leave the belt count and box contents unchanged.</p></div></div>
+<p>See the <a href="NEXT_SESSION.md">implementation notes and review checklist</a> before starting. The current scene still uses the plain surround.</p></section>
+</article><footer>Plush Parade &nbsp; / &nbsp; Developer handbook <a href="#top">Return to cover ↑</a></footer>
+</main>
+<dialog id="search" aria-label="Search handbook"><div><input type="search" id="query" placeholder="Search chapters and scripts" aria-label="Search chapters and scripts"><button id="close">Esc</button></div><div id="results"></div></dialog>
+</body></html>

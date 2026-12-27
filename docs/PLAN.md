@@ -1,6 +1,6 @@
 # Plush Parade delivery plan
 
-**Current direction.** Campaign, editor and portrait pass complete. Discuss runtime layout generation and follow the [sound and effects handoff](POLISH_HANDOFF.md) next. The milestones below preserve the original plan.
+**Current direction.** Runtime boards, shared editor previews, animated trays, outlines, tutorial, impacts and music are integrated. The [next session](NEXT_SESSION.md) explores the setting and toy sounds. Device verification remains open. The milestones below preserve the original plan.
 
 ## Historical groundwork
 
@@ -34,4 +34,4 @@ No main menu, shops, lives, ads, boosters, saving or unrelated features. Prefer 
 
 ## Next chat
 
-Use [POLISH_HANDOFF.md](POLISH_HANDOFF.md) and the user’s new assets.
+Start with [the next-session brief](NEXT_SESSION.md) and its Level 2 reference. Keep the three-stage campaign and puzzle rules intact.

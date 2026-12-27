@@ -8,6 +8,7 @@ namespace PlushParade
     {
         readonly HudView hud;
         readonly Camera camera;
+        readonly TapGuide guide;
         bool tutorial, explained, showLink;
         static readonly Color Mint = new Color32(94,217,184,255);
         static readonly Color Gold = new Color32(255,196,81,255);
@@ -17,6 +18,11 @@ namespace PlushParade
         {
             this.hud = hud;
             this.camera = camera;
+            guide = new GameObject("Tutorial hand",typeof(RectTransform),typeof(CanvasRenderer)).AddComponent<TapGuide>();
+            guide.transform.SetParent(hud.safe,false);
+            guide.rectTransform.sizeDelta = new Vector2(300,340);
+            guide.raycastTarget = false;
+            guide.gameObject.SetActive(false);
         }
 
         public void Begin(int stage,bool fresh)
@@ -37,11 +43,19 @@ namespace PlushParade
             hud.Gauge($"{state.Occupancy}/{state.Capacity}",(float)state.Occupancy/state.Capacity,color,alert);
             board.Lamps(color);
             board.ClearCue();
+            board.RefreshOutlines(state);
             hud.Thread("",Vector3.zero);
+            guide.gameObject.SetActive(tutorial && !hud.card.gameObject.activeSelf);
             if (tutorial)
             {
                 var first = state.Boxes.FirstOrDefault(b=>state.Preview(b.Id).Accepted);
-                if (first != null) board.Cue(first.Id,0,first.Groups[0].Count,Color.white);
+                if (first != null)
+                {
+                    var target = board.GuideTarget(first.Id,state.Preview(first.Id).Count);
+                    RectTransformUtility.ScreenPointToLocalPointInRectangle(hud.safe,
+                        camera.WorldToScreenPoint(target),null,out var point);
+                    guide.rectTransform.anchoredPosition = point;
+                }
             }
             foreach (var box in state.Boxes)
             {
@@ -62,12 +76,13 @@ namespace PlushParade
                     start += group.Count;
                 }
             }
-            hud.Guide(tutorial ? "Tap a box. The front group goes first." :
+            hud.Guide(tutorial ? "Tap a box to send the outlined toys." :
                 showLink ? "Stitched groups leave together. Make room for both." : "");
         }
 
         public void Dialog(Panel panel)
         {
+            guide.gameObject.SetActive(tutorial && panel==Panel.None);
             switch (panel)
             {
                 case Panel.Pause:

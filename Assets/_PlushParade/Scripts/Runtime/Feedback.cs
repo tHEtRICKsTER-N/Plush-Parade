@@ -1,0 +1,155 @@
+using DG.Tweening;
+using UnityEngine;
+
+namespace PlushParade
+{
+    public sealed class Feedback : MonoBehaviour
+    {
+        public AudioClip button, seat, negative;
+        public Material puff;
+        public AudioClip[] music;
+        [Range(0,1)] public float musicVolume = .23f;
+        AudioSource song, fading;
+
+        AudioSource MusicChannel()
+        {
+            var channel = gameObject.AddComponent<AudioSource>();
+            channel.playOnAwake = false;
+            channel.loop = true;
+            channel.volume = 0;
+            return channel;
+        }
+
+        Tween Fade(AudioSource channel,float volume,float duration) =>
+            DOTween.To(()=>channel.volume,value=>channel.volume=value,volume,duration)
+                .SetTarget(channel).SetUpdate(true).SetLink(gameObject);
+
+        public void PlayMusic(int stage)
+        {
+            if (music==null || stage>music.Length || !music[stage-1]) return;
+            if (!song) { song = MusicChannel(); fading = MusicChannel(); }
+            var clip = music[stage-1];
+            if (song.clip==clip && song.isPlaying) return;
+            (song,fading) = (fading,song);
+            song.DOKill();
+            fading.DOKill();
+            if (fading.isPlaying)
+                Fade(fading,0,.45f).OnComplete(fading.Stop);
+            song.clip = clip;
+            song.volume = 0;
+            song.Play();
+            Fade(song,musicVolume,.55f);
+        }
+        AudioSource source;
+        Camera view;
+        ParticleSystem smoke;
+        TapSplash splash;
+        Tween shake;
+        Vector3 origin;
+        float nextImpact;
+
+        public void Setup(Camera camera,HudView hud)
+        {
+            view = camera;
+            source = gameObject.AddComponent<AudioSource>();
+            source.playOnAwake = false;
+            if (!camera.TryGetComponent<AudioListener>(out _)) camera.gameObject.AddComponent<AudioListener>();
+            splash = new GameObject("Tap splash",typeof(RectTransform),typeof(CanvasRenderer)).AddComponent<TapSplash>();
+            splash.transform.SetParent(hud.transform,false);
+            splash.rectTransform.anchorMin = Vector2.zero;
+            splash.rectTransform.anchorMax = Vector2.one;
+            splash.rectTransform.sizeDelta = Vector2.zero;
+            splash.raycastTarget = false;
+            var bits = hud.confetti;
+            if (bits.Length>0 && bits.Length<72)
+            {
+                hud.confetti = new RectTransform[72];
+                for (int i=0;i<72;i++)
+                {
+                    var bit = i<bits.Length ? bits[i] : Instantiate(bits[i%bits.Length],bits[0].parent);
+                    bit.SetSiblingIndex(hud.card.GetSiblingIndex());
+                    bit.sizeDelta = i%3==0 ? new Vector2(19,19) : new Vector2(13+i%5,28+i%13);
+                    hud.confetti[i] = bit;
+                }
+            }
+
+            smoke = new GameObject("Cotton puffs").AddComponent<ParticleSystem>();
+            smoke.transform.SetParent(transform,false);
+            smoke.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);
+            var main = smoke.main;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(.24f,.38f);
+            main.startSize = new ParticleSystem.MinMaxCurve(.35f,.64f);
+            main.startColor = new Color(1,.94f,.85f,.78f);
+            main.maxParticles = 160;
+            var emission = smoke.emission;
+            emission.enabled = false;
+            var shape = smoke.shape;
+            shape.enabled = false;
+            var fade = smoke.colorOverLifetime;
+            fade.enabled = true;
+            var gradient = new Gradient();
+            gradient.SetKeys(new[]{new GradientColorKey(Color.white,0),new GradientColorKey(Color.white,1)},
+                new[]{new GradientAlphaKey(1,0),new GradientAlphaKey(0,1)});
+            fade.color = gradient;
+            smoke.GetComponent<ParticleSystemRenderer>().sharedMaterial = puff;
+            smoke.Play();
+        }
+
+        public void Tap(Vector2 point) => splash.Burst(point);
+        public void Click() => source.PlayOneShot(button,.56f);
+        public void Reject() => source.PlayOneShot(negative,.36f);
+        public void Celebrate() => source.PlayOneShot(button,.68f);
+
+        public void Land(Vector3 target)
+        {
+            for (int i=0;i<7;i++)
+            {
+                var outward = Quaternion.Euler(0,i*360f/7,0)*Vector3.forward;
+                smoke.Emit(new ParticleSystem.EmitParams {
+                    position = target + outward*.32f + Vector3.up*.28f,
+                    velocity = outward*1.23f + Vector3.up*.95f
+                },1);
+            }
+            if (Time.unscaledTime<nextImpact) return;
+            nextImpact = Time.unscaledTime+.09f;
+            source.PlayOneShot(seat,.24f);
+            StopShake();
+            origin = view.transform.position;
+            shake = view.transform.DOShakePosition(.105f,new Vector3(.024f,.042f,.014f),5,40,false,true);
+#if UNITY_ANDROID && !UNITY_EDITOR
+            using var player = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
+            using var activity = player.GetStatic<AndroidJavaObject>("currentActivity");
+            activity.Call("runOnUiThread", new AndroidJavaRunnable(() => {
+                using var current = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
+                using var host = current.GetStatic<AndroidJavaObject>("currentActivity");
+                using var window = host.Call<AndroidJavaObject>("getWindow");
+                using var decor = window.Call<AndroidJavaObject>("getDecorView");
+                decor.Call<bool>("performHapticFeedback",3);
+            }));
+#elif UNITY_IOS && !UNITY_EDITOR
+            PlushLightImpact();
+#endif
+        }
+
+#if UNITY_IOS && !UNITY_EDITOR
+        [System.Runtime.InteropServices.DllImport("__Internal")]
+        static extern void PlushLightImpact();
+#endif
+        public void StopShake()
+        {
+            if (shake == null) return;
+            shake.Kill();
+            if (view) view.transform.position = origin;
+            shake = null;
+        }
+
+        public void ResetBoard()
+        {
+            StopShake();
+            smoke.Clear();
+        }
+
+        void OnDisable() => StopShake();
+    }
+}

@@ -370,6 +370,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2066148485}
   - component: {fileID: 2066148484}
+  - component: {fileID: 2066148486}
   m_Layer: 0
   m_Name: Plush Parade
   m_TagString: Untagged
@@ -389,7 +390,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5208fbf8370f2f842997e0cf9db53a69, type: 3}
   m_Name: 
   m_EditorClassIdentifier: PlushParade.Runtime::PlushParade.GameBootstrap
-  campaign: {fileID: 11400000, guid: 9e7289e88cce52042b69b6538bcdc228, type: 2}
+  feedback: {fileID: 2066148486}
+  fixedSeed: 0
   art:
     packing: {fileID: 919132149155446097, guid: f2b46e1dd6d857d43a79e1081579dab7, type: 3}
     parcel: {fileID: 919132149155446097, guid: 5405f9c4d037efd4798638cad916c26c, type: 3}
@@ -403,6 +405,11 @@ MonoBehaviour:
     - {fileID: 919132149155446097, guid: 74fcb7bc184c1194b8426094cb656577, type: 3}
     - {fileID: 919132149155446097, guid: a35444dfc418e764f846e6f94d84fb19, type: 3}
     thread: {fileID: 2100000, guid: dad3e1178951e8246a45a2e0e32feb8c, type: 2}
+    platform: {fileID: 919132149155446097, guid: 9fbd334d4fe96844f868c2f6dc0a9390, type: 3}
+    straight: {fileID: 919132149155446097, guid: b47c60433f632244db5ae5b78101d62d, type: 3}
+    dock: {fileID: 919132149155446097, guid: 9d3742395b6806743b0d63c14b06e208, type: 3}
+    corner: {fileID: 919132149155446097, guid: 91f3bc28c36a2d144bdb4e32a4a67514, type: 3}
+    bridge: {fileID: 919132149155446097, guid: 6d93085df18049747a09fdb80d328698, type: 3}
   board: {fileID: 363061915}
   view: {fileID: 780099568}
   hud: {fileID: 2419280968397210248}
@@ -422,6 +429,27 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2066148486
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2066148483}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70b5eec35012c3d42bb5233cdb8fd2f6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PlushParade.Runtime::PlushParade.Feedback
+  button: {fileID: 8300000, guid: 44a5d716536c11248a09ee1a54d5d168, type: 3}
+  seat: {fileID: 8300000, guid: f44b7388dcf5dd14a981e85a3aa5a9f6, type: 3}
+  negative: {fileID: 8300000, guid: 4e7ce19b0c9dda1458946554f940d3b8, type: 3}
+  puff: {fileID: 2100000, guid: 7c877c3eb54290c468f808c4e23e9d48, type: 2}
+  music:
+  - {fileID: 8300000, guid: 4cb8d0d983e07104d82a9d96f2a8b7a8, type: 3}
+  - {fileID: 8300000, guid: 8e50e1d4701442e4f8543eaeb8c19e66, type: 3}
+  - {fileID: 8300000, guid: 00bb35563a316ba47a932f76deb91a2d, type: 3}
+  musicVolume: 0.23
 --- !u!1001 &2419280968397210247
 PrefabInstance:
   m_ObjectHideFlags: 0

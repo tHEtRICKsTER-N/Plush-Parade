@@ -1,6 +1,6 @@
 # Art direction
 
-The current portrait HUD uses a lavender lining and rounded capacity meter. Preserve plush silhouettes and the gold thread when adding [sound and effects](POLISH_HANDOFF.md).
+The current portrait HUD uses a lavender lining and rounded capacity meter. The cotton palette uses Stylized Lit. Dark outlines indicate releasable toys. Keep the gold stitch, cyan chevrons and outlined toys legible against the proposed [workshop setting](NEXT_SESSION.md).
 
 Aim for a handmade toy workshop with the readability of a polished casual game. At phone size, the player should see the open end of each box, the next group and the direction of movement before noticing any scenery.
 
