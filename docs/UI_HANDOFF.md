@@ -1,5 +1,7 @@
 # Plush Parade UI design handoff
 
+**Archived brief.** See [current play instructions](PLAY.md) and [next session](POLISH_HANDOFF.md). The instructions below document earlier work.
+
 Historical brief. The design pass is complete. Use the [UI specification](UI.md) and [current plan](PLAN.md) for new work.
 
 ---

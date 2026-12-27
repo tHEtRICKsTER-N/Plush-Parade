@@ -1,5 +1,13 @@
 # Plush Parade · UI specification
 
+## Implemented portrait layout
+
+The current uGUI prefab uses a safe 1080 × 1920 reference scaled by the smaller safe dimension ratio. The full-width lavender header extends behind the top inset with a darker hem. Controls remain inside the safe rectangle. The board reserves 348 reference units above, 248 below and 18 on each side. Screen or safe-area changes refit the camera and HUD.
+
+The groove, animated occupancy and warning tab use nine-sliced capsules. The fill grows from the left. At very low occupancy the diameter shrinks to preserve the true width. A mask keeps full stripes inside the curve. Preserve these bounds in the [effects pass](POLISH_HANDOFF.md).
+
+## Original visual specification
+
 [Project index](README.md) · [Milestones](PLAN.md) · [Stitch project](https://stitch.withgoogle.com/projects/18011811815530096460)
 
 The approved direction combines the sewn patch, cream packaging and conveyor instrumentation. HUD v2, restart flow, button feedback and the level win and failure designs were reviewed together. Use the finale and guidance below as the working designs for implementation review. M1 selected Stitched Together. The older sheet includes both design options. The screenshots are design references on a static [six-box board](../Art/Previews/Six.png). Occupancy examples are illustrative. No runtime, device validation or production sprite import is implied.

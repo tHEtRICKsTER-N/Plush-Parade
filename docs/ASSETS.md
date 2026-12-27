@@ -1,5 +1,7 @@
 # 3D asset register
 
+The visual editor includes seven live Blender MCP toy portraits in Scripts/Editor/Portraits. UI/Capsule.png is a generated nine-sliced sprite for the groove, fill and warning tab. Record new audio and effects sources in the [next pass](POLISH_HANDOFF.md).
+
 All linked models were authored, rendered, exported and reimported through live Blender MCP. Each FBX uses one shared material with the [2048 × 1024 atlas](../Art/Textures/Parade.png). Keep Textures alongside Exports. Blender adds sheen and bump for presentation.
 
 ## Unity import

@@ -57,8 +57,24 @@ Record the date, milestone, files changed, decisions, checks actually run, unres
 - Ran `graphify update Packages/com.plushparade.core --no-cluster` with GRAPHIFY_OUT set to the absolute workspace path for `graphify-out/m2`. Graphify reported 193 nodes and 455 edges. Checked GameSession links to GameState, BoxState, GameEvent and test construction against source. Compared Graphify's SampleScene findings with all three saved script GUIDs and installed metadata and declarations for Volume, UniversalAdditionalCameraData and UniversalAdditionalLightData. No gameplay scene reference.
 - M3 remains pending. No levels, runtime coordination, presentation, art changes or device checks in M2. I-04 still needs layout timing measurements.
 
+## 009 · User-directed playable game handoff
+
+- The user replaced the M3-only stop with a continuous implementation run targeting a playable Level 1 first and the complete game afterward. See [current handoff](PLAYABLE_HANDOFF.md).
+- This update covers planning and documentation only. No project code, levels or scenes were authored and no Unity tests were rerun. Preserve the observed ProjectSettings/ProjectSettings.asset modification.
+
 ## 010 · 2026-12-27 · Playable campaign
 
 - Added the Parade scene, assets, layout tooling, GameSession coordinator, animation, HUD and replays. Preserved Core. Live Blender MCP rendered three result portraits.
 - Verified 30 Core and 13 Runtime Edit Mode tests. Played three wins, a blocked loss, restart and a fresh run via Unity CLI. See [play instructions and waits](PLAY.md) for I-04 and I-06.
 - Checked Graphify dependencies against source and scene GUIDs. Fixed inner clearance, bend spacing and Play Mode teardown. Mobile testing remains open.
+
+## 011 · 2026-12-27 · Visual editing
+
+- Added LevelStudio with board selection, toy palette, group editing, Undo, duplication, validation and isolated playtesting. Verified a pair addition, Undo and a test release on a temporary puzzle. Seven toy portraits came from live Blender MCP.
+
+## 012 · 2026-12-27 · Portrait and handoff
+
+- Integrated the Android profile and simulator definitions. Added portrait startup, shared safe-area sizing, full-width header and sliced meter caps. Removed conflicting experimental HUD scene overrides.
+- All 30 Core and 21 Runtime tests passed, including eight portrait cases. Verified the meter in Play Mode and a three-tap Level 1 win. No current console errors. Hardware and build checks remain open under I-07.
+- Next work is [sound and effects](POLISH_HANDOFF.md) using the assets the user supplies.
+- The next session also covers a design discussion about runtime layout generation and shared editor previews. Existing prefabs remain active.

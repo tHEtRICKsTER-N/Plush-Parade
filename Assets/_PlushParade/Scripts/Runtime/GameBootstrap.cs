@@ -2,6 +2,7 @@ using System;
 using PlushParade.Core;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Screen = UnityEngine.Device.Screen;
 
 namespace PlushParade
 {
@@ -20,6 +21,7 @@ namespace PlushParade
         HudPresenter ui;
         GameSession session;
         Rect area;
+        Vector2 screenSize;
         bool suspended, skipFrame;
         float finishing;
 
@@ -54,21 +56,17 @@ namespace PlushParade
         void Fit()
         {
             area = Screen.safeArea;
-            hud.Fit(area);
-            var size = presentation.Layout.size;
-            float pixels = Mathf.Min(area.width/360,area.height/640);
-            float usableHeight = area.height - 172*pixels;
-            float unitsPerPixel = Mathf.Max(size.x/area.width,(size.y*.9f+1)/usableHeight);
-            view.orthographicSize = Screen.height*unitsPerPixel*.5f;
-            var offset = area.center - new Vector2(Screen.width,Screen.height)*.5f;
-            view.transform.position = -view.transform.forward*40 -
-                (view.transform.right*offset.x + view.transform.up*(offset.y-6*pixels))*unitsPerPixel;
+            screenSize = new Vector2(Screen.width,Screen.height);
+            if (screenSize.x <= 0 || screenSize.y <= 0) return;
+            var frame = new PortraitFrame(screenSize,area);
+            hud.Fit(frame);
+            frame.FitCamera(view,presentation.Layout.size);
         }
 
         void Update()
         {
             if (suspended || skipFrame) { skipFrame = false; return; }
-            if (area != Screen.safeArea)
+            if (area != Screen.safeArea || screenSize.x != Screen.width || screenSize.y != Screen.height)
             {
                 Fit();
                 ui.Refresh(State,presentation);

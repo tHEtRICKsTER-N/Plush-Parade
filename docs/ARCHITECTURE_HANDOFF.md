@@ -1,5 +1,7 @@
 # Plush Parade architecture agreement
 
+**Archived brief.** See [current play instructions](PLAY.md) and [next session](POLISH_HANDOFF.md). The instructions below document earlier work.
+
 ## Agreed foundation
 
 Plush Parade uses a pure C# gameplay simulation as its rules authority. A gameplay session owns the mutable state for the active puzzle. Unity handles input, runtime coordination and presentation. The core simulation must run without a Unity scene so it can be exercised by unit tests and used for automated level validation.

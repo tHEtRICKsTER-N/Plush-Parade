@@ -1,5 +1,7 @@
 # M2 handoff · Pure C# simulation and tests
 
+**Archived brief.** See [current play instructions](PLAY.md) and [next session](POLISH_HANDOFF.md). The instructions below document earlier work.
+
 [Architecture](ARCHITECTURE.md) defines the contracts. [Game design](GAME_DESIGN.md) separates observations from decisions. The starting point is imported art and approved documentation. M1 added no simulation, assemblies, levels or running tests.
 
 ## Original scope and order

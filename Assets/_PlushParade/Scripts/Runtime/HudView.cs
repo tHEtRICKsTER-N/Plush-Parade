@@ -25,7 +25,8 @@ namespace PlushParade
 
     public sealed class HudView : MonoBehaviour
     {
-        public RectTransform safe, bar, card, badge;
+        public RectTransform safe, bar, card, badge, header;
+        public Image groove;
         public Text level, meter, warning, hint, cost, title, message, primaryLabel, secondaryLabel;
         public Image fill, shade, banner, portrait;
         public Sprite[] portraits;
@@ -40,27 +41,47 @@ namespace PlushParade
         Tween gauge;
         float target = -1;
 
-        public void Fit(Rect area)
+        float progress;
+
+        public void Fit(PortraitFrame frame)
         {
-            safe.anchorMin = new Vector2(area.xMin/Screen.width,area.yMin/Screen.height);
-            safe.anchorMax = new Vector2(area.xMax/Screen.width,area.yMax/Screen.height);
+            // Controls and board share a scale even on asymmetric cutouts.
+            GetComponent<CanvasScaler>().enabled = false;
+            GetComponent<Canvas>().scaleFactor = frame.Scale;
+            safe.anchorMin = frame.Safe.min / frame.ScreenSize;
+            safe.anchorMax = frame.Safe.max / frame.ScreenSize;
+            float inset = frame.ScreenSize.y - frame.Safe.yMax;
+            header.sizeDelta = new Vector2(0, 242 + inset / frame.Scale);
+        }
+
+        void SetProgress(float value)
+        {
+            progress = Mathf.Clamp01(value);
+            fill.enabled = progress > 0;
+            float width = (groove.rectTransform.rect.width - 12) * progress;
+            // A single occupied slot may be narrower than a full-height cap.
+            float diameter = Mathf.Min(28,width);
+            fill.rectTransform.sizeDelta = new Vector2(width,diameter);
+            if (diameter > 0) fill.pixelsPerUnitMultiplier = fill.sprite.rect.height / diameter;
+            stripes.SetActive(progress >= 1);
         }
 
         public void Gauge(string value,float ratio,Color tint,string alert)
         {
             meter.text = value;
             fill.color = tint;
-            stripes.SetActive(ratio >= 1);
+
             if (ratio == 0)
             {
                 gauge?.Kill();
-                target = fill.fillAmount = 0;
+                target = 0;
+                SetProgress(0);
             }
             if (target != ratio)
             {
                 target = ratio;
                 gauge?.Kill();
-                gauge = DOTween.To(()=>fill.fillAmount,v=>fill.fillAmount=v,ratio,.15f).SetId(this);
+                gauge = DOTween.To(()=>progress,SetProgress,ratio,.15f).SetId(this);
             }
             warning.transform.parent.gameObject.SetActive(alert.Length>0);
             warning.text = alert;
@@ -95,6 +116,7 @@ namespace PlushParade
             Cancel();
             bool open = panel != Panel.None;
             bar.gameObject.SetActive(!open || panel == Panel.Pause);
+            header.gameObject.SetActive(bar.gameObject.activeSelf);
             shade.gameObject.SetActive(open);
             card.gameObject.SetActive(open);
             reveal?.Kill();

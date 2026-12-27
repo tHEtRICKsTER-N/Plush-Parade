@@ -26,7 +26,7 @@ namespace PlushParade.Editor
         static Sprite SpriteFor(string name,bool stitch = false)
         {
             var path = Folder+name+".png";
-            bool make = name == "Round" || name == "Patch" || name == "Return";
+            bool make = name == "Capsule" || name == "Round" || name == "Patch" || name == "Return";
             if (make && !File.Exists(path))
             {
                 var tex = new Texture2D(192,192,TextureFormat.RGBA32,false);
@@ -39,6 +39,7 @@ namespace PlushParade.Editor
                     float dash = Mathf.Repeat(Mathf.Abs(p.x)+Mathf.Abs(p.y),20);
                     float value = stitch && d>12 && d<17 && dash<12 ? .76f : 1;
                     float alpha = Mathf.Clamp01(d);
+                    if (name == "Capsule") alpha = Mathf.Clamp01(96-p.magnitude);
                     if (name == "Return")
                     {
                         bool arc = Mathf.Abs(p.magnitude-60)<12 && (p.x>0 || p.y<0 || p.y>45);
@@ -55,6 +56,7 @@ namespace PlushParade.Editor
             importer.textureType = TextureImporterType.Sprite;
             importer.spriteImportMode = SpriteImportMode.Single;
             importer.spriteBorder = make && name != "Return" ? Vector4.one*90 : Vector4.zero;
+            if (name == "Capsule") importer.spriteBorder = Vector4.one*95;
             importer.mipmapEnabled = false;
             importer.textureCompression = TextureImporterCompression.Uncompressed;
             importer.SaveAndReimport();
@@ -146,6 +148,37 @@ namespace PlushParade.Editor
             hud.fill.type = Image.Type.Filled;
         }
 
+        public static void ConfigurePortrait(HudView hud)
+        {
+            if (hud.header) return;
+            var capsule = SpriteFor("Capsule");
+            hud.groove = hud.fill.transform.parent.Find("Groove").GetComponent<Image>();
+            hud.groove.sprite = hud.fill.sprite = capsule;
+            var tab = hud.warning.transform.parent.GetComponent<Image>();
+            tab.sprite = capsule;
+            tab.type = Image.Type.Sliced;
+            tab.pixelsPerUnitMultiplier = capsule.rect.height / tab.rectTransform.rect.height;
+            hud.groove.type = hud.fill.type = Image.Type.Sliced;
+            hud.groove.pixelsPerUnitMultiplier = capsule.rect.height / hud.groove.rectTransform.rect.height;
+            hud.fill.pixelsPerUnitMultiplier = capsule.rect.height / 28;
+            var track = hud.fill.rectTransform;
+            track.pivot = new Vector2(0,.5f);
+            track.anchoredPosition = new Vector2(-183,-41);
+            hud.fill.enabled = false;
+            hud.fill.gameObject.AddComponent<Mask>().showMaskGraphic = true;
+            hud.header = Rect(hud.transform,"Header lining",0,0,0,242);
+            hud.header.SetAsFirstSibling();
+            hud.header.anchorMin = Vector2.up;
+            hud.header.anchorMax = Vector2.one;
+            hud.header.pivot = new Vector2(.5f,1);
+            Panel(hud.header,"E4DCF6");
+            var hem = Rect(hud.header,"Hem",0,0,0,7);
+            hem.anchorMin = Vector2.zero;
+            hem.anchorMax = Vector2.right;
+            hem.pivot = new Vector2(.5f,0);
+            Panel(hem,"C2B1DE");
+        }
+
         public static HudView Create()
         {
             const string path = Workshop.Root+"Prefabs/Hud.prefab";
@@ -202,6 +235,7 @@ namespace PlushParade.Editor
             hud.card.gameObject.SetActive(false);
             hud.badge.gameObject.SetActive(false);
             Decorate(hud);
+            ConfigurePortrait(hud);
             PrefabUtility.SaveAsPrefabAssetAndConnect(canvas.gameObject,path,InteractionMode.AutomatedAction);
             return hud;
         }

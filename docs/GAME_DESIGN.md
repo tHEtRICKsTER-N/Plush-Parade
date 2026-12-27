@@ -1,5 +1,7 @@
 # Plush Parade game design
 
+All three boards have winning [replays](PLAY.md). The [next presentation pass](POLISH_HANDOFF.md) preserves these rules.
+
 M1 rules for three portrait puzzles. See [architecture](ARCHITECTURE.md) for the tick order, public contract and worked endgame.
 
 ## Player rules

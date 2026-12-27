@@ -4,7 +4,7 @@
 
 A portrait mobile puzzle set in a toy packing workshop. Tap a box to send plush animals around a conveyor. Collect eight matching toys and watch the box wrap itself.
 
-**Next chat · M3 only** · Editable level data and validation. Read the [M2 results](M2_HANDOFF.md#verified-in-m2) and [architecture](ARCHITECTURE.md). The [Core package](../Packages/com.plushparade.core) contains the simulation and its Edit Mode tests.
+**Next chat · [Runtime layout discussion, sound and visual effects](POLISH_HANDOFF.md).** Bring the supplied assets into the existing presentation after reviewing them. The current campaign and level editor are ready.
 
 | Document | Purpose |
 |---|---|

@@ -1,5 +1,7 @@
 # Open decisions and risks
 
+I-07 · Eight portrait projection cases pass across all three layouts. The [device matrix](PLAY.md) covers static safe areas. Verify physical cutouts, fold transitions, touch targets, pause and frame time on hardware during polish.
+
 | ID | When | Question | How to close |
 |---|---|---|---|
 | I-02 | First art study | Can eight toys fit without hiding the front group? | Inspect bunny ears, front cutout and mixed silhouettes in a dense portrait preview. Record approved dimensions. |
@@ -12,8 +14,8 @@ I-05 · Blender round trip and Unity import verified in logs 003–004. Remainin
 
 ## Resolved design decisions
 
-- **I-04 � Playable campaign.** [Timing results](PLAY.md) cover all three routes. Recovery and full blocked-lap loss pass. Other tap orders can exceed the target source wait.
-- **I-06 � Playable campaign.** Four bounded JSON wins passed across three levels. Both stitch strategies and insufficient-space rejection passed. All three boards were won in Play Mode.
+- **I-04 · Playable campaign.** [Timing results](PLAY.md) cover all three routes. Recovery and full blocked-lap loss pass. Other tap orders can exceed the target source wait.
+- **I-06 · Playable campaign.** Four bounded JSON wins passed across three levels. Both stitch strategies and insufficient-space rejection passed. All three boards were won in Play Mode.
 
 - **I-01 · M1.** [Stitched Together](GAME_DESIGN.md) adds one visible buried link and a combined release cost. The [UI](UI.md) retires the alternative. No equivalent was observed in levels 1–15. Later-level overlap remains unverified and accepted. M3 must demonstrate blocked and successful use. M4–M5 check readability.
 - **I-03 · M1.** [Individual releases and reservations](ARCHITECTURE.md#release-and-arrival) allow one free slot. Count reserved and moving toys once each. Block outgoing taps only on the departing source. Accept compatible arrivals immediately. Returning toys can collect at their source after one lap. M2 Edit Mode tests passed.

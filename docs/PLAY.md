@@ -41,7 +41,7 @@ unity command test run --mode editor --filter-type assembly --filter PlushParade
 unity command console status
 ~~~
 
-30 Core and 13 Runtime Edit Mode tests passed. [Test-only JSON](../Assets/_PlushParade/Tests/Editor) contains ordered tick and box pairs. Tick zero precedes movement. Equal ticks use file order. The bound is inclusive. Recheck manually authored solutions after changing data or routes.
+30 Core and 21 Runtime Edit Mode tests passed. [Test-only JSON](../Assets/_PlushParade/Tests/Editor) contains ordered tick and box pairs. Tick zero precedes movement. Equal ticks use file order. The bound is inclusive. Recheck manually authored solutions after changing data or routes.
 
 | Replay | Taps | Win tick | Longest reservation | Longest stretch without a legal tap |
 |---|---:|---:|---:|---:|
@@ -53,6 +53,12 @@ unity command console status
 At 180 ms per slot the laps last 2.52, 3.96 and 3.60 seconds. Other tap orders produced waits above two seconds. Tests also cover all openings, blocked loss, insufficient stitch space, catalogue order, conversion and malformed data.
 
 Pipeline pointer clicks verified three wins, both Next Level transitions, full loss and retry, paused tick, restart, Replay, finale and Play Again. The final smoke run exited with zero current console errors. DOTweenModuleUtils produces two lifecycle warnings during compilation. Android build, physical touch, cutouts, suspension, greyscale and frame cost remain unverified.
+
+## Portrait checks
+
+The Android profile uses the global scene list. The project defaults to portrait. Device Simulator profiles supplied the iPhone 13 Pro Max, Galaxy S10e, iPad Pro 11 and Galaxy Z Fold2 cover and inner display rectangles. Additional cases use 1080 × 1920, 1536 × 2048 and a synthetic asymmetric cutout. Each case checks HUD bounds and all three board projections. The final 1080 × 2256 Play Mode run reached a Level 1 win by pointer. Half-full and striped full HUDs were inspected with simulated top and bottom insets.
+
+These checks do not include physical device builds or live folding. See [next steps](POLISH_HANDOFF.md).
 
 ## Implementation and credits
 

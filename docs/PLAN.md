@@ -1,15 +1,15 @@
 # Plush Parade delivery plan
 
-**Next chat · M3 only.** See the [M2 results](M2_HANDOFF.md#verified-in-m2). Work in order, one milestone per chat. [Start here](README.md) for project agreements and references.
+**Current direction.** Campaign, editor and portrait pass complete. Discuss runtime layout generation and follow the [sound and effects handoff](POLISH_HANDOFF.md) next. The milestones below preserve the original plan.
 
-## Completed groundwork
+## Historical groundwork
 
 - Reviewed the [assignment](Assignment.pdf), studied levels 1–15 and played 6–15 on Android. [Observations](../Quack-Sort-Observations.md) distinguish evidence from proposals.
 - Produced original models, shared atlas, three- and six-box previews and verified 15 FBX imports. M1 chose Stitched Together. Its model is due in M4.
 - Agreed on a scene-independent session, explicit time, Unity presentation and passive MVP views. Completed the [Stitch design handoff](UI.md). Unity presentation and device verification remain ahead.
 - M1 approved the [architecture](ARCHITECTURE.md), resolved I-01 and I-03 and defined the [I-04 tests](M2_HANDOFF.md). Later-level obstacle overlap remains unverified.
 
-## One milestone per chat
+## Historical milestone checklist
 
 | ID | Deliverable | Finish when |
 |---|---|---|
@@ -32,6 +32,6 @@
 
 No main menu, shops, lives, ads, boosters, saving or unrelated features. Prefer a small polished game.
 
-## Paste into the next chat
+## Next chat
 
-> Plush Parade, Unity 6000.7.0f1 URP, E:/Work/UnityTests/Assignment. Work on M3 only following AGENTS.md and docs/README.md. Review the assignment, docs/PLAN.md, ARCHITECTURE.md, GAME_DESIGN.md, ISSUES.md, M2_HANDOFF.md and latest DEV_LOG.md. Use the verified Core package for editable level data and logical layout prefabs. Validate three levels across at least two layouts, replay winning sequences and measure I-04 waits. Keep Git local and preserve unrelated files. Stop before art and presentation.
+Use [POLISH_HANDOFF.md](POLISH_HANDOFF.md) and the user’s new assets.

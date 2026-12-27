@@ -1,5 +1,7 @@
 # Art direction
 
+The current portrait HUD uses a lavender lining and rounded capacity meter. Preserve plush silhouettes and the gold thread when adding [sound and effects](POLISH_HANDOFF.md).
+
 Aim for a handmade toy workshop with the readability of a polished casual game. At phone size, the player should see the open end of each box, the next group and the direction of movement before noticing any scenery.
 
 ## Model language

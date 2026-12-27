@@ -1,6 +1,8 @@
 # Plush Parade architecture
 
-M1 design for Unity 6000.7.0f1 URP. Approved for the [M2 handoff](M2_HANDOFF.md). M2 implemented the [Core simulation and Edit Mode tests](M2_HANDOFF.md#verified-in-m2). Unity coordination and presentation remain planned. See [rules and evidence](GAME_DESIGN.md), [UI behaviour](UI.md) and [milestones](PLAN.md).
+[Current implementation](PLAY.md) · [Sound and effects integration points](POLISH_HANDOFF.md)
+
+M1 design for Unity 6000.7.0f1 URP. Approved for the [M2 handoff](M2_HANDOFF.md). M2 implemented the [Core simulation and Edit Mode tests](M2_HANDOFF.md#verified-in-m2). GameBootstrap now coordinates the running game. LevelStudio tests a separate GameSession. PortraitFrame shares safe-area geometry between the HUD and camera. See [rules and evidence](GAME_DESIGN.md), [UI behaviour](UI.md) and [milestones](PLAN.md).
 
 ## Follow one tap
 

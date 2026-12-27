@@ -1,5 +1,7 @@
 # New chat prompt
 
+**Archived brief.** See [current play instructions](PLAY.md) and [next session](POLISH_HANDOFF.md). The instructions below document earlier work.
+
 Work in E:/Work/UnityTests/Assignment on Plush Parade, an original portrait mobile puzzle set in a plush toy packaging workshop. Read docs/README.md, docs/PLAN.md, docs/ART_DIRECTION.md, docs/ASSETS.md, docs/ISSUES.md and docs/GAME_DESIGN.md first.
 
 Start making the actual 3D assets now. Strictly use the live Blender MCP connected to my open Blender session for every Blender operation, including inspection, modelling, materials, previews, saving, exports and reimport checks. Python through the live MCP is fine. Do not use Blender CLI, standalone bpy, other generators or downloaded models. If the connection fails, diagnose and report the blocker before switching workflows. Normal workspace tools are fine for documentation and local Git.
