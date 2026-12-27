@@ -2,7 +2,7 @@
 
 A portrait mobile puzzle set in a toy packing workshop. Tap a box to send plush animals around a conveyor. Collect eight matching toys and watch the box wrap itself.
 
-**Current milestone** · The core art is imported under Assets/_PlushParade/Art. Begin the [architecture discussion](ARCHITECTURE_HANDOFF.md) before implementing gameplay. The obstacle is still open.
+**Next chat · M1 only** · [Detailed architecture and obstacle choice](PLAN.md). The art import and [UI design handoff](UI.md) are ready. Start with the prompt at the end of the plan. Implementation begins after M1.
 
 | Document | Purpose |
 |---|---|
@@ -12,7 +12,10 @@ A portrait mobile puzzle set in a toy packing workshop. Tap a box to send plush 
 | [Asset register](ASSETS.md) | Models, dependencies and handoff requirements |
 | [Issues](ISSUES.md) | Decisions and risks to resolve |
 | [Development log](DEV_LOG.md) | Progress and evidence |
-| [Blender handoff](BLENDER_HANDOFF.md) | Prompt for the next chat |
+| [Blender handoff](BLENDER_HANDOFF.md) | Blender production prompt |
+| [UI specification](UI.md) | Screens, transitions, prefab responsibilities and production assets |
+| [Original UI brief](UI_HANDOFF.md) | Historical design prompt |
+| [Architecture agreement](ARCHITECTURE_HANDOFF.md) | Agreed foundation and remaining decisions |
 
 Read the [assignment](../Assignment.pdf) for the submission requirements. The [gameplay research](../Quack-Sort-Observations.md) distinguishes firsthand observations from walkthroughs. Keep both at the repository root so existing links continue to work.
 

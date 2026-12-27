@@ -9,7 +9,7 @@ The player makes one decision at a time. Which box should open next? Releasing a
 3. Travel in one direction. At each port, take the first eligible destination with space. Empty boxes accept any species. Mixed boxes accept the exposed species. Re-evaluate on arrival. This is our proposed tie-break rule.
 4. Eight matching toys seal the box. It stops accepting input. Win when all toys are packed and the belt is empty. Spare empty boxes are valid.
 5. While continuously full, show a warning and accumulate gameplay time. Block new releases but keep movement and collection active. Reset immediately when space opens. Resolve arrivals before checking expiry. Pause freezes the countdown. Start testing at three seconds and tune against travel time.
-6. On loss, offer Restart. On a win, offer Next and Restart. After the final level, offer Replay from level 1.
+6. Follow the [UI flow](UI.md). Restart immediately before the first accepted release and confirm after progress. Freeze gameplay during confirmation. On loss offer Restart. Levels 1 and 2 offer Next Level and Replay. Winning level 3 goes straight to Game Complete with Play Again from level 1.
 
 The [device tests](../Quack-Sort-Observations.md) confirmed partial release and recovery at full capacity. The three-second threshold is a design hypothesis. The first 15 levels do not establish all later obstacles.
 

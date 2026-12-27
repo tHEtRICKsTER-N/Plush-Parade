@@ -36,3 +36,7 @@ Open [PlushParade.blend](../Art/Blender/PlushParade.blend) and select the Edit �
 - Straight centre pivot, travel +X, length 2, overall width 1.579, tread width 1.268, surface Z 0.225. Dock opens toward +Y. Place port centre at Y 1.13 and box at Y 5.74. Rotate the assembly for the opposite side. Lamp socket seats 0.017 into rail.
 - Bend pivot at arc centre, radius 2. Clockwise from (0, 2) to (2, 0). Use 90° rotations for the remaining quadrants. Base 16.6 square, top Z 0.
 - [Reimported bunny](../Art/Previews/RoundTrip.png) shows the reduced mesh. Blender checks cover mesh-only content, bounds, triangle totals, origins, UV presence, nonzero polygon normals and texture resolution. Validate winding, surface response, scale and device performance in Unity later.
+
+## UI reference material
+
+[Design inventory and credits](UI.md) · [Button studies](UI/ButtonSprites/) · [Guidance](UI/Guidance.png). Review images and transparent button studies live under docs/UI, outside Unity. Use T01 and B02 for level wins, T01–T02, T04 and C01 for loss and T01–T06 with B02 for the proposed finale. Dedicated Blender renders, obstacle art and production UI import remain M4/M7 work.

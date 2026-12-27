@@ -25,3 +25,17 @@ Imported 15 FBXs and the atlas into Assets/_PlushParade/Art via Unity CLI 1.4.0 
 ## Future entries
 
 Record the date, milestone, files changed, decisions, checks actually run, unresolved issue IDs and next action. For art reviews include paths to editable sources and previews.
+
+## 005 · 2026-12-27 · Architecture agreement and UI handoff
+
+- Recorded the agreed high-level architecture: pure C# gameplay simulation, authoritative session state, Unity presentation and coordination, explicit gameplay time, lightweight MVP UI and prefab-authored UI.
+- Reworked the architecture handoff to distinguish agreed foundations from gameplay decisions that remain open.
+- Added the Google Stitch UI design prompt in [UI_HANDOFF.md](UI_HANDOFF.md), and linked both handoffs from the docs index. Updated the plan to place UI design before detailed gameplay architecture.
+- Documentation only. No Unity project files or gameplay code changed. Git status could not be read because the repository reports a different Windows owner; no Git configuration was changed.
+
+## 006 · 2026-12-27 · Stitch review and milestone plan
+
+- Reviewed the stitched HUD, recoverable belt feedback, restart policy, tactile button states and win/loss panels. Prepared the group finale and first-tap plus two alternative obstacle hints. See [UI specification](UI.md) and [milestones](PLAN.md).
+- Preserved seven review sheets and nine transparent button studies under docs/UI. Stitch provided visual concepts. Production portraits will use the original Blender models. Browser previews simulated motion on the static six-box render. No Unity implementation, DOTween installation or Android validation in this pass.
+- Graphify found no C# files in the current Assets tree. The earlier template scripts were already absent locally. Checked SampleScene references against package metadata for camera, light and volume. Graphify built graphify-out/current/graph.json from local document links, art inventory and saved scene references (77 nodes, 110 edges). Graphify explain confirmed the three scene references. The earlier preimport snapshot is historical. Keep generated graphs outside Assets and out of Git.
+- Next chat is M1 only. Settle I-01 and I-03, define I-04 tests and document the detailed architecture before implementing.
