@@ -19,6 +19,7 @@ namespace PlushParade.Editor
         public override void OnInspectorGUI()
         {
             var level = (LevelAsset)target;
+            if (GUILayout.Button("Open Level Editor",GUILayout.Height(30))) LevelStudio.Edit(level);
             serializedObject.Update();
             EditorGUILayout.PropertyField(serializedObject.FindProperty("layout"));
             EditorGUILayout.PropertyField(serializedObject.FindProperty("milliseconds"));

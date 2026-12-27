@@ -13,6 +13,17 @@ Open [Parade.unity](../Assets/_PlushParade/Scenes/Parade.unity) in Unity 6000.7.
 
 ## Editing
 
+### Visual level editor
+
+Open **Plush Parade → Level Editor** (Ctrl+Shift+L) or select a level and click **Open Level Editor**. The numbered tabs edit campaign assets directly. Use **Duplicate** first for experiments. The copy stays outside the campaign until you choose **Assign to campaign**.
+
+- Click a box in the map or its letter. The first group is nearest the bridge. Click a toy portrait to add a pair at the back or Shift-click for one. The palette shows totals across the board.
+- Change a species with its dropdown. Use + or − for one toy, arrows to reorder groups and × to remove a group. Copy and Paste replace contents while keeping box IDs. Stitch joins the selected group to the next one. The gold mark shows the seam.
+- Fix red validation messages before testing. **Test level** uses a separate GameSession. Click boxes to release groups, pause or start over, then choose **Back to editing**. This simplified preview tests rules and leaves the asset unchanged. Use Play Mode for the full 3D presentation.
+- **Save** writes the selected asset. Ctrl+Z undoes edits. Changing layout syncs IDs and retains unmatched contents for review. Use Prefab Mode to move physical anchors.
+
+### Asset and layout details
+
 1. Select a level in [Data](../Assets/_PlushParade/Data). Duplicate to experiment, or use Assets → Create → Plush Parade → Level. Assign a layout and click Sync Boxes. Matching IDs retain contents. Resolve unmatched rows manually. Undo supports edits and sync.
 2. Enter groups front to back. Use the up arrow to reorder. Merge adjacent identical species. Use positive counts, at most eight per box and eight per species for the intended puzzles. Odd counts work. On board three check Link to next on a buried group. Validate Level checks a standalone puzzle.
 3. Replace references in Campaign.asset. Expectations stay with each of three positions. Validate Campaign adds placement and route checks. Tune difficulty with the contents, ports, slot count and milliseconds per crossing. To jump directly to a puzzle, change Start Level on Plush Parade in the scene. Restore 1 before shipping.
