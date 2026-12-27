@@ -1,17 +1,27 @@
-# Game design draft
+# Plush Parade game design
 
-The player makes one decision at a time. Which box should open next? Releasing a group creates space on the board and uses space on the conveyor. The newly exposed group can immediately attract toys already in motion.
+M1 rules for three portrait puzzles. See [architecture](ARCHITECTURE.md) for the tick order, public contract and worked endgame.
 
-## Proposed rules
+## Player rules
 
-1. A box holds eight toys in four pairs. Highlight the contiguous group of one species nearest its opening. A tap anywhere on the box selects that group.
-2. Release up to the remaining belt capacity. Leave excess toys in the box until another tap. For a first pass, release complete pairs and reserve their slots before animation. Decide how to handle one free slot in [I-03](ISSUES.md).
-3. Travel in one direction. At each port, take the first eligible destination with space. Empty boxes accept any species. Mixed boxes accept the exposed species. Re-evaluate on arrival. This is our proposed tie-break rule.
-4. Eight matching toys seal the box. It stops accepting input. Win when all toys are packed and the belt is empty. Spare empty boxes are valid.
-5. While continuously full, show a warning and accumulate gameplay time. Block new releases but keep movement and collection active. Reset immediately when space opens. Resolve arrivals before checking expiry. Pause freezes the countdown. Start testing at three seconds and tune against travel time.
-6. Follow the [UI flow](UI.md). Restart immediately before the first accepted release and confirm after progress. Freeze gameplay during confirmation. On loss offer Restart. Levels 1 and 2 offer Next Level and Replay. Winning level 3 goes straight to Game Complete with Play Again from level 1.
+- Tap any part of a box to release the exposed species group. Eight toys fit. Paired rows are visual. Individual toys can leave and arrive. Take as many as fit and tap again for any remainder.
+- Count waiting departures and moving toys once each. Reserve immediately. A source blocks further releases until the last queued toy enters but can receive compatible arrivals right away.
+- Each empty slot passing the port takes one waiting toy after collection. Travel in one direction. At each crossing enter the first unsealed box with room that is empty or exposes the same species. An earlier empty box beats a later match. The source is eligible after a complete lap.
+- Eight matching toys seal a box. Pack every toy to win. Empty spare boxes are valid. The belt and all queues must be empty.
+- Full capacity blocks releases. Keep travelling and collecting. Once no reservations remain and no release is legal, allow a complete lap. Any collection resets the observation period, including on the last tick. Lose after one uninterrupted blocked lap even if the only remaining stitch costs more than the free spaces. There is no fixed timeout.
+- Follow [UI flow](UI.md) for pause, restart, hints and results. Restart creates a fresh puzzle from the original definition. Play Again begins a new run.
 
-The [device tests](../Quack-Sort-Observations.md) confirmed partial release and recovery at full capacity. The three-second threshold is a design hypothesis. The first 15 levels do not establish all later obstacles.
+## Level 3 · Stitched Together
+
+Place one visible gold thread between adjacent different species groups behind an ordinary front group. For example, from the opening place two bears, two bunnies stitched to two frogs, then two chicks. The bears must leave first. The seam becomes actionable when the first linked group reaches the opening.
+
+Show “Stitched groups leave together. Make room for both.” Outline both groups and show the actual combined cost. A matching arrival grows the front group, the cost and the available belt space by one. If short, emphasize cost and free count without changing the puzzle. On acceptance reserve both groups at once and cut the thread. Queue bunnies before frogs in this example. Gaps on the belt are allowed.
+
+**Why this obstacle.** A single release condition reuses existing toys, travel and collection. Oversized Plush would require four compatible destination spaces, special transit and unpacking, with extra corner-clearance and stranding risks. Check the gold seam and numeral at six-box phone scale and in greyscale in M4–M5. The unused oversized hint is retired.
+
+**Evidence limits.** [Gameplay research](../Quack-Sort-Observations.md) covers walkthroughs for levels 1–5 and Android play for 6–15. Hidden Ducky conceals groups. The stitch keeps groups visible and changes release cost. No equivalent appeared in those observations. The [store description](https://apps.apple.com/ca/app/quack-sort-loop-puzzle/id6791110153) provides no exhaustive obstacle list. Later footage could not be verified. Possible overlap beyond level 15 remains an accepted risk.
+
+Level 15 supports partial release and recovery, level 14 shows odd occupancy, and levels 8 and 10 support checking destinations during travel. Single-toy releases, ties, re-entry, discrete slots and the blocked-lap test are Plush Parade decisions. The reference observations do not establish those exact rules.
 
 ## Starting values to playtest
 
@@ -23,23 +33,4 @@ The [device tests](../Quack-Sort-Observations.md) confirmed partial release and 
 
 These are tuning targets. Contents and winning paths still need design and validation.
 
-## Obstacle candidates
-
-- **Oversized Plush** takes four slots as one indivisible bundle. It needs four available belt slots and four compatible receiving spaces. On arrival it unpacks into four standard toys. Show a four-slot badge. Check for stranded bundles and ensure the oversized silhouette clears corners.
-- **Stitched Together** joins adjacent groups of different species with a gold thread. Require room for both before release. Break the thread at the port, then let each group sort normally. Preview both groups and the combined cost on the box.
-
-## Acceptance examples
-
-| Setup and input | Expected result |
-|---|---|
-| Tap a buried bunny behind four chicks | Only the chicks leave |
-| Six frogs exposed at 14/18 | Four leave. Two remain until tapped again |
-| Open a matching port mid-lap | Moving toys may enter it |
-| Two valid ports | First eligible port along the direction of travel wins |
-| Full for 2.9 s, then space opens | No loss. Next full interval starts at zero |
-| Matching arrival exactly at expiry | Collection frees space before the loss check |
-| Continuously full for the configured duration without arrivals | One loss event |
-| All sets packed, one box empty | Win |
-| Restart mid-release | Restore original contents, clear reservations and warning time |
-
-For every move, count regular toys plus the equivalent contents of bundles across boxes, belt and completed sets. The total must stay constant.
+Author eight of each species initially. The validator allows positive multiples of eight. Capacity comes from ordered slot anchors. M3 verifies at least two layouts, increasing challenge, a meaningful stitch decision and a winning replay for each board. See the [acceptance matrix](M2_HANDOFF.md#acceptance-matrix).

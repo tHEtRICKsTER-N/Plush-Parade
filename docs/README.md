@@ -2,7 +2,7 @@
 
 A portrait mobile puzzle set in a toy packing workshop. Tap a box to send plush animals around a conveyor. Collect eight matching toys and watch the box wrap itself.
 
-**Next chat · M1 only** · [Detailed architecture and obstacle choice](PLAN.md). The art import and [UI design handoff](UI.md) are ready. Start with the prompt at the end of the plan. Implementation begins after M1.
+**Next chat · M2 only** · [Pure C# simulation and tests](M2_HANDOFF.md). Read the [approved architecture](ARCHITECTURE.md) first. M1 defines the rules. No gameplay code has been implemented.
 
 | Document | Purpose |
 |---|---|
@@ -15,7 +15,8 @@ A portrait mobile puzzle set in a toy packing workshop. Tap a box to send plush 
 | [Blender handoff](BLENDER_HANDOFF.md) | Blender production prompt |
 | [UI specification](UI.md) | Screens, transitions, prefab responsibilities and production assets |
 | [Original UI brief](UI_HANDOFF.md) | Historical design prompt |
-| [Architecture agreement](ARCHITECTURE_HANDOFF.md) | Agreed foundation and remaining decisions |
+| [Architecture](ARCHITECTURE.md) | Approved contracts, ownership, timing and verification |
+| [Architecture agreement](ARCHITECTURE_HANDOFF.md) | Historical foundation before M1 |
 
 Read the [assignment](../Assignment.pdf) for the submission requirements. The [gameplay research](../Quack-Sort-Observations.md) distinguishes firsthand observations from walkthroughs. Keep both at the repository root so existing links continue to work.
 
