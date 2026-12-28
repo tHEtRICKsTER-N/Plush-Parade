@@ -74,7 +74,17 @@ namespace PlushParade.Editor
         public static void Configure(GameBootstrap game)
         {
             var art = game.art;
-            art.platform = Model("S01");
+            art.platform = Model("S03");
+            game.room = new WorkshopRoom
+            {
+                floor = Model("S02"), guard = Model("S06"), packingShade = Model("S11"), glint = Model("S12"),
+                stages = new[]
+                {
+                    new WorkshopRoom.Dressing { upperLeft=Model("S04"), lowerLeft=Model("S08"), companion=Model("S10"), scale=1, yaw=-4 },
+                    new WorkshopRoom.Dressing { upperLeft=Model("S05"), lowerLeft=Model("S04"), companion=Model("S09"), scale=1, yaw=6 },
+                    new WorkshopRoom.Dressing { upperLeft=Model("S10"), lowerLeft=Model("S07"), companion=Model("S08"), scale=1, yaw=5, idleMotion=true, guardBelow=true }
+                }
+            };
             art.straight = Model("C01_Straight");
             art.dock = Model("C01_Dock");
             art.corner = Model("C02");
@@ -83,8 +93,12 @@ namespace PlushParade.Editor
             game.feedback = fx;
             AudioClip Clip(string name) => AssetDatabase.LoadAssetAtPath<AudioClip>(
                 "Assets/Free UI Click Sound Effects Pack/AUDIO/"+name+".wav");
+            art.silhouette=AssetDatabase.LoadAssetAtPath<Material>(Root+"Art/Materials/Silhouette.mat");
+            fx.calls=Enumerable.Range(1,7).Select(id=>AssetDatabase.LoadAssetAtPath<AudioClip>(
+                Root+"Audio/Calls/"+(Species)id+".wav")).ToArray();
             fx.music = new[] { "button_eyed_afternoons", "a_soft_afternoon", "button_and_thread" }
                 .Select(name=>AssetDatabase.LoadAssetAtPath<AudioClip>(Root+"Audio/"+name+".ogg")).ToArray();
+            fx.clack = AssetDatabase.LoadAssetAtPath<AudioClip>(Root+"Audio/GuardClack.wav");
             fx.button = Clip("Button/SFX_UI_Button_Organic_Plastic_Thin_Select_1");
             fx.negative = Clip("Wooden/SFX_UI_Click_Organic_Wooden_Plastic_Negative_Back_1");
             fx.seat = Clip("Wooden/SFX_UI_Click_Organic_Wooden_Thin_1");

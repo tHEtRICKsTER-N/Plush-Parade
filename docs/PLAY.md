@@ -1,6 +1,6 @@
 # Plush Parade · Play and edit
 
-Open [Parade.unity](../Assets/_PlushParade/Scenes/Parade.unity) in Unity 6000.7.0f1, select a portrait Game view such as 9:16 and press Play. The scene builds the selected board at runtime. The saved defaults are Start Level 1 and Fixed Seed 0. See the [developer handbook](index.html).
+Open [Parade.unity](../Assets/_PlushParade/Scenes/Parade.unity) in Unity 6000.7.0f1, select a portrait Game view such as 9:16 and press Play. The scene builds the selected board at runtime. The saved defaults are Start Level 1 and Fixed Seed 0. See the [developer handbook](../Documentation/index.html).
 
 ## Playing
 
@@ -15,7 +15,7 @@ Open [Parade.unity](../Assets/_PlushParade/Scenes/Parade.unity) in Unity 6000.7.
 
 ### Visual level editor
 
-Open **Plush Parade → Level Editor** (Ctrl+Shift+L) or select a level and click **Open Level Editor**. The numbered buttons generate temporary boards. Enter a nonzero seed and choose **Apply**, or use **Roll**. **Pin** writes the applied seed for all stages. Save Parade to keep it. **Unpin** restores fresh campaigns. Manual edits to a generated preview disappear on regeneration. See [the illustrated walkthrough](index.html#editor).
+Open **Plush Parade → Level Editor** (Ctrl+Shift+L) or select a level and click **Open Level Editor**. The numbered buttons generate temporary boards. Enter a nonzero seed and choose **Apply**, or use **Roll**. **Pin** writes the applied seed for all stages. Save Parade to keep it. **Unpin** restores fresh campaigns. Manual edits to a generated preview disappear on regeneration. See [the illustrated walkthrough](../Documentation/index.html#editor).
 
 - Click a box in the map or its letter. The first group is nearest the bridge. Click a toy portrait to add a pair at the back or Shift-click for one. The palette shows totals across the board.
 - Change a species with its dropdown. Use + or − for one toy, arrows to reorder groups and × to remove a group. Copy and Paste replace contents while keeping box IDs. Stitch joins the selected group to the next one. The gold mark shows the seam.
@@ -24,7 +24,7 @@ Open **Plush Parade → Level Editor** (Ctrl+Shift+L) or select a level and clic
 
 ### Legacy fixture and layout details
 
-These steps maintain the regression catalogue. For a new playable stage, use the [fourth-level checklist](index.html#extend).
+These steps maintain the regression catalogue. For a new playable stage, use the [fourth-level checklist](../Documentation/index.html#extend).
 
 1. Select a level in [Data](../Assets/_PlushParade/Data). Duplicate to experiment, or use Assets → Create → Plush Parade → Level. Assign a layout and click Sync Boxes. Matching IDs retain contents. Resolve unmatched rows manually. Undo supports edits and sync.
 2. Enter groups front to back. Use the up arrow to reorder. Merge adjacent identical species. Use positive counts, at most eight per box and eight per species for the intended puzzles. Odd counts work. On board three check Link to next on a buried group. Validate Level checks a standalone puzzle.

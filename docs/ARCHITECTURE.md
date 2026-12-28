@@ -1,8 +1,14 @@
 # Plush Parade architecture
 
-[Current implementation](PLAY.md) · [Current script index](index.html#scripts) · [Next session](NEXT_SESSION.md)
+[Current implementation](PLAY.md) · [Script encyclopedia](../Documentation/index.html#scripts) · [Next session](NEXT_SESSION.md)
 
 M1 design for Unity 6000.7.0f1 URP. Approved for the [M2 handoff](M2_HANDOFF.md). M2 implemented the [Core simulation and Edit Mode tests](M2_HANDOFF.md#verified-in-m2). GameBootstrap now coordinates the running game. LevelStudio tests a separate GameSession. PortraitFrame shares safe-area geometry between the HUD and camera. See [rules and evidence](GAME_DESIGN.md), [UI behaviour](UI.md) and [milestones](PLAN.md).
+
+## Why this structure
+
+The game separates a deterministic rules layer from Unity presentation and uses Model–View–Presenter for the HUD and board. GameBootstrap coordinates the two. An accepted tap reserves space before any toy finishes its jump, so two rapid taps cannot claim the same slot. The editor trial, generator and game all use GameSession, which lets a test replay the same decisions without loading Unity objects. BoardPresenter also handles picking and object creation. Verify motion and input in Play Mode in addition to running rule tests.
+
+See the [architecture walkthrough](../Documentation/index.html#flow) and [FAQ](../Documentation/index.html#faq).
 
 ## Follow one tap
 
@@ -32,7 +38,7 @@ GameBootstrap.Update → TryRelease / Advance → Deliver and drain events
 
 The saved scene supplies board, camera, HUD, art and Feedback references. GameBootstrap owns the seed, session, scene input, pauses and transitions. GameSession alone mutates puzzle state. BoardPresenter owns the generated layout and disposable mesh and outline material. MovingBelt samples the same tick fraction for tray and passenger. PackingView animates seats and parcels. HudPresenter maps Preview counts to outlines and HUD cues. Feedback handles music, effects and haptics.
 
-LevelStudio builds a temporary route and uses the same generator for preview. Pin writes only the applied seed to the scene. The M1 design and M3 fixtures below document the original contracts. The [runtime walkthrough](index.html#flow) describes the current implementation.
+LevelStudio builds a temporary route and uses the same generator for preview. Pin writes only the applied seed to the scene. The M1 design and M3 fixtures below document the original contracts. The [runtime walkthrough](../Documentation/index.html#flow) describes the current implementation.
 
 | Assembly | References and purpose | First needed |
 |---|---|---|

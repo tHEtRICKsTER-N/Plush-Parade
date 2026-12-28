@@ -83,6 +83,45 @@ Record the date, milestone, files changed, decisions, checks actually run, unres
 
 - Replaced runtime level prefabs with generated routes and replay-checked puzzles. The editor shares the generator and can pin a campaign seed. The old catalogue remains for regression tests.
 - Applied Stylized Lit across 15 models, added release outlines, moving trays, an animated tutorial, side confetti, tap bursts, landing smoke, camera shake, haptic hooks, click sounds and three stage tracks.
-- Added the offline [handbook](index.html), search, script links, editor capture and interactive release example. AGENTS.md requires ongoing updates.
+- Added the offline [handbook](../Documentation/index.html), search, script links, editor capture and interactive release example. AGENTS.md requires ongoing updates.
 - Verified 54 Edit Mode tests including 32 seeds per stage. Prior Play Mode checks covered three wins, the finale, retry and new seeds. Subsequent checks confirmed preview counts, moving tread, paused motion and music transitions. The closing Unity console check showed zero errors and warnings. Hardware and player builds remain open.
 - [Next session](NEXT_SESSION.md) explores the board surroundings, animal sounds and an optional nutcracker interaction. No gameplay changes were made during closeout.
+
+## 014 · Developer handbook reference update
+
+- Moved the local site into [Documentation](../Documentation/index.html). Supporting Markdown notes stay in docs. Updated project instructions and cross-links.
+- Added a numbered editor map, an architecture walkthrough, a searchable script encyclopedia and developer FAQs. Gameplay and Unity assets are unchanged.
+
+## 015 · 2026-12-27 · Maple Workshop prototype
+
+- Created seven models and a shared atlas through Blender MCP. Parade uses S03 and three Inspector presets. GameBootstrap fits WorkshopRoom after the camera and clears the room with its route. Core, generator, Level Editor and player controls are unchanged.
+- Graphify connected WorkshopRoom to GameBootstrap and Workshop.Configure. Verified source and saved Parade references. Compared seed 427 in Play Mode across all stages and a synthetic inset. The first pale tabletop blended with kraft boxes, so the review build uses a deeper rose maple finish.
+- Checked 72 prop bounds across three stages and eight portrait profiles, all 14 box picks, a Level 1 release, Level Editor trial, Pin and undo. 55 Edit Mode tests passed. DOTween emitted UAL0010 and UAL0013 during earlier recompiles. Closing test console reported zero errors and warnings. One Level 3 sample added four draw calls and 12,288 triangles. Android hardware performance is unverified.
+- Updated the [offline handbook](../Documentation/index.html#maple) and checked local links, navigation, FAQ, release example, editor map and script filtering in headless Edge. Await the visual review before audio and interactive prop work.
+
+## 016 · 2026-12-28 · Maple Workshop refinement
+
+- Preserved the rose-maple bench. Blender MCP added a locomotive, rings, button details, guard trim and a soft shadow atlas. S11 adds vertex alpha beneath boxes. MapleAtelier.blend preserves editable models. The camera keeps real-time shadows off. The brighter key light and baked shadows gave 161 draw calls on Level 2 versus 254 in the whole-scene shadow experiment. Level 3 rose from 162 to 174 calls versus the first prototype. Android performance remains open.
+- WorkshopRoom, Workshop.Configure and Parade now include Companion and Packing Shade. Graphify confirmed the two consumers against source. Checked serialized references after reopening. At seed 427 all 14 box picks passed. Across eight portrait profiles, 95 visible props fit and one was hidden. Checked hint suppression and a live Level 1 release. All 56 Edit Mode tests passed. Existing DOTween static cleanup warnings appeared on recompile. Final console check showed zero warnings and errors.
+- Verified the updated handbook locally in Edge, including navigation, release example, editor map, FAQs, script filtering and linked files. See the [comparison](../Documentation/index.html#maple) and [review handoff](NEXT_SESSION.md). The guard remains static pending visual approval.
+
+## 017 · 2026-12-28 · Character audio and ready silhouettes
+
+- Approved workshop retained. Sound supplied six calls, trimmed and balanced to short mono PCM. Sound blocked the bear clip. Slot 3 stays empty. BoardPresenter uses DepartureCalls to mark first transit IDs, including both stitched groups. Feedback uses three channels, a 140 ms start spacing, gain 0.39 and ±3.5% pitch variation. Core and the generator are unchanged.
+- Replaced the runtime cotton outline clone with a separate textured quad. SilhouetteBaker projects the seven meshes at 64° and fills interior gaps before computing exterior distances. Rebuild via Plush Parade → Bake Toy Silhouettes after a mesh change. See [comparison](../Documentation/guide/outline-comparison.png).
+- Graphify confirmed the BoardPresenter dependency. Checked the saved scene, clip order and shared material. Seed 427 captured all stages. Two frogs removed two rims, played one call on entry and left no pending sound after pause and reset. All 61 Edit Mode tests passed. Fixed a shader line-ending warning. The final shader check and live console showed zero current errors and warnings. The CLI history retains the earlier warning.
+- Checked local handbook links, the three-second preview, search filter, FAQ, map and release example in Edge. Phone playback and Android profiling remain open. Next review the calls and rim before implementing the guard.
+
+## 018 · 2026-12-28 · Interactive guard and milestone handoff
+
+- Blender MCP in background mode saved a separate SalutingGuard.blend, split S06 at the shoulder and exported S12_Glint. GuardView schedules a 730 ms salute, small bounce, original Sound clack and three reusable glints. The contact shadow stays on the floor.
+- GameBootstrap.Press gives controls and boxes priority. HudView protects non-button HUD regions. WorkshopRoom clips the screen target to the free slot. The guard has no collider or Core reference. Graphify found 414 nodes and 913 edges in the scripts graph. Checked the GuardView links against the C# and the saved guard, glint and clack references in Parade.
+- The Unity CLI pointer simulation reached the guard through the Input System without a physics hit. Verified rapid taps, pause, hidden guard, board changes, blocked loss, retry and finale. Matched seed 427 tick traces with and without 30 guard salutes. Stages won at 22, 76 and 105 ticks. Checked 14 box picks and eight portrait profiles. 63 Edit Mode tests passed. Saved defaults remain Fixed Seed 0 and Start Level 1.
+- Existing DOTween lifecycle warnings appeared during compilation. Accelerated replay caused a tween capacity warning. Normal-speed verification ended at the rest pose with no active stars or puzzle progress. The final live console had zero current errors and warnings. Tested the [offline handbook](../Documentation/index.html#guard) in Edge including preview playback, links, FAQs, script filter, map and release demo.
+- The bear call is still missing. [Next session](NEXT_SESSION.md) covers Android performance, device audio and physical input. No player build or physical device verification in this pass.
+
+## 019 · 2026-12-28 · Development build controls
+
+- Added [FPS and WIN](../Documentation/index.html#development) to the safe-area header. DevelopmentHud uses existing sprites and fonts. GameBootstrap checks eligibility before opening the standard completion panel. Core and the saved scene are unchanged.
+- Refreshed Graphify and checked HudView against Parade. All 63 Edit Mode tests passed. Unity CLI pointer checks at 1080 × 2280 covered all three stages, Replay, Next and Play Again. With Development Build off, both controls disappeared and a direct Win command was ignored. Restored the original disabled flag. Two DOTween lifecycle warnings during compilation. Final console clean.
+- The user will build and test on Android. [Next session](NEXT_SESSION.md) starts power-up design.

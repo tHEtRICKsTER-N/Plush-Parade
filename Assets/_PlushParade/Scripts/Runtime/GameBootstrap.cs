@@ -13,6 +13,7 @@ namespace PlushParade
         public int fixedSeed;
         public int Seed { get; private set; }
         public WorkshopArt art;
+        public WorkshopRoom room = new();
         public Transform board;
         public Camera view;
         public HudView hud;
@@ -48,6 +49,7 @@ namespace PlushParade
             PuzzleGenerator.Generate(level,number,Seed);
             session = new GameSession(level.Convert());
             presentation = new BoardPresenter(level.layout,board,art,State,feedback);
+            room.Build(presentation,number);
             Destroy(level);
             Dialog = Panel.None;
             finishing = 0;
@@ -65,6 +67,7 @@ namespace PlushParade
             var frame = new PortraitFrame(screenSize,area);
             hud.Fit(frame);
             frame.FitCamera(view,presentation.Layout.size);
+            room.Fit(frame,view,presentation.Layout.size);
         }
 
         void Update()
@@ -74,6 +77,7 @@ namespace PlushParade
             {
                 Fit();
                 ui.Refresh(State,presentation);
+                room.ShowLower(!hud.hint.transform.parent.gameObject.activeSelf);
             }
             if (Dialog == Panel.None)
             {
@@ -102,8 +106,20 @@ namespace PlushParade
             var pointer = Pointer.current;
             if (pointer == null) return;
             Vector2 p = pointer.position.ReadValue();
-            if (pointer.press.wasPressedThisFrame) feedback.Tap(p);
-            if (pointer.press.wasPressedThisFrame && hud.Down(p,Dialog) == Key.None && Dialog == Panel.None)
+            if (pointer.press.wasPressedThisFrame) Press(p);
+            if (pointer is Touchscreen screen &&
+                screen.primaryTouch.phase.ReadValue() == UnityEngine.InputSystem.TouchPhase.Canceled)
+            {
+                hud.Cancel();
+                return;
+            }
+            if (pointer.press.isPressed) hud.Drag(p);
+            if (pointer.press.wasReleasedThisFrame) hud.Up(p,Submit);
+        }
+
+        void Press(Vector2 p)
+        {
+            if (hud.Down(p,Dialog) == Key.None && Dialog == Panel.None)
             {
                 string id = presentation.Pick(view.ScreenPointToRay(p));
                 if (id != null)
@@ -118,21 +134,17 @@ namespace PlushParade
                             hud.Flash($"{result.Required}/{result.Free}");
                     }
                 }
+                else if (State.Result == Status.Playing && !hud.CoversDecoration(p) && room.TrySalute(p))
+                    return;
             }
-            if (pointer is Touchscreen screen &&
-                screen.primaryTouch.phase.ReadValue() == UnityEngine.InputSystem.TouchPhase.Canceled)
-            {
-                hud.Cancel();
-                return;
-            }
-            if (pointer.press.isPressed) hud.Drag(p);
-            if (pointer.press.wasReleasedThisFrame) hud.Up(p,Submit);
+            feedback.Tap(p);
         }
 
         void Deliver(bool accepted = false)
         {
             foreach (var e in session.DrainEvents()) presentation.Apply(e);
             ui.Refresh(State,presentation,accepted);
+            room.ShowLower(!hud.hint.transform.parent.gameObject.activeSelf);
         }
 
         void Show(Panel panel)
@@ -147,6 +159,15 @@ namespace PlushParade
         {
             if (Dialog == Panel.None && State.Result != Status.Playing) return;
             feedback.Click();
+            // Jump straight to the normal completion flow without forging a solved Core state.
+            if (key == Key.Win)
+            {
+                if (!DevelopmentHud.Available || Dialog != Panel.None || State.Result != Status.Playing) return;
+                hud.Guide("");
+                hud.Thread("",Vector3.zero);
+                Show(Number == 3 ? Panel.Finale : Panel.Won);
+                return;
+            }
             if (key == Key.Restart)
             {
                 if (State.HasProgress) Show(Panel.Pause);

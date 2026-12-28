@@ -6,7 +6,10 @@ using UnityEngine.UI;
 namespace PlushParade
 {
     public enum Panel { None, Pause, Won, Lost, Finale }
-    public enum Key { None, Restart, Primary, Secondary, Outside }
+    public enum Key
+    {
+        None, Restart, Primary, Secondary, Outside, Win
+    }
 
     [Serializable]
     public class CandyButton
@@ -40,6 +43,15 @@ namespace PlushParade
         Key key;
         Tween gauge;
         float target = -1;
+
+        DevelopmentHud development;
+
+        void Awake()
+        {
+            if (!DevelopmentHud.Available) return;
+            development = gameObject.AddComponent<DevelopmentHud>();
+            development.Setup(this);
+        }
 
         float progress;
 
@@ -117,6 +129,7 @@ namespace PlushParade
             bool open = panel != Panel.None;
             bar.gameObject.SetActive(!open || panel == Panel.Pause);
             header.gameObject.SetActive(bar.gameObject.activeSelf);
+            if (development) development.Win.face.gameObject.SetActive(!open);
             shade.gameObject.SetActive(open);
             card.gameObject.SetActive(open);
             reveal?.Kill();
@@ -165,6 +178,14 @@ namespace PlushParade
             reveal.Insert(0,card.DOScale(1,.26f).SetEase(Ease.OutBack));
         }
 
+        public bool CoversDecoration(Vector2 point)
+        {
+            bool Hit(RectTransform rect) => rect.gameObject.activeInHierarchy &&
+                RectTransformUtility.RectangleContainsScreenPoint(rect,point);
+            return Hit(header) || Hit(badge) || Hit((RectTransform)hint.transform.parent)
+                || Hit((RectTransform)warning.transform.parent);
+        }
+
         public Key Down(Vector2 p,Panel panel)
         {
             if (Locked) return Key.None;
@@ -175,7 +196,9 @@ namespace PlushParade
                 else if (!RectTransformUtility.RectangleContainsScreenPoint(card,p)) key = Key.Outside;
             }
             else if (restart.Contains(p)) key = Key.Restart;
+            else if (development && development.Win.Contains(p)) key = Key.Win;
             held = key == Key.Primary ? primary : key == Key.Secondary ? secondary :
+                key == Key.Win ? development.Win :
                 key == Key.Restart ? restart : null;
             held?.Pose(1);
             return key;

@@ -49,7 +49,43 @@ Open [PlushParade.blend](../Art/Blender/PlushParade.blend) and select the Edit �
 
 ## Shader, sound and feedback inventory
 
-- The supplied StylizedShader package contributed the Stylized Lit shader and inspector, FX Particle shader and puff texture/material under Assets/StylizedShader. All 15 game models use the cotton material. BoardPresenter creates a shared outlined variant at runtime.
+- The supplied StylizedShader package contributed the Stylized Lit shader and inspector, FX Particle shader and puff texture/material under Assets/StylizedShader. All 15 game models use the cotton material. The separate silhouette material now handles readiness.
 - The supplied Free UI Click Sound Effects Pack contributes the Plastic Thin Select 1 button, Wooden Thin 1 landing and Wooden Plastic Negative Back 1 rejection WAVs. Exact source paths live in Workshop.Configure. Confetti and tap graphics are generated in code. The scene has no dependency on the Lana Studio demos.
-- The three user-supplied tracks were trimmed into streaming OGG files under Assets/_PlushParade/Audio. Stage order is Button Eyed Afternoons, A Soft Afternoon, Button and Thread. The game copies omit end silence and the long internal gap in Button and Thread. See [music settings](index.html#audio).
-- [Level Editor capture](guide/level-editor.png) shows stage three at seed 427. The [Level 2 reference](guide/level-two-reference.png) was supplied for the next environment discussion. The handbook cover and paper texture are local SVG artwork.
+- The three user-supplied tracks were trimmed into streaming OGG files under Assets/_PlushParade/Audio. Stage order is Button Eyed Afternoons, A Soft Afternoon, Button and Thread. The game copies omit end silence and the long internal gap in Button and Thread. See [music settings](../Documentation/index.html#audio).
+- [Level Editor capture](../Documentation/guide/level-editor.png) shows stage three at seed 427. The [Level 2 reference](../Documentation/guide/level-two-reference.png) was supplied for the next environment discussion. The handbook cover and paper texture are local SVG artwork.
+
+## Maple Workshop · Phase 1
+
+[Unity captures and Inspector setup](../Documentation/index.html#maple) · [Editable Blender scene](../Art/Blender/MapleAtelier.blend) · [Maple atlas](../Art/Textures/Maple.png) · [Unity models](../Assets/_PlushParade/Art/Models/Workshop/)
+
+Blender MCP created the original meshes and the 1024 × 512 timber and color atlas in a separate scene. S03–S10 add a two-triangle contact plane to each solid mesh. Counts below exclude these planes. The models have no colliders. Unity uses axis conversion and hierarchy preservation. The importer maps Maple Atelier to Maple.mat, a shared Stylized Lit material. Preserve the imported root and child transforms. Place the floor at Y −0.66 and keep the bench surface at Y 0. The existing S01 platform remains in the legacy fixtures.
+
+| Source | Use | Triangles |
+|---|---|---:|
+| [S02](../Art/Exports/S02_Floor.fbx) | Maple floor | 12 |
+| [S03](../Art/Exports/S03_Bench.fbx) | Workbench, 16.6 square | 932 |
+| [S04](../Art/Exports/S04_Shelf.fbx) | Thread shelf | 3,900 |
+| [S05](../Art/Exports/S05_Blocks.fbx) | Wooden blocks | 1,344 |
+| [S06](../Art/Exports/S06_Guard.fbx) | Guard body and arm | 5,992 |
+| [S07](../Art/Exports/S07_Teddy.fbx) | Seated bear | 3,456 |
+| [S08](../Art/Exports/S08_Thread.fbx) | Spools and buttons | 2,108 |
+| [S09](../Art/Exports/S09_Train.fbx) | Wooden locomotive | 2,856 |
+| [S10](../Art/Exports/S10_Rings.fbx) | Stacking rings | 1,884 |
+| [S11](../Art/Exports/S11_PackingShade.fbx) | Box contact shadow | 178 |
+| [S12](../Art/Exports/S12_Glint.fbx) | Four-point star | 16 |
+
+Blender MCP baked S03–S10 silhouettes into [MapleContact](../Art/Textures/MapleContact.png), a 1024 × 512 RGBA atlas. Remap Grounding to MapleContact.mat and Packing Shade to PackingShade.mat. Both use Stylized/FX Particle. For S06 use the separate rig below. Export other solids with their Contact child and keep the alpha channel on S11. The [earlier scene](../Art/Blender/MapleWorkshop.blend) preserves the first prototype.
+
+For individual exports restore the chosen mesh origin to the scene origin first. The source meshes are spaced apart for inspection. No new sound effects in this phase.
+
+## Character audio and outer silhouettes
+
+Sound generated six original effects. The [mono WAVs](../Assets/_PlushParade/Audio/Calls/) use 24 kHz 16-bit PCM. Trimmed, balanced and faded each clip. The bunny squeak lasts 194 ms, chick peep 107 ms, frog croak 315 ms, miniature elephant trumpet 347 ms, fox yip 214 ms and cat meow 336 ms. Bear is unassigned. Sound blocked that clip. [Preview](../Documentation/guide/Calls.wav).
+
+[Silhouette.shader](../Assets/_PlushParade/Art/Silhouette.shader) reads [the distance atlas](../Assets/_PlushParade/Art/Textures/Silhouettes.png) using Silhouette.mat. The editor projects T01–T07 into 128-pixel tiles on a 512 × 256 linear texture. The shared cotton shader stays unchanged. See the [baking workflow](../Documentation/index.html#presentation).
+
+## Interactive nutcracker
+
+[SalutingGuard.blend](../Art/Blender/SalutingGuard.blend) supersedes the static S06 in MapleAtelier. Blender MCP split the original guard into GuardBody (5,568 triangles) and SaluteArm (424), with a stationary two-triangle shadow under GuardRig. Preserve the arm origin at the shoulder. Export Glint separately to S12. The three reused stars and guard solids share Maple.mat. The contact plane uses MapleContact.mat.
+
+Sound generated a new wooden clack. The trimmed [mono PCM clip](../Assets/_PlushParade/Audio/GuardClack.wav) is 185 ms at 24 kHz. Feedback plays it at 0.55 gain, 160 ms into the salute. The [preview](../Documentation/guide/guard-salute.mp4) combines sampled Unity frames with the effect at its cue.

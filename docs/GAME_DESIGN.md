@@ -1,6 +1,6 @@
 # Plush Parade game design
 
-All three boards have winning [replays](PLAY.md). See [generated levels](index.html#levels) and the [next presentation brief](NEXT_SESSION.md).
+All three boards have winning [replays](PLAY.md). See [generated levels](../Documentation/index.html#levels) and the [next presentation brief](NEXT_SESSION.md).
 
 M1 rules for three portrait puzzles. See [architecture](ARCHITECTURE.md) for the tick order, public contract and worked endgame.
 

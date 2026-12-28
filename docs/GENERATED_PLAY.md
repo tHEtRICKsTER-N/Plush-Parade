@@ -1,6 +1,6 @@
 # Plush Parade generated campaign
 
-[Level Editor walkthrough](index.html#editor) · [Adding stage four](index.html#extend) · [Current soundtrack](index.html#audio). The prompts below are historical creative directions. The three supplied recordings are already integrated.
+[Level Editor walkthrough](../Documentation/index.html#editor) · [Adding stage four](../Documentation/index.html#extend) · [Current soundtrack](../Documentation/index.html#audio). The prompts below are historical creative directions. The three supplied recordings are already integrated.
 
 Open Parade and use **Plush Parade → Level Editor**. Select Level 1, 2 or 3. Enter a nonzero seed and press **Apply**, or use **Roll**. **Test level** runs the preview through the sorting simulation. Edits to the trial are temporary. **Pin** sets the campaign seed on the open scene. Save the scene to keep it across sessions. **Unpin** restores random campaigns. The old level assets and route prefabs remain as regression fixtures. Gameplay uses neither.
 

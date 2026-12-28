@@ -1,0 +1,169 @@
+using System;
+using DG.Tweening;
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+namespace PlushParade
+{
+    [Serializable]
+    public sealed class WorkshopRoom
+    {
+        [Serializable]
+        public struct Dressing
+        {
+            public GameObject upperLeft, lowerLeft, companion;
+            [Range(.4f,1.2f)] public float scale;
+            [Range(-15,15)] public float yaw;
+            public bool idleMotion, guardBelow;
+        }
+
+        public GameObject floor, guard, packingShade, glint;
+        GuardView sentry;
+        public Dressing[] stages = Array.Empty<Dressing>();
+
+        Transform ground, upper, lower, soldier, companion;
+        Dressing preset;
+        bool lowerFits, guardFits, companionFits;
+        const float FloorY = -.66f;
+
+        public void Build(BoardPresenter owner,int stage)
+        {
+            sentry = null;
+            ground = upper = lower = soldier = companion = null;
+            if (!floor || stage > stages.Length) return;
+            preset = stages[stage-1];
+            Transform Spawn(GameObject model)
+            {
+                if (!model) return null;
+                var instance = Object.Instantiate(model,owner.Layout.transform,false);
+                foreach (var hit in instance.GetComponentsInChildren<Collider>(true))
+                    hit.enabled = false;
+                return instance.transform;
+            }
+            ground = Spawn(floor);
+            // Shadows stay on the bench even when a rejected box shakes.
+            if (packingShade)
+            {
+                foreach (var dock in owner.Layout.docks)
+                {
+                    var shade = Spawn(packingShade);
+                    shade.SetPositionAndRotation(dock.box.position,dock.box.rotation);
+                }
+            }
+            upper = Spawn(preset.upperLeft);
+            lower = Spawn(preset.lowerLeft);
+            soldier = Spawn(guard);
+            if (soldier) sentry = new GuardView(owner,soldier,glint);
+            companion = Spawn(preset.companion);
+            if (upper && preset.idleMotion)
+            {
+                // The board already pauses and kills tweens with this ID.
+                DOTween.Sequence().SetId(owner).AppendInterval(7 + stage)
+                    .Append(upper.DOLocalMoveY(FloorY+.055f,.48f).SetEase(Ease.InOutSine).SetLoops(2,LoopType.Yoyo))
+                    .SetLoops(-1);
+            }
+        }
+
+        public bool TrySalute(Vector2 point) => sentry != null && sentry.TrySalute(point);
+
+        public static Rect ClipTarget(Vector2 center,Vector2 size,Rect slot)
+        {
+            Vector2 lo = Vector2.Max(slot.min,center-size*.5f);
+            Vector2 hi = Vector2.Min(slot.max,center+size*.5f);
+            return new Rect(lo,Vector2.Max(Vector2.zero,hi-lo));
+        }
+
+        public void ShowLower(bool visible)
+        {
+            if (companion && !preset.guardBelow && companion.gameObject.activeSelf != (visible && companionFits))
+                companion.gameObject.SetActive(visible && companionFits);
+            if (soldier && preset.guardBelow && soldier.gameObject.activeSelf != (visible && guardFits))
+            {
+                if (!visible) sentry.Reset();
+                soldier.gameObject.SetActive(visible && guardFits);
+            }
+            if (lower && lower.gameObject.activeSelf != (visible && lowerFits))
+                lower.gameObject.SetActive(visible && lowerFits);
+        }
+
+        // Work in screen pixels so a new safe area never changes the puzzle camera.
+        public void Fit(PortraitFrame frame, Camera camera, Vector2 size)
+        {
+            if (!ground) return;
+            sentry?.Reset();
+            var screen = frame.ScreenSize;
+            float unit = 2*camera.orthographicSize / screen.y;
+            float tilt = camera.transform.eulerAngles.x * Mathf.Deg2Rad;
+            float depth = Mathf.Sin(tilt);
+            float rise = Mathf.Cos(tilt);
+            var center = frame.Board.center;
+            Vector3 OnFloor(Vector2 p) => new((p.x-center.x)*unit,FloorY,
+                ((p.y-center.y)*unit-FloorY*rise)/depth);
+            ground.position = OnFloor(screen*.5f);
+            ground.localScale = new Vector3(screen.x*unit+2,1,screen.y*unit/depth+2);
+
+            var safe = frame.Safe;
+            float s = frame.Scale;
+            float halfHeight = size.y*depth*.5f/unit;
+            float top = center.y+halfHeight+5*s;
+            float bottom = center.y-halfHeight+FloorY*rise/unit-8*s;
+            float left = safe.xMin+24*s, right = safe.xMax-24*s;
+            float ceiling = safe.yMax-247*s;
+            float middle = safe.center.x;
+            float gap = 75*s;
+            Rect Slot(float x1,float y1,float x2,float y2) => Rect.MinMaxRect(x1,y1,x2,y2);
+            var a = Slot(left,top,middle-gap,ceiling);
+            var b = Slot(middle+gap,top,right,ceiling);
+            var c = Slot(left,safe.yMin+14*s,middle-gap,bottom);
+            // Taller routes on tablets leave useful strips beside the workbench.
+            float edge = size.x*.5f/unit+14*s;
+            var side = Slot(center.x+edge,center.y-175*s,right,center.y+175*s);
+            if (side.width>125*s && b.height<195*s)
+            {
+                b = side;
+                a = Slot(left,center.y-175*s,center.x-edge,center.y+175*s);
+            }
+
+            bool Place(Transform prop,Rect slot,float angle,float maxWidth,float maxHeight,bool alignRight)
+            {
+                if (!prop) return false;
+                prop.rotation = Quaternion.Euler(0,angle,0);
+                prop.localScale = Vector3.one;
+                prop.position = Vector3.zero;
+                // The contact plane is a child of the opaque mesh and may extend past its edge.
+                var renderer = prop == soldier && sentry.Body
+                    ? sentry.Body : prop.GetComponentInChildren<Renderer>(true);
+                if (!renderer)
+                {
+                    prop.gameObject.SetActive(false);
+                    return false;
+                }
+                prop.gameObject.SetActive(true);
+                var bounds = renderer.bounds;
+                float w = bounds.size.x, h = bounds.size.z*depth+bounds.size.y*rise;
+                float scale = unit*Mathf.Min(Mathf.Min(slot.width,maxWidth*s*preset.scale)/w,
+                    Mathf.Min(slot.height,maxHeight*s*preset.scale)/h);
+                bool fits = scale*h >= 82*s*unit && scale*w >= 44*s*unit;
+                prop.gameObject.SetActive(fits);
+                if (!fits) return false;
+                prop.localScale = Vector3.one*scale;
+                float inset = (slot.width-w*scale/unit)*.15f;
+                float x = alignRight ? slot.xMax-inset-w*scale/unit*.5f : slot.xMin+inset+w*scale/unit*.5f;
+                var target = OnFloor(new Vector2(x,slot.center.y));
+                target.x -= bounds.center.x*scale;
+                target.z -= (bounds.center.z+bounds.center.y*rise/depth)*scale;
+                prop.position = target;
+                return true;
+            }
+
+            var d = Slot(middle+gap,safe.yMin+14*s,right,bottom);
+            Place(upper,a,preset.yaw,420,305,false);
+            var guardSlot = preset.guardBelow ? d : b;
+            guardFits = Place(soldier,guardSlot,-3,210,360,true);
+            if (guardFits) sentry.Fit(guardSlot,camera,frame);
+            companionFits = Place(companion,preset.guardBelow ? b : d,7,420,280,true);
+            lowerFits = Place(lower,c,-preset.yaw,390,275,false);
+        }
+    }
+}
+

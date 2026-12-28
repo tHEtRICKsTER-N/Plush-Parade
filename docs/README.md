@@ -1,8 +1,10 @@
 # Plush Parade
 
-**Next session** · [Workshop setting, animal sounds and optional toy interaction](NEXT_SESSION.md) · [Level 2 reference](guide/level-two-reference.png)
+**Next session** · [Power-up design and Android validation](NEXT_SESSION.md) · [Power-up candidates](../Documentation/index.html#next)
 
-**[Open the developer handbook](index.html)** in a browser. It works offline and covers the generated campaign, Level Editor, gameplay, presentation, audio and tests.
+**[Open the developer handbook](../Documentation/index.html)** in a browser. It works offline and covers the generated campaign, Level Editor, gameplay, presentation, audio and tests.
+
+[Architecture](../Documentation/index.html#flow) · [Numbered editor guide](../Documentation/index.html#editor) · [Script encyclopedia](../Documentation/index.html#scripts) · [FAQs](../Documentation/index.html#faq)
 
 Open Assets/_PlushParade/Scenes/Parade.unity and press Play. The [generator notes](GENERATED_PLAY.md) include music prompts. See [play and edit instructions](PLAY.md) for the current workflow and earlier verification records.
 

@@ -160,6 +160,7 @@ GameObject:
   m_Component:
   - component: {fileID: 780099569}
   - component: {fileID: 780099568}
+  - component: {fileID: 780099570}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -199,7 +200,7 @@ Camera:
     width: 1
     height: 1
   near clip plane: 0.3
-  far clip plane: 1000
+  far clip plane: 100
   field of view: 60
   orthographic: 1
   orthographic size: 5
@@ -233,6 +234,50 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &780099570
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 780099567}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a79441f348de89743a2939f4d699eac1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalCameraData
+  m_RenderShadows: 0
+  m_RequiresDepthTextureOption: 2
+  m_RequiresOpaqueTextureOption: 2
+  m_CameraType: 0
+  m_Cameras: []
+  m_RendererIndex: -1
+  m_VolumeLayerMask:
+    serializedVersion: 2
+    m_Bits: 1
+  m_VolumeTrigger: {fileID: 0}
+  m_VolumeFrameworkUpdateModeOption: 2
+  m_RenderPostProcessing: 1
+  m_Antialiasing: 1
+  m_AntialiasingQuality: 2
+  m_StopNaN: 0
+  m_Dithering: 0
+  m_ClearDepth: 1
+  m_AllowXRRendering: 1
+  m_AllowHDROutput: 1
+  m_UseScreenCoordOverride: 0
+  m_ScreenSizeOverride: {x: 0, y: 0, z: 0, w: 0}
+  m_ScreenCoordScaleBias: {x: 0, y: 0, z: 0, w: 0}
+  m_RequiresDepthTexture: 0
+  m_RequiresColorTexture: 0
+  m_TaaSettings:
+    m_Quality: 3
+    m_FrameInfluence: 0.1
+    m_JitterScale: 1
+    m_MipBias: 0
+    m_VarianceClampScale: 0.9
+    m_ContrastAdaptiveSharpening: 0
+  m_Version: 2
 --- !u!1 &804631664
 GameObject:
   m_ObjectHideFlags: 0
@@ -245,7 +290,7 @@ GameObject:
   - component: {fileID: 804631665}
   - component: {fileID: 804631667}
   m_Layer: 0
-  m_Name: Softbox
+  m_Name: Light
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -262,13 +307,13 @@ Light:
   serializedVersion: 13
   m_Type: 1
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_Intensity: 0.93
+  m_Intensity: 1.23
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
   m_CookieSize2D: {x: 0.5, y: 0.5}
   m_Shadows:
-    m_Type: 2
+    m_Type: 0
     m_Resolution: -1
     m_CustomResolution: -1
     m_Strength: 1
@@ -301,7 +346,7 @@ Light:
     serializedVersion: 2
     m_Bits: 4294967295
   m_RenderingLayerMask: 1
-  m_Lightmapping: 4
+  m_Lightmapping: 2
   m_LightShadowCasterMode: 0
   m_AreaSize: {x: 1, y: 1}
   m_BounceIntensity: 1
@@ -324,7 +369,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 804631664}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.16066356, y: 0.8362538, z: -0.40786824, w: 0.32940912}
+  m_LocalRotation: {x: 0.18844235, y: 0.80410385, z: -0.45494008, w: 0.33307073}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -405,11 +450,39 @@ MonoBehaviour:
     - {fileID: 919132149155446097, guid: 74fcb7bc184c1194b8426094cb656577, type: 3}
     - {fileID: 919132149155446097, guid: a35444dfc418e764f846e6f94d84fb19, type: 3}
     thread: {fileID: 2100000, guid: dad3e1178951e8246a45a2e0e32feb8c, type: 2}
-    platform: {fileID: 919132149155446097, guid: 9fbd334d4fe96844f868c2f6dc0a9390, type: 3}
+    silhouette: {fileID: 2100000, guid: 1dba145e10d67d148a6f9fa1acefc346, type: 2}
+    platform: {fileID: 919132149155446097, guid: 53d88881d834bb24485a2e59dffbacb4, type: 3}
     straight: {fileID: 919132149155446097, guid: b47c60433f632244db5ae5b78101d62d, type: 3}
     dock: {fileID: 919132149155446097, guid: 9d3742395b6806743b0d63c14b06e208, type: 3}
     corner: {fileID: 919132149155446097, guid: 91f3bc28c36a2d144bdb4e32a4a67514, type: 3}
     bridge: {fileID: 919132149155446097, guid: 6d93085df18049747a09fdb80d328698, type: 3}
+  room:
+    floor: {fileID: 919132149155446097, guid: 5ed9e560b2defdf4ab6e8bdaf9417635, type: 3}
+    guard: {fileID: 919132149155446097, guid: 38cc680e077f36d448a576880b41f43b, type: 3}
+    packingShade: {fileID: 919132149155446097, guid: 5ec2ff73012c9de4bbbc49ff8834ec87, type: 3}
+    glint: {fileID: 919132149155446097, guid: c924c043d54787948a02207fa44a015f, type: 3}
+    stages:
+    - upperLeft: {fileID: 919132149155446097, guid: e02d5f237a399d843aca798a4feea664, type: 3}
+      lowerLeft: {fileID: 919132149155446097, guid: de51b249aa283184d9f60d030a9e5bbf, type: 3}
+      companion: {fileID: 919132149155446097, guid: ee7313e89c208d84d9c6606b54c2b979, type: 3}
+      scale: 1
+      yaw: -4
+      idleMotion: 0
+      guardBelow: 0
+    - upperLeft: {fileID: 919132149155446097, guid: ac81f474e85daef4792ebab2d419b34b, type: 3}
+      lowerLeft: {fileID: 919132149155446097, guid: e02d5f237a399d843aca798a4feea664, type: 3}
+      companion: {fileID: 919132149155446097, guid: 7648d1aa1203b1743ba66d17ad7137d0, type: 3}
+      scale: 1
+      yaw: 6
+      idleMotion: 0
+      guardBelow: 0
+    - upperLeft: {fileID: 919132149155446097, guid: ee7313e89c208d84d9c6606b54c2b979, type: 3}
+      lowerLeft: {fileID: 919132149155446097, guid: ed1c1af44d8fb254d88141961939246b, type: 3}
+      companion: {fileID: 919132149155446097, guid: de51b249aa283184d9f60d030a9e5bbf, type: 3}
+      scale: 1
+      yaw: 5
+      idleMotion: 1
+      guardBelow: 1
   board: {fileID: 363061915}
   view: {fileID: 780099568}
   hud: {fileID: 2419280968397210248}
@@ -444,12 +517,24 @@ MonoBehaviour:
   button: {fileID: 8300000, guid: 44a5d716536c11248a09ee1a54d5d168, type: 3}
   seat: {fileID: 8300000, guid: f44b7388dcf5dd14a981e85a3aa5a9f6, type: 3}
   negative: {fileID: 8300000, guid: 4e7ce19b0c9dda1458946554f940d3b8, type: 3}
+  clack: {fileID: 8300000, guid: 58242a68051547a4f8b7f5242e54986f, type: 3}
+  clackVolume: 0.55
   puff: {fileID: 2100000, guid: 7c877c3eb54290c468f808c4e23e9d48, type: 2}
   music:
   - {fileID: 8300000, guid: 4cb8d0d983e07104d82a9d96f2a8b7a8, type: 3}
   - {fileID: 8300000, guid: 8e50e1d4701442e4f8543eaeb8c19e66, type: 3}
   - {fileID: 8300000, guid: 00bb35563a316ba47a932f76deb91a2d, type: 3}
   musicVolume: 0.23
+  calls:
+  - {fileID: 8300000, guid: 59c104f7bea3b0949864bf1432a48448, type: 3}
+  - {fileID: 8300000, guid: e016e4c4be0fd6345a9ae9f51023d587, type: 3}
+  - {fileID: 8300000, guid: 670ea403ab7edcd489a397a7663e15ef, type: 3}
+  - {fileID: 0}
+  - {fileID: 8300000, guid: 25f71a8742260704eb1bbc80c934f7c7, type: 3}
+  - {fileID: 8300000, guid: 020c844c7a340af45ba703ad4edb4949, type: 3}
+  - {fileID: 8300000, guid: 9ba13db89c43e3b46846726943b43fbc, type: 3}
+  callVolume: 0.39
+  pitchVariation: 0.035
 --- !u!1001 &2419280968397210247
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -5,10 +5,60 @@ namespace PlushParade
 {
     public sealed class Feedback : MonoBehaviour
     {
-        public AudioClip button, seat, negative;
+        public AudioClip button, seat, negative, clack;
+        [Range(0,1)] public float clackVolume = .55f;
         public Material puff;
         public AudioClip[] music;
         [Range(0,1)] public float musicVolume = .23f;
+        [Header("Character calls in Species order")]
+        public AudioClip[] calls = new AudioClip[7];
+        [Range(0,1)] public float callVolume = .39f;
+        [Range(0,.1f)] public float pitchVariation = .035f;
+
+        readonly AudioSource[] voices = new AudioSource[3];
+        readonly System.Collections.Generic.Queue<AudioClip> pending = new();
+        float nextCall;
+        bool paused;
+
+        public void Call(Core.Species species)
+        {
+            int i=(int)species-1;
+            if (i<0 || i>=calls.Length || !calls[i] || callVolume<=0) return;
+            pending.Enqueue(calls[i]);
+            PlayNext();
+        }
+
+        void Update()
+        {
+            if (pending.Count>0) PlayNext();
+        }
+
+        void PlayNext()
+        {
+            if (paused || Time.unscaledTime<nextCall) return;
+            foreach (var voice in voices)
+            {
+                if (voice.isPlaying) continue;
+                voice.clip=pending.Dequeue();
+                voice.pitch=Random.Range(1-pitchVariation,1+pitchVariation);
+                voice.volume=callVolume;
+                voice.Play();
+                nextCall=Time.unscaledTime+.14f;
+                return;
+            }
+        }
+
+        public void PauseCalls(bool pause)
+        {
+            if (paused==pause) return;
+            paused=pause;
+            foreach (var voice in voices)
+            {
+                if (!voice) continue;
+                if (pause) voice.Pause();
+                else voice.UnPause();
+            }
+        }
         AudioSource song, fading;
 
         AudioSource MusicChannel()
@@ -53,6 +103,11 @@ namespace PlushParade
             view = camera;
             source = gameObject.AddComponent<AudioSource>();
             source.playOnAwake = false;
+            for (int i=0;i<voices.Length;i++)
+            {
+                voices[i]=gameObject.AddComponent<AudioSource>();
+                voices[i].playOnAwake=false;
+            }
             if (!camera.TryGetComponent<AudioListener>(out _)) camera.gameObject.AddComponent<AudioListener>();
             splash = new GameObject("Tap splash",typeof(RectTransform),typeof(CanvasRenderer)).AddComponent<TapSplash>();
             splash.transform.SetParent(hud.transform,false);
@@ -97,6 +152,11 @@ namespace PlushParade
         }
 
         public void Tap(Vector2 point) => splash.Burst(point);
+        public void GuardClack()
+        {
+            if (clack) source.PlayOneShot(clack,clackVolume);
+        }
+
         public void Click() => source.PlayOneShot(button,.56f);
         public void Reject() => source.PlayOneShot(negative,.36f);
         public void Celebrate() => source.PlayOneShot(button,.68f);
@@ -148,6 +208,10 @@ namespace PlushParade
         {
             StopShake();
             smoke.Clear();
+            pending.Clear();
+            paused=false;
+            nextCall=0;
+            foreach (var voice in voices) voice.Stop();
         }
 
         void OnDisable() => StopShake();

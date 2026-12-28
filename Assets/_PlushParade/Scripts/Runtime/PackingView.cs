@@ -49,7 +49,7 @@ namespace PlushParade
                 {
                     var toy = Object.Instantiate(art.toys[(int)group.Species-1],dock.box);
                     toy.transform.rotation = Quaternion.identity;
-                    owner.Register(toy.transform);
+                    owner.Register(toy.transform,group.Species);
                     seated.Add(toy.transform);
                 }
             for (int i=0;i<seated.Count;i++) seated[i].position = Seat(i);

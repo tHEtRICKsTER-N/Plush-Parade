@@ -19,8 +19,9 @@ const links = sections.map((section, index) => {
     link.href = '#' + section.id;
     link.dataset.n = title.dataset.n = number;
     let entry;
-    for (const node of section.querySelectorAll('h2,h3,p,li,dt,dd,pre,table,.note')) {
-        if (node.matches('h2,h3,dt')) {
+    for (const node of section.querySelectorAll('h2,h3,p,li,dt,dd,pre,table,.note,summary')) {
+        if (node.matches('h2,h3,dt,summary')) {
+            if (node.matches('summary')) node.id = node.parentElement.id + '-question';
             if (!node.id) node.id = section.id + '-' + node.textContent.toLowerCase().replace(/[^a-z0-9]+/g, '-');
             entry = { id:node.id, title:node.textContent, chapter:label, body:'' };
             entries.push(entry);
@@ -77,7 +78,7 @@ $('#find').onclick = openSearch;
 $('#close').onclick = () => dialog.close();
 query.oninput = search;
 document.addEventListener('keydown',event => {
-    if (!dialog.open && (event.key==='/' || ((event.ctrlKey || event.metaKey) && event.key==='k'))) {
+    if (!dialog.open && !event.target.matches('input,textarea') && (event.key==='/' || ((event.ctrlKey || event.metaKey) && event.key==='k'))) {
         event.preventDefault();
         openSearch();
     } else if (event.key==='Escape') menu(false);
@@ -99,3 +100,64 @@ function release() {
 }
 $('#room').oninput = $('#sewn').onchange = release;
 release();
+// Keep the control descriptions in one place, in the numbered key.
+const map = $('.map');
+const readout = $('.readout');
+const choices = document.querySelectorAll('[data-mark]');
+function selectMark(id, fromKey=false) {
+    const item = $('#control-' + id);
+    const pin = map.querySelector('[data-mark="' + id + '"]');
+    choices.forEach(node => node.setAttribute('aria-pressed', String(node.dataset.mark === id)));
+    map.querySelectorAll('[data-spot]').forEach(node =>
+        node.classList.toggle('selected',node.dataset.spot === id));
+    readout.replaceChildren();
+    element('b', id + '. ' + item.querySelector('button').lastChild.textContent, readout);
+    element('p', item.querySelector('p').textContent, readout);
+    if (fromKey) {
+        const scroller = $('.map-scroll');
+        scroller.scrollLeft = pin.offsetLeft - scroller.clientWidth/2;
+        $('.manual').scrollIntoView({block:'center'});
+        pin.focus({preventScroll:true});
+    }
+}
+for (const node of choices) node.onclick = () => selectMark(node.dataset.mark,!!node.closest('.key'));
+selectMark('1');
+
+const filter = $('#script-filter');
+function filterScripts() {
+    const terms = filter.value.toLowerCase().trim().split(/\s+/);
+    let count=0;
+    for (const list of document.querySelectorAll('#scripts dl')) {
+        let visible = false;
+        for (const term of list.querySelectorAll('dt')) {
+            const desc = term.nextElementSibling;
+            const haystack = (term.textContent + ' ' + desc.textContent).toLowerCase();
+            const show = terms.every(word=>haystack.includes(word));
+            term.hidden = desc.hidden = !show;
+            if (show) {count++; visible=true;}
+        }
+        const path = list.previousElementSibling;
+        list.hidden = path.hidden = path.previousElementSibling.hidden = !visible;
+    }
+    $('#match-count').textContent = count ? count + (count===1?' entry':' entries') : 'No matching entries. Try a shorter term.';
+}
+filter.oninput = filterScripts;
+filterScripts();
+
+function revealTarget(hash) {
+    const target = document.getElementById(hash.slice(1));
+    if (!target) return;
+    if (target.closest('#scripts') && filter.value) {
+        filter.value='';
+        filterScripts();
+    }
+    const details = target.closest('details');
+    if (details) details.open = true;
+    if (target.matches('details,summary,#scripts dt')) target.scrollIntoView({block:'start'});
+}
+addEventListener('hashchange',()=>revealTarget(location.hash));
+document.addEventListener('click',event=>{
+    const link=event.target.closest('a[href^="#"]');
+    if (link) revealTarget(link.hash);
+});
+revealTarget(location.hash);

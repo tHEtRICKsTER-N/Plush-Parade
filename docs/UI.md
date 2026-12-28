@@ -6,7 +6,7 @@ The current uGUI prefab uses a safe 1080 × 1920 reference scaled by the smaller
 
 The groove, animated occupancy and warning tab use nine-sliced capsules. The fill grows from the left. At very low occupancy the diameter shrinks to preserve the true width. A mask keeps full stripes inside the curve. Keep these bounds clear in the [next session](NEXT_SESSION.md).
 
-TapGuide draws a pulsing hand until a release is accepted. TapSplash draws the pointer burst. Both require CanvasRenderer and ignore raycasts. Front outlines follow GameState.Preview while the gold seam identifies the linked groups. HudView launches side confetti on stage wins and the finale. See the [presentation guide](index.html#presentation).
+TapGuide draws a pulsing hand until a release is accepted. TapSplash draws the pointer burst. Both require CanvasRenderer and ignore raycasts. Front outlines follow GameState.Preview while the gold seam identifies the linked groups. HudView launches side confetti on stage wins and the finale. See the [presentation guide](../Documentation/index.html#presentation).
 
 ## Original visual specification
 

@@ -13,7 +13,7 @@ namespace PlushParade
     {
         public GameObject packing, parcel, lamp;
         public GameObject[] toys;
-        public Material thread;
+        public Material thread, silhouette;
         public GameObject platform, straight, dock, corner, bridge;
 
         public GameObject CreateTile(string code) => Object.Instantiate(code switch
@@ -36,15 +36,33 @@ namespace PlushParade
 
         internal readonly Feedback Effects;
         readonly MovingBelt belt;
-        internal readonly Material Cotton, Outlined;
-        readonly Dictionary<Transform,Renderer> toys = new();
+        readonly DepartureCalls calls = new();
+        readonly Material silhouette;
+        readonly Dictionary<Transform,Renderer> rims = new();
+        readonly MaterialPropertyBlock tile = new();
 
-        internal void Register(Transform toy) => toys.Add(toy,toy.GetComponentInChildren<Renderer>());
+        internal void Register(Transform toy,Species species)
+        {
+            if (!silhouette) return;
+            var rim = new GameObject("Ready silhouette",typeof(MeshFilter),typeof(MeshRenderer));
+            rim.transform.SetParent(toy,false);
+            rim.transform.localPosition=Vector3.up*.5f;
+            rim.transform.localRotation=Quaternion.Euler(64,0,0);
+            rim.transform.localScale=Vector3.one*1.5f;
+            rim.GetComponent<MeshFilter>().sharedMesh=Resources.GetBuiltinResource<Mesh>("Quad.fbx");
+            var renderer=rim.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial=silhouette;
+            renderer.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.receiveShadows=false;
+            tile.SetFloat("_Tile",(int)species-1);
+            renderer.SetPropertyBlock(tile);
+            renderer.enabled=false;
+            rims.Add(toy,renderer);
+        }
+
         internal void Outline(Transform toy,bool on)
         {
-            var renderer = toys[toy];
-            var material = on ? Outlined : Cotton;
-            if (renderer.sharedMaterial!=material) renderer.sharedMaterial=material;
+            if (rims.TryGetValue(toy,out var rim)) rim.enabled=on;
         }
 
         public void RefreshOutlines(GameState state)
@@ -61,14 +79,9 @@ namespace PlushParade
             Effects = effects;
             Layout = layout;
             Layout.transform.SetParent(parent,false);
-            Cotton = art.straight.GetComponentInChildren<Renderer>().sharedMaterial;
-            Outlined = new Material(Cotton) { name="Ready to release" };
-            Outlined.SetFloat("_Outline",1);
-            Outlined.SetFloat("_OutlineWidth",1.85f);
-            Outlined.SetFloat("_OutlineSmooth",.28f);
-            Outlined.SetColor("_OutlineColor",new Color32(65,42,87,255));
-            Outlined.SetShaderPassEnabled("SRPDefaultUnlit",true);
-            belt = new MovingBelt(Layout,Cotton);
+            silhouette=art.silhouette;
+            var cotton=art.straight.GetComponentInChildren<Renderer>().sharedMaterial;
+            belt = new MovingBelt(Layout,cotton);
             foreach (var dock in Layout.docks)
             {
                 var box = state.Boxes.First(b => b.Id == dock.id);
@@ -92,6 +105,7 @@ namespace PlushParade
         {
             if (e.BoxId == null) return;
             var crate = crates[e.BoxId];
+            if (calls.Consume(e) is Species species) Effects.Call(species);
             switch (e.Kind)
             {
                 case EventKind.ReleaseAccepted:
@@ -157,6 +171,7 @@ namespace PlushParade
         }
         public void Pause(bool pause)
         {
+            Effects.PauseCalls(pause);
             if (pause) DOTween.Pause(this);
             else DOTween.Play(this);
         }
@@ -164,7 +179,6 @@ namespace PlushParade
         {
             DOTween.Kill(this);
             belt.Dispose();
-            Object.Destroy(Outlined);
             if (!Layout) return;
             Layout.gameObject.SetActive(false);
             Object.Destroy(Layout.gameObject);
