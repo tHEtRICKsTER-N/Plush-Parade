@@ -7,13 +7,18 @@ using UnityEngine;
 
 namespace PlushParade.Tests
 {
+    /// <summary>
+    /// Edit Mode tests for <see cref="DepartureCalls"/> deduplication and imported animal voice clip specs.
+    /// </summary>
     public class DepartureTests
     {
+        /// <summary>Creates a small two-box session with optional stitched front groups and belt capacity.</summary>
         static GameSession Session(bool linked,int capacity=8) =>
             new(new LevelDefinition(capacity,TimeSpan.FromMilliseconds(180),
                 new BoxDefinition("A",0,new Group(Species.Cat,4,linked),new Group(Species.Chick,4)),
                 new BoxDefinition("B",1,new Group(Species.Chick,4),new Group(Species.Cat,4))));
 
+        /// <summary>Verifies only the first belt entry of each species run voices, even for linked or partial batches.</summary>
         [TestCase(true,8)]
         [TestCase(false,8)]
         [TestCase(false,3)]
@@ -28,6 +33,7 @@ namespace PlushParade.Tests
             var events=session.DrainEvents();
             var heard=events.Select(calls.Consume).Where(s=>s.HasValue).Select(s=>s.Value).ToArray();
             CollectionAssert.AreEqual(linked ? new[]{Species.Cat,Species.Chick} : new[]{Species.Cat},heard);
+            // Re-consuming the same events (or passing them to a fresh tracker) must stay silent.
             foreach (var e in events)
             {
                 Assert.IsNull(calls.Consume(e));
@@ -35,6 +41,7 @@ namespace PlushParade.Tests
             }
         }
 
+        /// <summary>Verifies simultaneous releases from two distinct boxes each voice their own species once.</summary>
         [Test]
         public void TwoAcceptedBoxesHaveIndependentCalls()
         {
@@ -47,6 +54,7 @@ namespace PlushParade.Tests
                 .Select(calls.Consume).Where(x=>x.HasValue).Select(x=>x.Value).ToArray());
         }
 
+        /// <summary>Verifies every imported character call WAV is mono and falls within 0.08..0.36 seconds (Bear optional).</summary>
         [Test]
         public void AvailableCallsAreShortMonoClips()
         {

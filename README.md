@@ -9,7 +9,7 @@
 [![Release v1.0.0](https://img.shields.io/badge/release-v1.0.0-d64178?style=for-the-badge)](https://github.com/tHEtRICKsTER-N/Plush-Parade/releases/tag/v1.0.0)
 [![Unity 6000.7.0f1](https://img.shields.io/badge/Unity-6000.7.0f1-222222?style=for-the-badge&logo=unity)](https://unity.com/)
 [![Android 8.0+ ARM64](https://img.shields.io/badge/Android-8.0%2B%20ARM64-3ddc84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/tHEtRICKsTER-N/Plush-Parade/releases/download/v1.0.0/PlushParade.apk)
-[![Edit Mode Tests](https://img.shields.io/badge/Tests-90%20Edit%20Mode-387eb8?style=for-the-badge)](#testing--verification)
+[![Edit Mode Tests](https://img.shields.io/badge/Tests-95%20Edit%20Mode-387eb8?style=for-the-badge)](#testing--verification)
 
 **[Download Android APK (v1.0.0)](https://github.com/tHEtRICKsTER-N/Plush-Parade/releases/download/v1.0.0/PlushParade.apk)** · **[Release Notes](https://github.com/tHEtRICKsTER-N/Plush-Parade/releases/tag/v1.0.0)** · **[Architecture](#architecture)** · **[Developer Handbook](Documentation/index.html)** · **[Open in Unity](#run-in-unity)**
 
@@ -75,15 +75,17 @@ Progress (current stage and seed) persists automatically via `PlayerPrefs`. Open
 
 ---
 
-## Visual Level Studio
+## Level Dashboard (N-Level CRUD)
 
-The project ships with a custom Unity Editor tool for inspecting, rolling, editing, and sandbox-testing boards without modifying code:
+`feature/n-level-dashboard` turns Plush Parade into a **seedless, ScriptableObject-driven N-level system** managed entirely in the custom **Level Dashboard** (`Plush Parade → Level Editor`):
 
 <p align="center">
-  <img src="Documentation/guide/level-editor.png" width="88%" alt="Plush Parade custom Level Studio inside Unity Editor">
+  <img src="Documentation/guide/level-dashboard.png" width="90%" alt="Plush Parade 2-pane Level Dashboard inside Unity Editor">
 </p>
 
-Open it from the Unity menu inside the project to pick a stage, roll or pin seeds, edit box rows, toggle **Stitched Together** links, validate toy counts, and run isolated trial playtests.
+- **One `LevelAsset` = one complete level** (`RouteSpec` loop & docks, optional custom `BoardLayout` prefab, `ms/slot`, `StitchPolicy`, box contents, optional music/room overrides).
+- **Full CRUD + Reorder with zero code edits:** `+ New Level` from templates, search, `↑/↓` reorder, `Duplicate`, `Delete` (keep or delete `.asset`), live **Edit Layout** slot toggling, seedless **Shuffle Colors**, isolated **Test Level**, and **Play Level in Parade**.
+- **Read-only at runtime:** `asset.Convert()` builds an immutable `LevelDefinition` copy; `CampaignSave` and `GameBootstrap` adapt dynamically to `Campaign.Count`.
 
 ---
 
@@ -127,6 +129,8 @@ flowchart LR
 ```
 
 ### Where to read the code
+
+All 56 C# scripts (Core, Runtime, Editor, Edit Mode tests, and `StylizedLitGUI.cs`) are documented with XML `<summary>` comments on types, fields, properties, and methods, inline step comments inside functions, and Unity `[Tooltip]` attributes on Inspector-visible fields (`PlushParade.Core` stays free of `UnityEngine` references and uses XML/inline comments only).
 
 | Area | Entry points |
 | --- | --- |
@@ -173,8 +177,8 @@ Run the **PlushParade** Edit Mode suite via **Window → General → Test Runner
 | Suite | Location | Tests | Coverage |
 | --- | --- | ---: | --- |
 | Pure Core | [`Packages/com.plushparade.core/Tests/Editor`](Packages/com.plushparade.core/Tests/Editor) | 36 | Assembly isolation (no Unity refs), definitions, clock/ticks, reservations, releases, port ordering, power-up allowances |
-| Unity Editor & Runtime | [`Assets/_PlushParade/Tests/Editor`](Assets/_PlushParade/Tests/Editor) | 54 | Seeded generation & replays, level assets, portrait safe areas, front-end flow/saves, Button Garland, workshop & departure calls |
-| **Total** | | **90** | **90 / 90 passed** |
+| Unity Editor & Runtime | [`Assets/_PlushParade/Tests/Editor`](Assets/_PlushParade/Tests/Editor) | 59 | `LevelAsset` conversion & immutability, `RouteSpec` preset parity, Dashboard CRUD, dynamic N-level saves, portrait safe areas, front-end flow, Button Garland, workshop & departure calls |
+| **Total** | | **95** | **95 / 95 passed** |
 
 Play Mode checks covered startup flow, settings persistence, pause/resume, same-seed restart, replay with a new seed, Hint pointing-hand cue, and single-toy Thimble releases.
 

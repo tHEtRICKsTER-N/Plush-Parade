@@ -4,9 +4,13 @@ using UnityEngine;
 
 namespace PlushParade.Tests
 {
+    /// <summary>
+    /// Edit Mode tests verifying HUD safe-area clearance and orthographic board framing across phone and tablet screens.
+    /// </summary>
     public class PortraitTests
     {
         // Portrait safe rectangles from Device Simulator 1.0.1 and synthetic boundaries.
+        /// <summary>Checks header, bottom guide, modal width, and all 8 projected board corners fit inside the safe viewport.</summary>
         [TestCase(1080,1920,0,0,0,0,TestName="Phone16by9")]
         [TestCase(1080,2280,0,116,0,0,TestName="GalaxyS10e")]
         [TestCase(960,2658,0,92,0,0,TestName="Fold2Cover")]
@@ -22,6 +26,8 @@ namespace PlushParade.Tests
             var frame = new PortraitFrame(screen,safe);
             var hud = AssetDatabase.LoadAssetAtPath<HudView>("Assets/_PlushParade/Prefabs/Hud.prefab");
             float scale = frame.Scale;
+
+            // Verify top header, bottom hint strip, top bar width, and modal card clear the board frame.
             float headerBottom = safe.yMax + (hud.bar.anchoredPosition.y +
                 hud.warning.transform.parent.GetComponent<RectTransform>().anchoredPosition.y -
                 hud.warning.transform.parent.GetComponent<RectTransform>().rect.height/2)*scale;
@@ -31,15 +37,16 @@ namespace PlushParade.Tests
             Assert.That(hud.bar.rect.width*scale,Is.LessThanOrEqualTo(safe.width));
             Assert.That(hud.card.rect.width*scale,Is.LessThan(safe.width));
 
+            // Project all 8 corners of each stage's bounding box through the fitted orthographic camera.
             var camera = new GameObject("Projection check").AddComponent<Camera>();
             try
             {
                 camera.orthographic=true;
                 camera.aspect=(float)width/height;
                 camera.transform.rotation=Quaternion.Euler(64,0,0);
-                foreach (var stage in Replays.Data.Stages)
+                foreach (var level in Replays.Data.levels)
                 {
-                    var dimensions = stage.level.layout.size;
+                    var dimensions = level.BoardSize;
                     frame.FitCamera(camera,dimensions);
                     for (int i=0;i<8;i++)
                     {

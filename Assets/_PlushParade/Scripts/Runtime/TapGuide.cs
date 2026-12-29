@@ -4,31 +4,44 @@ using UnityEngine.UI;
 namespace PlushParade
 {
     // Draw the glove and expanding contact ring in canvas units.
+    /// <summary>
+    /// Procedural UI graphic drawing either an animated pointing glove with ripple or a pulsing target halo ring.
+    /// </summary>
     public sealed class TapGuide : Graphic
     {
-        // Target selection uses a continuous halo without the tutorial glove.
+        /// <summary>When true, renders only pulsing selection rings without the tutorial glove.</summary>
+        [Tooltip("Draw only the pulsing halo ring without the pointing tutorial glove.")]
         public bool ringOnly;
+
+        /// <summary>Primary tint color for the target halo ring.</summary>
+        [Tooltip("Accent color used for the pulsing target ring.")]
         public Color accent = new Color32(96,255,210,255);
+
+        /// <summary>Unscaled animation timer reset whenever the guide is enabled.</summary>
         float elapsed;
 
+        /// <summary>Restarts the looping tap/pulse phase when shown.</summary>
         protected override void OnEnable()
         {
             base.OnEnable();
             elapsed=0;
         }
 
+        /// <summary>Advances the animation in unscaled time (so guides animate while the board is paused).</summary>
         void Update()
         {
             elapsed+=Time.unscaledDeltaTime;
             SetVerticesDirty();
         }
 
+        /// <summary>Builds either concentric target rings or the animated tapping glove and contact ripple.</summary>
         protected override void OnPopulateMesh(VertexHelper mesh)
         {
             mesh.Clear();
             float phase=Mathf.Repeat(elapsed,1.32f);
             if(ringOnly)
             {
+                // Draw dark backing ring, bright accent ring, and fading outer pulse.
                 float wave=.5f+.5f*Mathf.Cos(phase*(2*Mathf.PI/1.32f));
                 float radius=54+9*wave;
                 Ring(mesh,radius-6,19,new Color32(52,26,69,220));
@@ -36,6 +49,8 @@ namespace PlushParade
                 Ring(mesh,radius+15+wave*16,5,new Color(1,1,.85f,1-wave));
                 return;
             }
+
+            // Compute glove tap depression and expanding contact ripple over a 1.32s loop.
             float press=Mathf.SmoothStep(0,1,phase/.32f)*(1-Mathf.SmoothStep(0,1,(phase-.43f)/.4f));
             float pulse=Mathf.Clamp01((phase-.27f)/.71f);
             if (pulse>0 && pulse<1)
@@ -55,10 +70,12 @@ namespace PlushParade
                 }
             }
 
+            // Local helper transforms glove coordinates with tilt and tap squash/approach.
             Vector2 Point(float x,float y) =>
                 new Vector2(21*(1-press),-30*(1-press))+
                 new Vector2(x*.91f-y*.415f,x*.415f+y*.91f)*(1-.12f*press);
 
+            // Local helper emits a rounded capsule used for the palm, fingers, thumb, and cuff.
             void Pill(float x,float y,float dy,float radius,Color32 tint)
             {
                 int k=mesh.currentVertCount;
@@ -70,6 +87,8 @@ namespace PlushParade
                     mesh.AddTriangle(k,k+1+(i+1)%22,k+1+i);
                 }
             }
+
+            // Pass 0 draws the thick plum outline; pass 1 draws the cream glove interior.
             var ink=new Color32(65,42,87,255);
             for (int pass=0;pass<2;pass++)
             {
@@ -82,10 +101,12 @@ namespace PlushParade
                 Pill(52,-70,15,9+pad,fill);
                 Pill(-17,-75,17,14+pad,fill);
             }
+            // Add the pink cuff button at the wrist.
             Pill(19,-121,4,17,ink);
             Pill(19,-121,4,12,new Color32(255,159,175,255));
         }
 
+        /// <summary>Emits a 48-segment circular ring band centered on the graphic's pivot.</summary>
         static void Ring(VertexHelper mesh,float radius,float width,Color color)
         {
             for(int i=0;i<=48;i++)

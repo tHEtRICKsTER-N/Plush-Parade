@@ -6,15 +6,31 @@ using UnityEngine.InputSystem;
 
 namespace PlushParade
 {
+    // Partial file: startup loading coroutine, page navigation, save/replay decisions, and screen transitions.
     public sealed partial class GameBootstrap
     {
+        /// <summary>Active high-level front-end or modal screen state.</summary>
         enum Page { Loading, Menu, Board, Pause, Settings, Restart, Quit }
+
+        /// <summary>Current screen state and the parent page to return to from Settings.</summary>
         Page page, settingsParent;
+
+        /// <summary>Flags preventing overlapping screen transitions and duplicate campaign win writes.</summary>
         bool changing, winRecorded;
-        bool PreviewRun => fixedSeed!=0 || startLevel!=1;
-        bool ReplayAvailable => !PreviewRun && CampaignSave.Finished;
+
+        /// <summary>Optional one-shot level override queued by the Level Dashboard's Play button.</summary>
+        int dashboardLevelOverride;
+
+        /// <summary>True when a stage override is set in the Inspector or launched from the Dashboard (never writes saves).</summary>
+        bool PreviewRun => startLevel > 1 || dashboardLevelOverride > 0;
+
+        /// <summary>True when the saved campaign has been finished and the menu should offer Replay.</summary>
+        bool ReplayAvailable => !PreviewRun && CampaignSave.IsFinished(TotalLevels);
+
+        /// <summary>Progress bar target, smoothed display fill (0..1), and unscaled load start timestamp.</summary>
         float loadingTarget, loadProgress, loadingStart;
 
+        /// <summary>Creates the overlay canvas and asynchronously loads the menu backdrop, logo, mascot, and curtain art.</summary>
         IEnumerator CreateFrontEnd()
         {
             overlay=new GameObject("Parade front end",typeof(RectTransform),typeof(Canvas)).GetComponent<Canvas>();
@@ -29,6 +45,8 @@ namespace PlushParade
             ResizeFront();
             MakeLoading();
             loadingStart=Time.unscaledTime;
+
+            // Load main artwork textures sequentially while advancing the progress bar target.
             var images=new[]{background,brand,mascot};
             for(int i=0;i<images.Length;i++)
             {
@@ -50,6 +68,7 @@ namespace PlushParade
             loadingTarget=.65f;
         }
 
+        /// <summary>Switches to the main menu, updates Play/Replay copy, and starts the menu theme music.</summary>
         void EnterMenu()
         {
             page=Page.Menu;
@@ -59,24 +78,39 @@ namespace PlushParade
             loading.gameObject.SetActive(false);
             menu.gameObject.SetActive(true);
             prompt.text=ReplayAvailable ? "Tap to Replay" : "Tap to Play";
-            feedback.PlayMusic(1);
+            feedback.PlayMusic(1, campaign ? campaign.GetLevel(1)?.musicOverride : null);
         }
 
-        // A resume regenerates the same puzzle. Only a replay replaces the
-        // campaign seed, and preview runs never overwrite the player's save.
+        // Resumes the saved stage or starts a fresh Level 1 replay. Preview runs never overwrite saved progress.
+        /// <summary>Resolves the active stage from the Dashboard preview, Inspector startLevel, or saved progress and loads its LevelAsset.</summary>
         void StartRun(bool replay)
         {
-            bool fresh=PreviewRun || replay || CampaignSave.Seed<=0;
-            Seed=PreviewRun && fixedSeed!=0 ? fixedSeed :
-                fresh ? UnityEngine.Random.Range(1,int.MaxValue) : CampaignSave.Seed;
-            if (fresh && !PreviewRun) CampaignSave.Begin(Seed);
-            int stage=PreviewRun ? startLevel : CampaignSave.Level;
+#if UNITY_EDITOR
+            int queued = UnityEditor.EditorPrefs.GetInt("Parade.DashboardPlayLevel", 0);
+            if (queued > 0)
+            {
+                UnityEditor.EditorPrefs.DeleteKey("Parade.DashboardPlayLevel");
+                dashboardLevelOverride = queued;
+            }
+#endif
+            if (TotalLevels <= 0)
+            {
+                Debug.LogError("Plush Parade has no levels in the assigned Campaign asset.");
+                return;
+            }
+            bool fresh = !PreviewRun && (replay || CampaignSave.IsFinished(TotalLevels));
+            if (fresh) CampaignSave.Begin();
+            int requested = dashboardLevelOverride > 0
+                ? dashboardLevelOverride
+                : startLevel > 1 ? startLevel : CampaignSave.Level(TotalLevels);
+            int stage = Mathf.Clamp(requested, 1, TotalLevels);
             backdrop.gameObject.SetActive(false);
             hud.gameObject.SetActive(true);
             page=Page.Board;
             Load(stage,opening:true);
         }
 
+        /// <summary>Transitions with curtains back to the main menu and tears down the live board session.</summary>
         void GoHome()
         {
             ChangeScreen(()=>{
@@ -89,6 +123,7 @@ namespace PlushParade
             },true);
         }
 
+        /// <summary>Cancels active board drags and tools, pauses the simulation, and opens the Pause modal.</summary>
         void OpenPause()
         {
             hud.Cancel();
@@ -98,6 +133,7 @@ namespace PlushParade
             Popup(Page.Pause);
         }
 
+        /// <summary>Dismisses the Pause modal and returns focus and playback to the live board.</summary>
         void ResumeBoard()
         {
             HidePopup();
@@ -105,6 +141,7 @@ namespace PlushParade
             Show(Panel.None);
         }
 
+        /// <summary>Starts a curtain or fade screen transition if one is not already running.</summary>
         void ChangeScreen(Action swap,bool curtains,bool fast=false)
         {
             if(changing) return;
@@ -116,12 +153,14 @@ namespace PlushParade
 
         // Swap exactly once while covered. Unscaled time keeps transitions
         // running while the board is paused.
+        /// <summary>Animates closing the cover, invokes <paramref name="swap"/> while hidden, then opens the cover again.</summary>
         IEnumerator Transition(Action swap,bool curtains,bool fast)
         {
             float duration=curtains ? .42f : fast ? .13f : .23f;
             try
             {
                 cover.gameObject.SetActive(true);
+                // Pass 0 closes the curtains/fade; pass 1 reveals the swapped screen.
                 for(int pass=0;pass<2;pass++)
                 {
                     for(float t=0;t<1;t+=Mathf.Min(.05f,Time.unscaledDeltaTime)/duration)
@@ -138,6 +177,7 @@ namespace PlushParade
                         swap();
                         presentation?.Pause(true);
                         yield return null;
+                        // Give curtain transitions a brief soft bounce at center closure.
                         if(curtains)
                         {
                             for(float t=0;t<1;t+=Time.unscaledDeltaTime/.14f)
@@ -158,6 +198,7 @@ namespace PlushParade
             }
         }
 
+        /// <summary>Updates loading bar smoothing, backdrop art, Escape navigation, and menu/modal pointer input.</summary>
         bool FrontEndInput()
         {
             if(!overlay) return true;

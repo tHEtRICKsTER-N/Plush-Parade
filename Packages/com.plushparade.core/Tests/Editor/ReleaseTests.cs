@@ -4,8 +4,12 @@ using static PlushParade.Core.Species;
 
 namespace PlushParade.Core.Tests
 {
+    /// <summary>
+    /// Tests partial releases, reservation ordering, buried stitches, growing stitch costs, and exact-fit waiting.
+    /// </summary>
     public class ReleaseTests : Fixture
     {
+        /// <summary>Verifies an ordinary group splits to fit remaining belt slots and rejects busy/full/unknown follow-ups.</summary>
         [TestCase(false, 6, 4)]
         [TestCase(true, 4, 1)]
         public void ReservesOnlyAvailableSlots(bool extra, int requested, int accepted)
@@ -26,6 +30,7 @@ namespace PlushParade.Core.Tests
             Assert.IsEmpty(game.DrainEvents());
         }
 
+        /// <summary>Verifies rapid sequential taps allocate monotonically increasing IDs across all reserved toys.</summary>
         [Test]
         public void RapidTapsReserveInOrderAndPreserveRemainingGroup()
         {
@@ -41,6 +46,7 @@ namespace PlushParade.Core.Tests
                 game.DrainEvents().SelectMany(e => e.Batch).Select(t => t.Id));
         }
 
+        /// <summary>Verifies a buried stitch activates only after the front group leaves and rejects when one slot short.</summary>
         [Test]
         public void BuriedStitchAppearsAfterOrdinaryReleaseAndRejectsOneShort()
         {
@@ -56,6 +62,7 @@ namespace PlushParade.Core.Tests
             Assert.AreEqual(4, S.Boxes[0].StitchCost);
         }
 
+        /// <summary>Verifies leftover toys require a second tap and a full box skips matching passing toys.</summary>
         [Test]
         public void RemainderNeedsAnotherTapAndFullBoxSkipsMatchingArrival()
         {
@@ -70,6 +77,7 @@ namespace PlushParade.Core.Tests
             Assert.AreEqual(1, S.Boxes[0].Count);
         }
 
+        /// <summary>Verifies a matching arrival increases both the front stitch cost and available free belt space together.</summary>
         [Test]
         public void MatchingArrivalIncreasesCostAndSpaceTogether()
         {
@@ -86,6 +94,7 @@ namespace PlushParade.Core.Tests
             CollectionAssert.AreEqual(new[] { Bunny, Bunny, Bunny, Bear, Bear }, accepted.Batch.Select(t => t.Species));
         }
 
+        /// <summary>Verifies an exact-fit stitched departure waits cleanly for passing free slots without reordering toys.</summary>
         [Test]
         public void ExactFitStitchWaitsForScatteredSlotsWithoutLosingOrder()
         {

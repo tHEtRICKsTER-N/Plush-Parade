@@ -5,11 +5,19 @@ using UnityEngine;
 
 namespace PlushParade.Editor
 {
+    /// <summary>
+    /// Editor baker rasterizing all seven toy models into a single linear signed-distance silhouette atlas
+    /// used by the ready-to-leave outline shader.
+    /// </summary>
     public static class SilhouetteBaker
     {
+        /// <summary>Resolution (pixels per side) of each species tile in the 4x2 atlas.</summary>
         const int Size = 128;
+
+        /// <summary>Output PNG path for the baked silhouette atlas texture.</summary>
         const string Path = Workshop.Root+"Art/Textures/Silhouettes.png";
 
+        /// <summary>Projects models T01..T07 into a 512x256 linear atlas PNG and configures uncompressed clamp import settings.</summary>
         [MenuItem("Plush Parade/Bake Toy Silhouettes")]
         public static void Bake()
         {
@@ -22,6 +30,8 @@ namespace PlushParade.Editor
                 File.WriteAllBytes(Path,atlas.EncodeToPNG());
             }
             finally { Object.DestroyImmediate(atlas); }
+
+            // Import as linear data with clamping and no mipmaps so shader distance thresholds stay crisp.
             AssetDatabase.ImportAsset(Path);
             var importer = (TextureImporter)AssetImporter.GetAtPath(Path);
             importer.sRGBTexture = false;
@@ -31,10 +41,13 @@ namespace PlushParade.Editor
             importer.SaveAndReimport();
         }
 
+        /// <summary>Rasterizes a toy model from the 64-degree camera angle and computes its exterior signed distance field.</summary>
         static Color[] Tile(GameObject model)
         {
             var solid = new bool[Size*Size];
             var inverse = Quaternion.Inverse(Quaternion.Euler(64,0,0));
+
+            // 1. Project every triangle into the tile's 2D plane and mark covered texels solid.
             foreach (var filter in model.GetComponentsInChildren<MeshFilter>())
             {
                 var mesh = filter.sharedMesh;
@@ -67,7 +80,7 @@ namespace PlushParade.Editor
                 }
             }
 
-            // Only the background connected to the border can receive ink.
+            // 2. Flood-fill from the corner so only exterior background (not interior gaps) receives outlines.
             var outside = new bool[solid.Length];
             var queue = new Queue<int>();
             void Visit(int i)
@@ -86,7 +99,7 @@ namespace PlushParade.Editor
                 if (i<solid.Length-Size) Visit(i+Size);
             }
 
-            // Signed distance in texels. Only search near the contour.
+            // 3. Encode signed distance in texels (centered at 0.5 in the R channel) within a 10-texel band.
             var pixels = new Color[solid.Length];
             for (int i=0;i<solid.Length;i++)
             {
@@ -102,6 +115,7 @@ namespace PlushParade.Editor
             return pixels;
         }
 
+        /// <summary>Computes the 2D scalar cross product used for triangle edge-function rasterization.</summary>
         static float Cross(Vector2 a,Vector2 b) => a.x*b.y-a.y*b.x;
     }
 }

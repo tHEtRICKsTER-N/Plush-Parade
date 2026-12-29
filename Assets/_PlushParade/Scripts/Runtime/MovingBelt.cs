@@ -3,17 +3,37 @@ using UnityEngine;
 namespace PlushParade
 {
     // One moving mesh over the baked tread. Rails and bridges stay on the FBX.
+    /// <summary>
+    /// Builds and animates a single dynamic conveyor tread mesh with slats, seams, and directional chevrons,
+    /// and computes exact riding seat positions synced to the logical slot clock.
+    /// </summary>
     internal sealed class MovingBelt
     {
+        /// <summary>Number of slats drawn per conveyor slot span.</summary>
         const int Slats = 8;
+
+        /// <summary>Corner bend centerline radius and belt half-width in world units.</summary>
         const float Radius = 2, HalfWidth = .625f;
+
+        /// <summary>Dynamic tread mesh destroyed when the board is disposed.</summary>
         readonly Mesh mesh;
+
+        /// <summary>Reusable vertex buffer overwritten every frame inside <see cref="Draw"/>.</summary>
         readonly Vector3[] vertices;
+
+        /// <summary>Arc-length distance along the rounded rectangle corresponding to each logical slot.</summary>
         readonly float[] marks;
+
+        /// <summary>Half-straight spans (x, z), total loop perimeter, and quarter-turn arc length.</summary>
         readonly float x, z, length, quarter;
+
+        /// <summary>Layout root used to transform local belt coordinates into world space.</summary>
         readonly Transform root;
+
+        /// <summary>Write index into <see cref="vertices"/> during a single mesh rebuild.</summary>
         int cursor;
 
+        /// <summary>Matches logical slot transforms onto the analytical loop and builds static UVs, normals, and triangles.</summary>
         public MovingBelt(BoardLayout layout, Material cotton)
         {
             root = layout.transform;
@@ -23,6 +43,7 @@ namespace PlushParade
             length = 4*(x+z+quarter);
             int count = layout.slots.Length;
             marks = new float[count+1];
+
             // Match the logical clock to the existing port positions, even where
             // the spacing between slots varies around a bend.
             var samples = new Vector3[1024];
@@ -42,12 +63,16 @@ namespace PlushParade
                 if (i>0 && marks[i]<marks[i-1]) marks[i]+=length;
             }
             marks[count] = marks[0]+length;
+
+            // Create the child mesh renderer sharing the cotton palette material.
             var go = new GameObject("Moving trays",typeof(MeshFilter),typeof(MeshRenderer));
             go.transform.SetParent(root,false);
             mesh = new Mesh { name="Conveyor tread" };
             mesh.MarkDynamic();
             go.GetComponent<MeshFilter>().sharedMesh = mesh;
             go.GetComponent<MeshRenderer>().sharedMaterial = cotton;
+
+            // Pre-allocate normals, palette UVs, and triangle indices once; only vertices change per frame.
             int quads = count*(Slats*2+2);
             vertices = new Vector3[quads*4];
             var normals = new Vector3[vertices.Length];
@@ -74,6 +99,7 @@ namespace PlushParade
             mesh.bounds=new Bounds(Vector3.zero,new Vector3(2*x+6,1,2*z+6));
         }
 
+        /// <summary>Evaluates a local-space position at arc-length <paramref name="d"/> and lateral offset <paramref name="across"/>.</summary>
         Vector3 Point(float d,float across)
         {
             d=Mathf.Repeat(d,length);
@@ -96,19 +122,24 @@ namespace PlushParade
             return new Vector3(-x,0,z+radius);
         }
 
+        /// <summary>Interpolates the arc-length distance between slot <paramref name="slot"/> and the next slot.</summary>
         float Distance(int slot,float t) => Mathf.Lerp(marks[slot],marks[slot+1],t);
 
+        /// <summary>Returns the world-space riding position on top of the tread for a toy in <paramref name="slot"/>.</summary>
         public Vector3 Seat(int slot,float t) =>
             root.TransformPoint(Point(Distance(slot,t),0)+Vector3.up*.258f);
 
+        /// <summary>Writes one vertex at the given arc-length, lateral offset, and surface height.</summary>
         void Edge(float d,float offset,float y=.25f) =>
             vertices[cursor++]=Point(d,offset)+Vector3.up*y;
 
+        /// <summary>Writes a full-width tread quad spanning arc-length interval [<paramref name="a"/>, <paramref name="b"/>].</summary>
         void Strip(float a,float b)
         {
             Edge(a,-HalfWidth); Edge(a,HalfWidth); Edge(b,HalfWidth); Edge(b,-HalfWidth);
         }
 
+        /// <summary>Updates all slat, seam, and chevron vertices for tick interpolation fraction <paramref name="t"/> (0..1).</summary>
         public void Draw(float t)
         {
             cursor=0;
@@ -118,6 +149,7 @@ namespace PlushParade
                 float start=Distance(i,t), end=Distance((i+1)%count,t);
                 if (end<start) end+=length;
                 float step=(end-start)/Slats;
+                // Emit alternating wide tread slats and narrow seam strips.
                 for (int j=0;j<Slats;j++)
                 {
                     float a=start+j*step, b=a+step;
@@ -133,6 +165,7 @@ namespace PlushParade
             mesh.SetVertices(vertices,0,vertices.Length,UnityEngine.Rendering.MeshUpdateFlags.DontRecalculateBounds);
         }
 
+        /// <summary>Destroys the dynamically allocated conveyor tread mesh.</summary>
         public void Dispose() => Object.Destroy(mesh);
     }
 }

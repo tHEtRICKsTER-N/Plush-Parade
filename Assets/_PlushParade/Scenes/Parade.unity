@@ -436,8 +436,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: PlushParade.Runtime::PlushParade.GameBootstrap
   catalog: {fileID: 11400000, guid: 87777885668b97f4fb9bbb97a1d2304c, type: 2}
+  campaign: {fileID: 11400000, guid: 9e7289e88cce52042b69b6538bcdc228, type: 2}
+  scenarioFixture: {fileID: 11400000, guid: b344fb5dee74312458cf3d3782c05cfe, type: 2}
   feedback: {fileID: 2066148486}
-  fixedSeed: 0
   art:
     packing: {fileID: 919132149155446097, guid: f2b46e1dd6d857d43a79e1081579dab7, type: 3}
     parcel: {fileID: 919132149155446097, guid: 5405f9c4d037efd4798638cad916c26c, type: 3}

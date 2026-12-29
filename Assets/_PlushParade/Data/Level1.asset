@@ -12,8 +12,29 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7b0c1432d12403d4ca0796442063cbaf, type: 3}
   m_Name: Level1
   m_EditorClassIdentifier: PlushParade.Runtime::PlushParade.LevelAsset
-  layout: {fileID: 3061287347885145895, guid: ae5d7c86b3b498d40b8cc62f5f590ce1, type: 3}
+  displayName: Starter Loop
+  notes: Compact 14-slot introduction loop with 3 boxes.
+  route:
+    halfWidth: 5
+    halfHeight: 3
+    cornerSlots: 2
+    compactSideCorners: 1
+    docks:
+    - id: A
+      side: 0
+      offset: 0
+      inner: 0
+    - id: B
+      side: 2
+      offset: -2
+      inner: 0
+    - id: C
+      side: 2
+      offset: 2
+      inner: 0
+  customLayoutPrefab: {fileID: 0}
   milliseconds: 180
+  stitchPolicy: 0
   boxes:
   - id: A
     groups:
@@ -36,3 +57,14 @@ MonoBehaviour:
     - species: 1
       count: 4
       link: 0
+  musicOverride: {fileID: 0}
+  overrideRoom: 0
+  roomOverride:
+    upperLeft: {fileID: 0}
+    lowerLeft: {fileID: 0}
+    companion: {fileID: 0}
+    scale: 1
+    yaw: 0
+    idleMotion: 0
+    guardBelow: 0
+  expectedTaps: {x: 3, y: 4}

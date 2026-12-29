@@ -5,8 +5,12 @@ using static PlushParade.Core.EventKind;
 
 namespace PlushParade.Core.Tests
 {
+    /// <summary>
+    /// Tests belt port collection/insertion order, empty boxes, sealing precedence, and one-lap re-entry rules.
+    /// </summary>
     public class PortTests : Fixture
     {
+        /// <summary>Verifies the full ordered event sequence for a simple four-tick endgame win.</summary>
         [Test]
         public void FourTickEndgameRetiresIdsAndEmitsOneWin()
         {
@@ -30,6 +34,7 @@ namespace PlushParade.Core.Tests
             Assert.IsEmpty(game.DrainEvents());
         }
 
+        /// <summary>Verifies a newly emptied box collects any passing toy before a later matching box.</summary>
         [Test]
         public void EmptyBeforeMatchWinsAndNewlyOpenedPortCanCollect()
         {
@@ -45,6 +50,7 @@ namespace PlushParade.Core.Tests
             Assert.AreEqual(Frog, S.Slots[2].Value.Species);
         }
 
+        /// <summary>Verifies a busy box collects a matching arrival and immediately reuses the freed port slot to insert.</summary>
         [Test]
         public void BusyMixedSourceCollectsAndReusesFreedSlot()
         {
@@ -60,6 +66,7 @@ namespace PlushParade.Core.Tests
             CollectionAssert.AreEqual(new[] { ToyCollected, ToyEnteredBelt }, game.DrainEvents().Select(e => e.Kind));
         }
 
+        /// <summary>Verifies a box sealing on collection still emits its already-reserved departure on the same tick.</summary>
         [Test]
         public void SealingDoesNotCancelAnAlreadyReservedDeparture()
         {
@@ -74,6 +81,7 @@ namespace PlushParade.Core.Tests
             CollectionAssert.AreEqual(new[] { ToyCollected, BoxCompleted, ToyEnteredBelt }, game.DrainEvents().Select(e => e.Kind));
         }
 
+        /// <summary>Verifies same-tick collections run in ascending port order before emitting BoxCompleted events.</summary>
         [Test]
         public void SameTickArrivalsUsePortOrderBeforeEitherSeal()
         {
@@ -90,6 +98,7 @@ namespace PlushParade.Core.Tests
             CollectionAssert.AreEqual(new[] { "1", "5", "1", "5" }, events.Take(4).Select(e => e.BoxId));
         }
 
+        /// <summary>Verifies an empty source re-collects its own released toy exactly one full lap after insertion.</summary>
         [Test]
         public void SourceIsEligibleExactlyOneLapAfterInsertion()
         {

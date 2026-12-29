@@ -7,38 +7,82 @@ using Screen = UnityEngine.Device.Screen;
 
 namespace PlushParade
 {
+    /// <summary>
+    /// Scene coordinator wiring the Unity scene, Core <see cref="GameSession"/>, board/HUD presenters,
+    /// front-end menu flow, settings modal, Button Garland power-ups, and app lifecycle hooks.
+    /// </summary>
     public sealed partial class GameBootstrap : MonoBehaviour
     {
         [Header("Scene connections")]
+        /// <summary>Ordered campaign asset defining all playable levels (Level 1 through Level N).</summary>
+        [Tooltip("Ordered list of playable LevelAsset ScriptableObjects. Manage levels in the Level Dashboard.")]
+        public Campaign campaign;
+
+        /// <summary>Pinned fixture asset used by Development Build test scenarios independent of the live campaign.</summary>
+        [Tooltip("Dedicated fixture asset used by Development Build test scenarios so editing the campaign never breaks debug tools.")]
+        public LevelAsset scenarioFixture;
+
+        /// <summary>Plays music, toy voices, effects, particle puffs, and haptics for this scene.</summary>
         [Tooltip("Plays music, toy voices, effects and haptics for this scene.")]
         public Feedback feedback;
-        [Tooltip("Zero resumes the saved campaign. A nonzero seed reproduces the Level Editor preview.")]
-        public int fixedSeed;
-        public int Seed { get; private set; }
+
+        /// <summary>Shared prefab and material bundle used to construct the route, boxes, and toys.</summary>
         [Tooltip("Prefabs used to assemble the conveyor, toys and boxes at runtime.")]
         public WorkshopArt art;
-        [Tooltip("Decorations for each stage. Keep entries in level order.")]
+
+        /// <summary>Default Maple Workshop prop dressing cycled automatically across levels unless overridden.</summary>
+        [Tooltip("Default room decorations cycled automatically across levels unless a level enables Override Room.")]
         public WorkshopRoom room = new();
+
+        /// <summary>Scene transform parenting each generated board layout.</summary>
         [Tooltip("Parent for the current generated route. Rebuilt on retry and level changes.")]
         public Transform board;
+
+        /// <summary>Main orthographic camera used for board framing and tap raycasts.</summary>
         [Tooltip("Orthographic camera used for framing and tap detection.")]
         public Camera view;
+
+        /// <summary>Gameplay HUD prefab instance controlled by <see cref="HudPresenter"/>.</summary>
         [Tooltip("Saved HUD prefab. Menu overlays are created separately at startup.")]
         public HudView hud;
-        [Tooltip("Keep at 1 for the saved campaign. Choose 2 or 3 to preview without changing saves.")]
-        [Range(1,3)] public int startLevel = 1;
+
+        /// <summary>Starting stage index (1 uses saved campaign; 2..N previews a specific level without saving).</summary>
+        [Tooltip("Keep at 1 for the saved campaign. Set 2..N to preview a specific level without changing saves.")]
+        [Min(1)] public int startLevel = 1;
+
+        /// <summary>Live Core simulation state, or null before a level loads.</summary>
         public GameState State => session?.State;
+
+        /// <summary>Current 1-based stage number (1..TotalLevels, or 0 while on the menu).</summary>
         public int Number { get; private set; }
+
+        /// <summary>Total number of playable levels in the assigned <see cref="campaign"/>.</summary>
+        public int TotalLevels => campaign ? campaign.Count : 0;
+
+        /// <summary>Currently visible modal dialog panel.</summary>
         public Panel Dialog { get; private set; }
+
+        /// <summary>Active 3D board view controller.</summary>
         BoardPresenter presentation;
+
+        /// <summary>Active gameplay HUD presenter.</summary>
         HudPresenter ui;
+
+        /// <summary>Active deterministic Core simulation session.</summary>
         GameSession session;
+
+        /// <summary>Last observed screen safe area and resolution for detecting layout changes.</summary>
         Rect area;
         Vector2 screenSize;
+
+        /// <summary>Tracks OS pause suspension and skips one post-resume frame to avoid huge deltas.</summary>
         bool suspended, skipFrame;
+
+        /// <summary>Delay timer after win/loss so wrap or stall moments read before opening the result card.</summary>
         float finishing;
 
         // Load the artwork and preferences first. Only a menu tap creates a session.
+        /// <summary>Locks portrait orientation, applies FPS policy, loads front-end art, and opens the main menu.</summary>
         System.Collections.IEnumerator Start()
         {
             if (Application.isMobilePlatform) Screen.orientation = ScreenOrientation.Portrait;
@@ -56,22 +100,33 @@ namespace PlushParade
             ChangeScreen(EnterMenu,true);
         }
 
-        // Reuse the campaign seed on retry. Non-negative scenarios are developer trials.
+        // Loads an immutable LevelDefinition copy from the LevelAsset; never mutates the asset.
+        // Non-negative scenarios load scenarioFixture for developer trials.
+        /// <summary>Builds the route, creates an immutable Core session from the configured LevelAsset, and fits the camera/room.</summary>
         void Load(int number,bool opening = false, int scenario = -1)
         {
+            var asset = scenario >= 0 && scenarioFixture
+                ? scenarioFixture
+                : campaign ? campaign.GetLevel(number) : null;
+            if (!asset)
+            {
+                Debug.LogError($"Plush Parade could not load level {number}. Assign a Campaign with valid LevelAsset entries in Parade.unity.");
+                EnterMenu();
+                return;
+            }
             presentation?.Dispose();
             Number = number;
             feedback.ResetBoard();
-            feedback.PlayMusic(number);
-            var level = ScriptableObject.CreateInstance<LevelAsset>();
-            level.layout = RouteBuilder.Build(number,art.CreateTile);
-            PuzzleGenerator.Generate(level,number,Seed);
-            if (scenario>=0) PuzzleGenerator.FillOriginal(level,number);
-            session = new GameSession(level.Convert());
+            feedback.PlayMusic(number, asset.musicOverride);
+
+            // Build a temporary scene route and consume a pure immutable copy of the LevelAsset.
+            var layout = RouteBuilder.Build(asset, art.CreateTile);
+            session = new GameSession(asset.Convert());
             winRecorded=false;
-            presentation = new BoardPresenter(level.layout,board,art,State,feedback);
-            room.Build(presentation,number);
-            Destroy(level);
+
+            // Construct the 3D board and room dressing (auto-cycling defaults unless overridden).
+            presentation = new BoardPresenter(layout,board,art,State,feedback);
+            room.Build(presentation,number,asset.overrideRoom ? asset.roomOverride : (WorkshopRoom.Dressing?)null);
             Dialog = Panel.None;
             finishing = 0;
             ui.Begin(number,opening && number == 1);
@@ -80,6 +135,7 @@ namespace PlushParade
             Deliver();
         }
 
+        /// <summary>Recomputes safe-area scaling and fits HUD, orthographic camera, and Maple Workshop props.</summary>
         void Fit()
         {
             feedback.StopShake();
@@ -92,10 +148,13 @@ namespace PlushParade
             room.Fit(frame,view,presentation.Layout.size);
         }
 
+        /// <summary>Drives front-end updates, simulation ticks, win/loss delays, Escape handling, and board pointer input.</summary>
         void Update()
         {
             if (suspended || skipFrame) { skipFrame = false; return; }
             if (FrontEndInput()) return;
+
+            // Refit HUD, camera, and workshop props if the window or safe area changed.
             if (area != Screen.safeArea || screenSize.x != Screen.width || screenSize.y != Screen.height)
             {
                 Fit();
@@ -104,6 +163,7 @@ namespace PlushParade
             }
             if (Dialog == Panel.None)
             {
+                // Step the simulation only while playing and not frozen by tools or pauses.
                 if (State.Result == Status.Playing && !ToolsFrozen())
                 {
                     long tick = State.Tick;
@@ -111,27 +171,32 @@ namespace PlushParade
                     if (tick != State.Tick && State.HasProgress) Deliver();
                     presentation.Draw(State);
                 }
+                // Record campaign progress once, then wait briefly before presenting the end card.
                 if (State.Result != Status.Playing)
                 {
                     if (State.Result==Status.Won && !winRecorded)
                     {
                         winRecorded=true;
                         if (!testBoard && !PreviewRun)
-                            CampaignSave.Win(Number,Seed);
+                            CampaignSave.Win(Number,TotalLevels);
                     }
                     finishing += Mathf.Min(.05f,Time.unscaledDeltaTime);
                     if (finishing >= (State.Result == Status.Won ? 1.15f : .2f))
-                        Show(State.Result == Status.Lost ? Panel.Lost : Number == 3 ? Panel.Finale : Panel.Won);
+                        Show(State.Result == Status.Lost ? Panel.Lost : Number >= TotalLevels ? Panel.Finale : Panel.Won);
                     return;
                 }
             }
             if (hud.Locked) return;
+
+            // Handle Back/Escape: dismiss active tools first, otherwise open Pause.
             if (Keyboard.current?.escapeKey.wasPressedThisFrame == true)
             {
                 if (DismissTools()) return;
                 if (Dialog == Panel.None) OpenPause();
                 return;
             }
+
+            // Route pointer events through tool selection first, then HUD and 3D box taps.
             var pointer = Pointer.current;
             if (pointer == null) return;
             Vector2 p = pointer.position.ReadValue();
@@ -147,6 +212,7 @@ namespace PlushParade
             if (pointer.press.wasReleasedThisFrame) hud.Up(p,Submit);
         }
 
+        /// <summary>Handles pointer-down by checking HUD controls, 3D boxes, and the interactive nutcracker guard.</summary>
         void Press(Vector2 p)
         {
             if (hud.Down(p,Dialog) == Key.None && Dialog == Panel.None)
@@ -172,6 +238,7 @@ namespace PlushParade
             feedback.Tap(p);
         }
 
+        /// <summary>Drains all queued Core events into the board presenter, then refreshes HUD, tools, and room visibility.</summary>
         void Deliver(bool accepted = false)
         {
             foreach (var e in session.DrainEvents()) presentation.Apply(e);
@@ -180,6 +247,7 @@ namespace PlushParade
             room.ShowLower(!hud.hint.transform.parent.gameObject.activeSelf);
         }
 
+        /// <summary>Displays a modal result/pause dialog, hides active tools, and pauses board animation.</summary>
         void Show(Panel panel)
         {
             CloseTools(panel);
@@ -189,6 +257,7 @@ namespace PlushParade
             ui.Dialog(panel);
         }
 
+        /// <summary>Executes the confirmed action from a pressed HUD or dialog button (or dev WIN shortcut).</summary>
         void Submit(Key key)
         {
             if (Dialog == Panel.None && State.Result != Status.Playing) return;
@@ -199,7 +268,7 @@ namespace PlushParade
                 if (!DevelopmentHud.Available || Dialog != Panel.None || State.Result != Status.Playing) return;
                 hud.Guide("");
                 hud.Thread("",Vector3.zero);
-                Show(Number == 3 ? Panel.Finale : Panel.Won);
+                Show(Number >= TotalLevels ? Panel.Finale : Panel.Won);
                 return;
             }
             if (key == Key.Restart)
@@ -215,12 +284,14 @@ namespace PlushParade
                 ChangeScreen(()=>StartRun(true),false);
         }
 
+        /// <summary>Reapplies frame-rate policy on focus gain and cancels active inputs on focus loss.</summary>
         void OnApplicationFocus(bool focused)
         {
             if (focused) FrameRatePolicy.Apply();
             else { ReleaseFrontInput(); if (presentation!=null) { hud.Cancel(); DismissTools(); } }
         }
 
+        /// <summary>Suspends updates and cancels active inputs/animations when the app enters the background.</summary>
         void OnApplicationPause(bool pause)
         {
             suspended = pause;
@@ -235,6 +306,7 @@ namespace PlushParade
             presentation?.Pause(pause || Dialog != Panel.None || changing);
         }
 
+        /// <summary>Stops tweens and cleans up dynamically created overlay UI and board resources.</summary>
         void OnDestroy()
         {
             DOTween.Kill(this);

@@ -151,3 +151,26 @@ Record the date, milestone, files changed, decisions, checks actually run, unres
 - Verified `Build/PlushParade.apk` (42,836,887 bytes / 40.85 MB, `com.plushparade.game`, `versionCode 1`, `versionName 1.0.0`, ARM64-only, `minSdk 26`, `targetSdk 36`, non-debuggable, 0 corrupt ZIP entries, SHA-256 `B2B63CA6E612359C26505CDACB2EA9AD9ACDF85D5D9A8598A4A9156E392188D4`).
 - Updated [README.md](../README.md), [developer handbook](../Documentation/index.html), [asset register](ASSETS.md), [project notes](README.md) and [release handoff](NEXT_SESSION.md) to fix stale test counts (78 → 90), unlock descriptions and broken image/asset links (`Art/Branding/Launcher.png`, `PowerUps/Materials/Enamel.mat`, `PowerUps/Icons/*.png`).
 - Completed merge with `origin/main`, pushed to `tHEtRICKsTER-N/Plush-Parade`, tagged `v1.0.0` and published `PlushParade.apk` as a GitHub Release. Physical Android device validation and the Bear departure clip remain open.
+
+
+## 024 · 2026-12-29 · XML docs, inline comments & Inspector tooltips
+
+- Added XML `<summary>` comments on types, fields, properties and methods, inline step comments inside functions, and Unity `[Tooltip]` attributes on Inspector-visible fields across all 56 project C# scripts (`Packages/com.plushparade.core/`, `Assets/_PlushParade/`, and `Assets/StylizedShader/Editor/StylizedLitGUI.cs`): 795 `<summary>` tags, 244 inline `//` comments and 116 `[Tooltip]` attributes.
+- Kept `Packages/com.plushparade.core/` completely free of `UnityEngine` references (XML and inline comments only) and left third-party `Assets/Plugins/Demigiant/DOTween/` untouched.
+- Audited every script against `HEAD` to confirm zero logic changes (only comma-declared fields were split so each field could carry its own `[Tooltip]`, plus two `readonly` fields reordered in `PackingView.cs`).
+- Updated [README.md](../README.md) and the [developer handbook](../Documentation/index.html) (`#script-map` clarity and 6 missing `#scripts` encyclopedia entries: `GameBootstrap.Art.cs`, `GameBootstrap.Flow.cs`, `GameBootstrap.Settings.cs`, `CampaignSave.cs`, `FrameRatePolicy.cs`, `FrontEndTests.cs`).
+- Verified in Unity `6000.7.0f1` via Unity CLI: clean recompile with 0 errors (2 pre-existing DOTween warnings in `DOTweenModuleUtils.cs`) and **90 / 90 Edit Mode tests passed** in 1.26 s. All local links and assets in `Documentation/index.html` resolved with zero missing files.
+
+
+## 024 · 2026-12-29 · Seedless N-level system & Level Dashboard (CRUD)
+
+- On branch `feature/n-level-dashboard` (leaving `main` and `v1.0.0` untouched), replaced the hardcoded 3-level generator pipeline with a pure ScriptableObject-driven **N-level system**: one `LevelAsset` per level, listed inside `Campaign.asset` (`List<LevelAsset> levels`).
+- Removed runtime seeds (`fixedSeed`, `Parade.Seed`, runtime `PuzzleGenerator.Generate`). Runtime calls `asset.Convert()` to produce an immutable pure-C# `LevelDefinition` copy and constructs fresh temp scene hierarchies; assets are never mutated at runtime.
+- Added `StitchPolicy` (`None`, `Optional`, `Required`) to `PlushParade.Core.CampaignValidator`, eliminating hardcoded level-number rules.
+- Added embedded `RouteSpec` / `DockSpec` inside `LevelAsset` (with optional `BoardLayout` prefab override), matching `Route1–3.prefab` identically and working with `MovingBelt.cs` unchanged.
+- Added optional `musicOverride` / `roomOverride` with automatic cycling across default tracks and workshop room sets, plus dynamic `TotalLevels` progression in `CampaignSave` and `GameBootstrap`.
+- Pinned Development Build scenarios to `Assets/_PlushParade/Data/Fixtures/ScenarioLevel3.asset`.
+- Upgraded `LevelStudio` into the 2-pane **Level Dashboard** with full CRUD (`+ New Level`, `Duplicate`, `Delete` keeping or deleting the `.asset` file, `↑/↓` reorder), search, cached validation dots, `Edit Layout` canvas controls, seedless `Shuffle Colors`, isolated `Test Level`, and `Play Level in Parade`.
+- Wired `Campaign.asset` and `ScenarioLevel3.asset` into `Parade.unity` via Unity CLI.
+- All **95 / 95** Edit Mode tests pass (`36` Core + `59` Editor/runtime) in `1.57s`, Play Mode smoke test verified Levels 1–3 and Scenario Fixture with `AssetsUnchanged=True` and `0` console errors/warnings.
+- Updated [Documentation/index.html](../Documentation/index.html), [docs/ARCHITECTURE.md](ARCHITECTURE.md), and [README.md](../README.md) with [level-dashboard.png](../Documentation/guide/level-dashboard.png).

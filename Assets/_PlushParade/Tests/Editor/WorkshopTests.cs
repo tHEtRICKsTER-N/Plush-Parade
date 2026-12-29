@@ -4,8 +4,12 @@ using UnityEngine;
 
 namespace PlushParade.Tests
 {
+    /// <summary>
+    /// Edit Mode tests checking Maple Workshop prop hierarchies, materials, colliders, bench size, and guard tap clipping.
+    /// </summary>
     public class WorkshopTests
     {
+        /// <summary>Verifies <see cref="WorkshopRoom.ClipTarget"/> keeps the guard hit rectangle strictly within its slot.</summary>
         [Test]
         public void GuardHitStaysInsideSlot()
         {
@@ -18,6 +22,7 @@ namespace PlushParade.Tests
             Assert.AreEqual(0,WorkshopRoom.ClipTarget(Vector2.zero,Vector2.one,slot).width);
         }
 
+        /// <summary>Verifies the guard glint model has no colliders and GuardClack is a short mono WAV clip.</summary>
         [Test]
         public void GuardEffectsHaveNoInputOrLoopDependency()
         {
@@ -29,6 +34,7 @@ namespace PlushParade.Tests
             Assert.AreEqual(1,clack.channels);
         }
 
+        /// <summary>Verifies the packing box shade mesh uses vertex color falloff and has no colliders.</summary>
         [Test]
         public void PackingShadeHasVertexFalloff()
         {
@@ -40,6 +46,7 @@ namespace PlushParade.Tests
             Assert.AreEqual("PackingShade", model.GetComponentInChildren<Renderer>().sharedMaterial.name);
         }
 
+        /// <summary>Verifies every workshop FBX has no colliders, expected Maple/contact materials, and valid bench dimensions.</summary>
         [Test]
         public void WorkshopModelsAreVisualOnly()
         {
@@ -53,6 +60,7 @@ namespace PlushParade.Tests
                 var model = AssetDatabase.LoadAssetAtPath<GameObject>(root+"Models/Workshop/"+id+".fbx");
                 Assert.IsEmpty(model.GetComponentsInChildren<Collider>(true),id);
                 var renderers = model.GetComponentsInChildren<Renderer>(true);
+                // S06_Guard has three renderers: body, pivoting salute arm, and contact shadow plane.
                 if (id=="S06_Guard")
                 {
                     var body=model.transform.Find("GuardRig/GuardBody");
@@ -71,6 +79,7 @@ namespace PlushParade.Tests
                     Assert.AreEqual("MapleContact",shadow.mainTexture.name,id);
                 }
                 Assert.AreEqual(maple,renderers[0].sharedMaterial,id);
+                // Confirm the bench FBX keeps its exact 16.6 x 16.6 unit footprint aligned at y = 0.
                 if (id=="S03_Bench")
                 {
                     var bounds = renderers[0].bounds;

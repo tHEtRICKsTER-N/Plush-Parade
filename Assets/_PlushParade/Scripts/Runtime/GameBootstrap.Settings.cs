@@ -6,21 +6,33 @@ using UnityEngine.UI;
 
 namespace PlushParade
 {
+    // Partial file: Pause, Settings, Restart, and Quit modals, audio mix persistence, and overlay pointer handling.
     public sealed partial class GameBootstrap
     {
+        /// <summary>Audio mixer slider labels and corresponding saved volume levels (0..1).</summary>
         readonly string[] categories={"Music","Sound Effects","Voice"};
         readonly float[] levels=new float[3];
+
+        /// <summary>Live percentage text labels, slider tracks, and draggable knob handles.</summary>
         readonly Text[] readings=new Text[3];
         readonly RectTransform[] tracks=new RectTransform[3], knobs=new RectTransform[3];
+
+        /// <summary>Clickable button hit rectangles and callbacks for the currently open modal.</summary>
         readonly List<(RectTransform rect,Action action)> actions=new();
+
+        /// <summary>Active modal backdrop, card root, fade group, and pop-in timestamp.</summary>
         RectTransform modal,cardRoot;
         CanvasGroup popupAlpha;
         float popupStart;
+
+        /// <summary>Index of the currently pressed modal button or dragged volume slider (-1 when idle).</summary>
         int pressed=-1,dragging=-1;
 
+        /// <summary>Returns the PlayerPrefs key for audio slider index <paramref name="i"/>.</summary>
         string VolumeKey(int i) => "Parade.Volume."+categories[i];
 
         // Migrate the old master switch once, preserving muted installations.
+        /// <summary>Loads saved Music, SFX, and Voice volumes (migrating legacy mute flag) and applies them to <see cref="feedback"/>.</summary>
         void RestoreMix()
         {
             float legacy=PlayerPrefs.GetInt("Parade.Sound",1)==0 ? 0 : 1;
@@ -32,12 +44,14 @@ namespace PlushParade
             feedback.SetMix(levels[0],levels[1],levels[2]);
         }
 
+        /// <summary>Clears active front-end press/drag state and flushes preference changes to disk.</summary>
         void ReleaseFrontInput()
         {
             pressed=dragging=-1;
             PlayerPrefs.Save();
         }
 
+        /// <summary>Clears callbacks and destroys the currently displayed overlay modal, if any.</summary>
         void HidePopup()
         {
             ReleaseFrontInput();
@@ -48,6 +62,7 @@ namespace PlushParade
             modal=cardRoot=null;
         }
 
+        /// <summary>Creates a modal choice button and registers its hit rectangle and click callback.</summary>
         Text Choice(string text,float y,Action action,Color color,float x=0,float width=680)
         {
             var label=Badge(cardRoot,text,x,y,width,128,54,color);
@@ -55,23 +70,28 @@ namespace PlushParade
             return label;
         }
 
+        /// <summary>Builds and animates the requested modal dialog (Pause, Settings, Quit, or Restart confirmation).</summary>
         void Popup(Page next)
         {
             if(next==Page.Settings && page!=Page.Settings) settingsParent=page;
             HidePopup();
             page=next;
             modal=Layer(front,next.ToString());
+            // Keep transitions rendered above modals.
             cover.SetAsLastSibling();
             popupAlpha=modal.gameObject.AddComponent<CanvasGroup>();
             modal.gameObject.AddComponent<Image>().color=new Color(.13f,.055f,.19f,.68f);
             cardRoot=Layer(modal,"Panel");
             ResizeFront();
+
+            // Build the shadow frame, ivory card body, and title header.
             float height=next==Page.Settings ? 1380 : next==Page.Pause ? 960 : 710;
             Badge(cardRoot,"",0,-15,950,height,24,Plum);
             Badge(cardRoot,"",0,0,950,height,24,Ivory);
             var title=next==Page.Settings ? "Settings" : next==Page.Pause ? "Paused" :
                 next==Page.Quit ? "Quit the game?" : "Restart level?";
             Badge(cardRoot,title,0,height*.5f-113,780,145,77,Ivory);
+
             switch(next)
             {
                 case Page.Pause:
@@ -97,6 +117,7 @@ namespace PlushParade
             AnimatePopup();
         }
 
+        /// <summary>Updates the 0.17-second fade-in and subtle scale pop of the open modal card.</summary>
         void AnimatePopup()
         {
             if(!modal) return;
@@ -105,6 +126,7 @@ namespace PlushParade
             cardRoot.localScale=Vector3.one*Mathf.SmoothStep(.88f,1,t);
         }
 
+        /// <summary>Navigates back from a modal to Pause (when opened in-game) or closes back to the main menu.</summary>
         void BackFromPopup()
         {
             if(page==Page.Restart || (page==Page.Settings && settingsParent==Page.Pause))
@@ -116,6 +138,7 @@ namespace PlushParade
             }
         }
 
+        /// <summary>Populates the Settings card with three volume sliders, Vibration toggle, and display-compatible FPS buttons.</summary>
         void BuildSettingsPanel()
         {
             for(int i=0;i<3;i++)
@@ -133,6 +156,8 @@ namespace PlushParade
                 feedback.Impact();
                 Popup(Page.Settings);
             },Feedback.VibrationOn ? Lagoon : Plum,0,774);
+
+            // Offer only target frame rates that evenly divide the device's refresh rate.
             int hz=FrameRatePolicy.Refresh;
             int selected=FrameRatePolicy.Resolve(hz,PlayerPrefs.GetInt("Parade.FPS",60));
             Badge(cardRoot,"Frame rate   "+selected+" FPS",0,-273,790,78,46,Ivory);
@@ -151,12 +176,14 @@ namespace PlushParade
             Choice("Done",-562,BackFromPopup,Berry);
         }
 
+        /// <summary>Moves knob <paramref name="i"/> and updates its rounded percentage label.</summary>
         void ShowVolume(int i)
         {
             knobs[i].anchoredPosition=new Vector2((levels[i]-.5f)*tracks[i].rect.width,0);
             readings[i].text=Mathf.RoundToInt(levels[i]*100)+"%";
         }
 
+        /// <summary>Returns the menu/modal button index under screen position <paramref name="point"/>, or -1 for none.</summary>
         int FrontHit(Vector2 point)
         {
             bool Hit(RectTransform rect)=>RectTransformUtility.RectangleContainsScreenPoint(rect,point);
@@ -170,6 +197,7 @@ namespace PlushParade
             return -1;
         }
 
+        /// <summary>Processes button taps and volume slider drags on the main menu and overlay modals.</summary>
         void HandleFrontPointer(Pointer pointer)
         {
             if(pointer==null) return;
@@ -189,6 +217,7 @@ namespace PlushParade
                         if(Mathf.Abs(p.y)<53 && Mathf.Abs(p.x)<410) dragging=i;
                     }
             }
+            // Update volume live while dragging a slider handle.
             if(dragging>=0)
             {
                 var track=tracks[dragging];

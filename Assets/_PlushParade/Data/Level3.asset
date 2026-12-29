@@ -12,8 +12,41 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7b0c1432d12403d4ca0796442063cbaf, type: 3}
   m_Name: Level3
   m_EditorClassIdentifier: PlushParade.Runtime::PlushParade.LevelAsset
-  layout: {fileID: 3993349957955550161, guid: 74c43115732b85942b71befcbadff0fb, type: 3}
+  displayName: Stitched Intro
+  notes: 20-slot loop with inner docks and a buried Stitched Together pair in Box A.
+  route:
+    halfWidth: 5
+    halfHeight: 5
+    cornerSlots: 2
+    compactSideCorners: 0
+    docks:
+    - id: A
+      side: 0
+      offset: -2
+      inner: 0
+    - id: B
+      side: 0
+      offset: 2
+      inner: 0
+    - id: C
+      side: 1
+      offset: -2
+      inner: 1
+    - id: D
+      side: 2
+      offset: -2
+      inner: 0
+    - id: E
+      side: 2
+      offset: 2
+      inner: 0
+    - id: F
+      side: 3
+      offset: -2
+      inner: 1
+  customLayoutPrefab: {fileID: 0}
   milliseconds: 180
+  stitchPolicy: 2
   boxes:
   - id: A
     groups:
@@ -93,3 +126,14 @@ MonoBehaviour:
     - species: 6
       count: 2
       link: 0
+  musicOverride: {fileID: 0}
+  overrideRoom: 0
+  roomOverride:
+    upperLeft: {fileID: 0}
+    lowerLeft: {fileID: 0}
+    companion: {fileID: 0}
+    scale: 1
+    yaw: 0
+    idleMotion: 0
+    guardBelow: 0
+  expectedTaps: {x: 13, y: 16}

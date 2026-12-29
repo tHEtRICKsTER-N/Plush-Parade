@@ -3,21 +3,38 @@ using UnityEngine.UI;
 
 namespace PlushParade
 {
+    // Partial file: front-end loading screen, menu artwork, ambient motion, curtains, and fades.
     public sealed partial class GameBootstrap
     {
+        /// <summary>Top-level overlay canvas hosting loading art, main menu, modals, and curtains.</summary>
         Canvas overlay;
+
+        /// <summary>Key layout containers for the front-end UI layers.</summary>
         RectTransform front,backdrop,loading,menu,progressFill,cover;
+
+        /// <summary>Layered artwork textures and curtain/fade transition images.</summary>
         RawImage background,brand,mascot,leftDrape,rightDrape,fadeSheet;
+
+        /// <summary>Menu action labels (Play/Replay, Settings, Quit).</summary>
         Text prompt,settingsKey,quitKey;
+
+        /// <summary>Floating golden star motes drifting across the menu backdrop.</summary>
         readonly RectTransform[] motes=new RectTransform[14];
+
+        /// <summary>Cached screen size and safe area used to detect resize/orientation changes.</summary>
         Vector2 lastFrontSize;
         Rect lastSafe;
+
+        /// <summary>Overlay dimensions in canvas units after applying safe-area scaleFactor.</summary>
         float layoutWidth,layoutHeight;
+
+        /// <summary>Shared front-end palette colors.</summary>
         static readonly Color Plum=new Color32(64,34,74,255);
         static readonly Color Ivory=new Color32(255,248,230,255);
         static readonly Color Lagoon=new Color32(12,123,134,255);
         static readonly Color Berry=new Color32(190,49,100,255);
 
+        /// <summary>Creates a hidden non-raycastable RawImage placeholder under <paramref name="parent"/>.</summary>
         RawImage Picture(RectTransform parent,string title)
         {
             var pic=new GameObject(title,typeof(RectTransform),typeof(RawImage)).GetComponent<RawImage>();
@@ -27,6 +44,7 @@ namespace PlushParade
             return pic;
         }
 
+        /// <summary>Builds a styled pill button/label chip tinted with <paramref name="bg"/> and contrasting text.</summary>
         Text Badge(RectTransform parent,string title,float x,float y,float w,float h,int size,Color bg)
         {
             var label=Chip(parent,title,x,y,w,h,size,false);
@@ -36,6 +54,7 @@ namespace PlushParade
             return label;
         }
 
+        /// <summary>Constructs the startup loading progress bar and caption.</summary>
         void MakeLoading()
         {
             loading=Layer(backdrop,"Loading");
@@ -54,6 +73,7 @@ namespace PlushParade
             ResizeFront();
         }
 
+        /// <summary>Creates floating backdrop motes and the main menu action chips (initially hidden).</summary>
         void MakeMenu()
         {
             for(int i=0;i<motes.Length;i++)
@@ -70,6 +90,7 @@ namespace PlushParade
             ResizeFront();
         }
 
+        /// <summary>Rescales and repositions front-end art, menu controls, and modals to fit the active safe area.</summary>
         void ResizeFront()
         {
             lastFrontSize=new Vector2(Screen.width,Screen.height);
@@ -81,6 +102,8 @@ namespace PlushParade
             layoutHeight=lastFrontSize.y/scale;
             var center=(safe.center-lastFrontSize*.5f)/scale;
             float height=safe.height/scale;
+
+            // Cover the entire screen with the workshop illustration using a small bleed margin for parallax sway.
             float ratio=background.texture ? (float)background.texture.width/background.texture.height : .53f;
             float full=Mathf.Max(layoutWidth/ratio,layoutHeight)*1.06f;
             background.rectTransform.sizeDelta=new Vector2(full*ratio,full);
@@ -102,10 +125,12 @@ namespace PlushParade
 
         // Device Simulator may report a different size from the actual overlay
         // while a Game view is hidden. Keep hit testing in canvas pixels.
+        /// <summary>Returns Device Simulator safe area when its resolution matches the real overlay, otherwise Screen.safeArea.</summary>
         static Rect FrontSafeArea =>
             UnityEngine.Device.Screen.width==Screen.width && UnityEngine.Device.Screen.height==Screen.height
                 ? UnityEngine.Device.Screen.safeArea : Screen.safeArea;
 
+        /// <summary>Drives gentle sway, mascot hops, button breathing, and rising golden motes on the menu screen.</summary>
         void AnimateArt()
         {
             float time=Time.unscaledTime;
@@ -125,6 +150,7 @@ namespace PlushParade
             }
         }
 
+        /// <summary>Creates the full-screen fade sheet and mirrored left/right curtain panels for transitions.</summary>
         void MakeTransition(Texture2D cloth)
         {
             cover=Layer(front,"Transition");
@@ -139,10 +165,12 @@ namespace PlushParade
                 rect.sizeDelta=Vector2.zero;
                 if(pic!=fadeSheet) pic.texture=cloth;
             }
+            // Mirror the right drape horizontally so both curtains meet cleanly down the center.
             rightDrape.uvRect=new Rect(1,0,-1,1);
             cover.gameObject.SetActive(false);
         }
 
+        /// <summary>Positions the mirrored curtains or adjusts the plum fade opacity for progress <paramref name="amount"/> (0..1).</summary>
         void Cover(bool curtains,float amount)
         {
             fadeSheet.enabled=!curtains;

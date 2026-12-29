@@ -1,5 +1,7 @@
 # Plush Parade architecture
 
+> **Update (`feature/n-level-dashboard`):** Runtime now loads standalone `LevelAsset` ScriptableObjects from `Campaign.levels` (`List<LevelAsset>`) with zero seeds. Each `LevelAsset` holds its own `RouteSpec` (plus optional `BoardLayout` prefab), `StitchPolicy`, boxes, and optional music/room overrides; `Convert()` yields an immutable `LevelDefinition` copy so assets are never mutated at runtime. Manage levels in the 2-pane **Level Dashboard** (`Plush Parade → Level Editor`).
+
 [Current implementation](PLAY.md) · [Script encyclopedia](../Documentation/index.html#scripts) · [Next session](NEXT_SESSION.md)
 
 M1 design for Unity 6000.7.0f1 URP. Approved for the [M2 handoff](M2_HANDOFF.md). M2 implemented the [Core simulation and Edit Mode tests](M2_HANDOFF.md#verified-in-m2). GameBootstrap now coordinates the running game. LevelStudio tests a separate GameSession. PortraitFrame shares safe-area geometry between the HUD and camera. See [rules and evidence](GAME_DESIGN.md), [UI behaviour](UI.md) and [milestones](PLAN.md).

@@ -4,16 +4,30 @@ using UnityEngine;
 
 namespace PlushParade
 {
+    /// <summary>
+    /// Presenter translating Core <see cref="GameState"/> into HUD meter colors, warnings,
+    /// stitch cues, tutorial glove placement, and result dialog copy.
+    /// </summary>
     sealed class HudPresenter
     {
+        /// <summary>HUD view receiving formatted text, colors, and dialog commands.</summary>
         readonly HudView hud;
+
+        /// <summary>Main orthographic camera used to project 3D board targets into screen space.</summary>
         readonly Camera camera;
+
+        /// <summary>Animated pointing hand shown during the opening level-1 tutorial.</summary>
         readonly TapGuide guide;
+
+        /// <summary>Flags tracking whether the first-tap tutorial or first stitch explanation should be visible.</summary>
         bool tutorial, explained, showLink;
+
+        /// <summary>Semantic meter and beacon colors for comfortable, warning, and full belt states.</summary>
         static readonly Color Mint = new Color32(94,217,184,255);
         static readonly Color Gold = new Color32(255,196,81,255);
         static readonly Color Coral = new Color32(239,113,129,255);
 
+        /// <summary>Creates the presenter and attaches the hidden tutorial glove graphic under the safe area.</summary>
         public HudPresenter(HudView hud, Camera camera)
         {
             this.hud = hud;
@@ -25,6 +39,7 @@ namespace PlushParade
             guide.gameObject.SetActive(false);
         }
 
+        /// <summary>Resets HUD title and tutorial state when entering a stage.</summary>
         public void Begin(int stage,bool fresh)
         {
             if (fresh) explained = false;
@@ -34,9 +49,15 @@ namespace PlushParade
             Dialog(Panel.None);
         }
 
+        /// <summary>
+        /// Updates the capacity gauge, warning pill, ready silhouettes, stitch cost badge,
+        /// and tutorial hand from the latest <paramref name="state"/>.
+        /// </summary>
         public void Refresh(GameState state,BoardPresenter board,bool accepted = false)
         {
             if (accepted) tutorial = showLink = false;
+
+            // Choose status color and alert text based on remaining conveyor space.
             var color = state.Full ? Coral : state.Free<=2 || state.Blocked ? Gold : Mint;
             var alert = state.Full ? "Full · Wait" : state.Blocked ? "No room · Wait" :
                 state.Free == 1 ? "1 space left" : state.Free == 2 ? "2 spaces left" : "";
@@ -45,6 +66,8 @@ namespace PlushParade
             board.ClearCue();
             board.RefreshOutlines(state);
             hud.Thread("",Vector3.zero);
+
+            // Position the tutorial hand over the first legal box until the player makes an accepted tap.
             guide.gameObject.SetActive(tutorial && !hud.card.gameObject.activeSelf);
             if (tutorial)
             {
@@ -57,6 +80,8 @@ namespace PlushParade
                     guide.rectTransform.anchoredPosition = point;
                 }
             }
+
+            // Highlight any stitched pairs and show the combined cost badge when one sits at the front.
             foreach (var box in state.Boxes)
             {
                 int start = 0;
@@ -80,6 +105,7 @@ namespace PlushParade
                 showLink ? "Stitched groups leave together. Make room for both." : "");
         }
 
+        /// <summary>Populates and opens the requested modal dialog (or hides dialogs for <see cref="Panel.None"/>).</summary>
         public void Dialog(Panel panel)
         {
             guide.gameObject.SetActive(tutorial && panel==Panel.None);

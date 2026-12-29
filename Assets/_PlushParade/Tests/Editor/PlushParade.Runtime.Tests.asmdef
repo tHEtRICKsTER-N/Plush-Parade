@@ -1,6 +1,6 @@
 {
     "name": "PlushParade.Runtime.Tests",
-    "references": ["PlushParade.Core","PlushParade.Runtime","UnityEngine.UI"],
+    "references": ["PlushParade.Core","PlushParade.Runtime","PlushParade.Editor","UnityEngine.UI"],
     "includePlatforms": ["Editor"],
     "optionalUnityReferences": ["TestAssemblies"],
     "autoReferenced": false

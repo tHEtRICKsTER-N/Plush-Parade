@@ -6,13 +6,23 @@ using Object = UnityEngine.Object;
 
 namespace PlushParade.Editor
 {
+    /// <summary>
+    /// Editor factory creating the HUD prefab, procedural 9-sliced pill sprites, thread material,
+    /// modal portraits, meter stripes, and confetti templates.
+    /// </summary>
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public static class InterfaceFactory
     {
+        /// <summary>Project folder holding generated UI sprites, fonts, and thread material.</summary>
         const string Folder = Workshop.Root + "UI/";
+
+        /// <summary>Cached Fredoka heading font and Nunito body font while building the HUD prefab.</summary>
         static Font heading, body;
+
+        /// <summary>Cached 9-sliced patch and rounded pill sprites.</summary>
         static Sprite patch, round;
 
+        /// <summary>Loads or creates the shared Sprites/Default material used by stitch thread LineRenderers.</summary>
         public static Material Thread()
         {
             const string path = Folder+"Thread.mat";
@@ -23,12 +33,17 @@ namespace PlushParade.Editor
             return material;
         }
 
+        /// <summary>
+        /// Loads (and procedurally generates when missing) an uncompressed sprite asset from <see cref="Folder"/>,
+        /// configuring 9-slice borders for rounded UI panels and capsules.
+        /// </summary>
         static Sprite SpriteFor(string name,bool stitch = false)
         {
             var path = Folder+name+".png";
             bool make = name == "Capsule" || name == "Round" || name == "Patch" || name == "Return";
             if (make && !File.Exists(path))
             {
+                // Paint signed-distance rounded rectangle, circle, optional stitched border, or return arrow icon.
                 var tex = new Texture2D(192,192,TextureFormat.RGBA32,false);
                 for (int y=0;y<192;y++)
                 for (int x=0;x<192;x++)
@@ -63,6 +78,7 @@ namespace PlushParade.Editor
             return AssetDatabase.LoadAssetAtPath<Sprite>(path);
         }
 
+        /// <summary>Creates an anchored child RectTransform centered horizontally at top or middle.</summary>
         static RectTransform Rect(Transform parent,string name,float x,float y,float w,float h,bool top=false)
         {
             var rect = new GameObject(name,typeof(RectTransform)).GetComponent<RectTransform>();
@@ -73,6 +89,7 @@ namespace PlushParade.Editor
             return rect;
         }
 
+        /// <summary>Stretches a RectTransform to fill its parent completely.</summary>
         static void Stretch(RectTransform rect)
         {
             rect.anchorMin = Vector2.zero;
@@ -80,12 +97,14 @@ namespace PlushParade.Editor
             rect.offsetMin = rect.offsetMax = Vector2.zero;
         }
 
+        /// <summary>Parses a hex RGB/RGBA string (without leading #) into a Unity Color.</summary>
         static Color ColorOf(string hex)
         {
             ColorUtility.TryParseHtmlString("#"+hex,out var color);
             return color;
         }
 
+        /// <summary>Adds a tinted Image component using Sliced mode automatically when the sprite has 9-slice borders.</summary>
         static Image Panel(RectTransform rect,string color,Sprite sprite=null)
         {
             var image = rect.gameObject.AddComponent<Image>();
@@ -95,6 +114,7 @@ namespace PlushParade.Editor
             return image;
         }
 
+        /// <summary>Creates a centered best-fit UI Text element using the heading or body font.</summary>
         static Text Label(Transform parent,int size,float w,float h,float y=0,bool small=false)
         {
             var label = Rect(parent,"Label",0,y,w,h).gameObject.AddComponent<Text>();
@@ -108,6 +128,7 @@ namespace PlushParade.Editor
             return label;
         }
 
+        /// <summary>Builds a three-frame <see cref="CandyButton"/> using Rest, Pressed, and Rebound sprites.</summary>
         static CandyButton Button(Transform parent,string name,float x,float y,int width)
         {
             var frames = new[] {SpriteFor(name+"_Rest"),SpriteFor(name+"_Pressed"),SpriteFor(name+"_Rebound")};
@@ -117,12 +138,15 @@ namespace PlushParade.Editor
             return new CandyButton { face=face, frames=frames, content=content };
         }
 
+        /// <summary>Adds modal result portraits, confetti templates, and full-belt diagonal stripes if absent.</summary>
         public static void Decorate(HudView hud)
         {
             if (hud.portrait) return;
             hud.portraits = new[] { SpriteFor("Packed"), SpriteFor("NoRoom"), SpriteFor("Parade") };
             hud.portrait = Panel(Rect(hud.card,"Plush friends",0,438,708,326),"FFFFFF",hud.portraits[0]);
             hud.portrait.transform.SetSiblingIndex(0);
+
+            // Seed 28 confetti template RectTransforms (Feedback expands this pool to 72 at runtime).
             hud.confetti = new RectTransform[28];
             string[] colors = { "FFC451","EF7181","5ED9B8","C9B6E4","FFF8F0" };
             for (int i=0;i<hud.confetti.Length;i++)
@@ -133,6 +157,8 @@ namespace PlushParade.Editor
                 hud.confetti[i] = bit;
                 bit.gameObject.SetActive(false);
             }
+
+            // Build masked diagonal stripe pattern shown on the meter when full.
             var mask = Rect(hud.fill.transform,"Full stripes",0,0,354,24);
             mask.gameObject.AddComponent<RectMask2D>();
             hud.stripes = mask.gameObject;
@@ -148,6 +174,7 @@ namespace PlushParade.Editor
             hud.fill.type = Image.Type.Filled;
         }
 
+        /// <summary>Upgrades the meter groove, fill, warning tab, and notch header backing to sliced capsule art.</summary>
         public static void ConfigurePortrait(HudView hud)
         {
             if (hud.header) return;
@@ -166,6 +193,8 @@ namespace PlushParade.Editor
             track.anchoredPosition = new Vector2(-183,-41);
             hud.fill.enabled = false;
             hud.fill.gameObject.AddComponent<Mask>().showMaskGraphic = true;
+
+            // Add the lavender backing band extending behind top status bars/cutouts.
             hud.header = Rect(hud.transform,"Header lining",0,0,0,242);
             hud.header.SetAsFirstSibling();
             hud.header.anchorMin = Vector2.up;
@@ -179,6 +208,7 @@ namespace PlushParade.Editor
             Panel(hem,"C2B1DE");
         }
 
+        /// <summary>Instantiates the saved Hud prefab if it exists, otherwise constructs and saves a complete new Hud prefab.</summary>
         public static HudView Create()
         {
             const string path = Workshop.Root+"Prefabs/Hud.prefab";
@@ -188,6 +218,8 @@ namespace PlushParade.Editor
             body = AssetDatabase.LoadAssetAtPath<Font>(Folder+"Nunito.ttf");
             round = SpriteFor("Round");
             patch = SpriteFor("Patch",true);
+
+            // Build root overlay canvas with 1080 x 1920 reference scaler (disabled at runtime by HudView.Fit).
             var canvas = new GameObject("Hud",typeof(RectTransform),typeof(Canvas)).GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             var scale = canvas.gameObject.AddComponent<CanvasScaler>();
@@ -197,6 +229,8 @@ namespace PlushParade.Editor
             var hud = canvas.gameObject.AddComponent<HudView>();
             hud.safe = Rect(canvas.transform,"Safe",0,0,0,0);
             Stretch(hud.safe);
+
+            // Assemble top bar: Stage badge, conveyor occupancy meter + warning tab, and Pause/Restart button.
             hud.bar = Rect(hud.safe,"In play",0,-126,1008,168,true);
             var level = Rect(hud.bar,"Level",-363,0,280,168);
             Panel(level,"F4A3B8",patch);
@@ -214,6 +248,8 @@ namespace PlushParade.Editor
             hud.warning = Label(tab,45,362,72);
             hud.restart = Button(hud.bar,"HUD",428,0,150);
             Panel(Rect(hud.restart.content,"Return",0,0,95,95),"3E2347",SpriteFor("Return"));
+
+            // Assemble bottom guidance strip, floating stitch badge, dim scrim, and modal dialog card.
             var strip = Rect(hud.safe,"Guide",0,140,956,190);
             strip.anchorMin = strip.anchorMax = new Vector2(.5f,0);
             Panel(strip,"FFF8F0",patch);

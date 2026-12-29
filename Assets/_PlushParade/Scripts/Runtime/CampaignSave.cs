@@ -2,28 +2,40 @@ using UnityEngine;
 
 namespace PlushParade
 {
-    /// <summary>Stores the opening puzzle, not individual moves. Stage 4 marks the end of a three-level run.</summary>
+    /// <summary>
+    /// Persists the player's current 1-based campaign stage in PlayerPrefs.
+    /// Adapts automatically when levels are added or removed from <see cref="Campaign"/>.
+    /// </summary>
     public static class CampaignSave
     {
-        const string Stage="Parade.Stage", Layout="Parade.Seed";
-        public static int Seed => PlayerPrefs.GetInt(Layout,0);
-        public static int Level => Seed>0 ? Mathf.Clamp(PlayerPrefs.GetInt(Stage,1),1,3) : 1;
-        public static bool Finished => Seed>0 && PlayerPrefs.GetInt(Stage)==4;
-        public static bool Completed => PlayerPrefs.GetInt("Parade.Completed")==1;
+        const string StageKey = "Parade.Stage";
+        const string CompletedKey = "Parade.Completed";
 
-        public static void Begin(int seed) => Write(1,seed);
+        /// <summary>Current unlocked 1-based level clamped to <c>1..totalLevels</c>.</summary>
+        public static int Level(int totalLevels) =>
+            totalLevels <= 0 ? 1 : Mathf.Clamp(PlayerPrefs.GetInt(StageKey, 1), 1, totalLevels);
 
-        public static void Win(int level,int seed)
+        /// <summary>True when saved progress has cleared the final level of the current campaign.</summary>
+        public static bool IsFinished(int totalLevels) =>
+            totalLevels > 0 && PlayerPrefs.GetInt(StageKey, 1) > totalLevels;
+
+        /// <summary>True once the player has completed the full campaign at least once.</summary>
+        public static bool Completed => PlayerPrefs.GetInt(CompletedKey, 0) == 1;
+
+        /// <summary>Resets saved progress back to Level 1 while preserving <see cref="Completed"/>.</summary>
+        public static void Begin() => Write(1);
+
+        /// <summary>Advances progress when the active level is cleared.</summary>
+        public static void Win(int level, int totalLevels)
         {
-            if (seed!=Seed || level!=Level || Finished) return;
-            if (level==3) PlayerPrefs.SetInt("Parade.Completed",1);
-            Write(level+1,seed);
+            if (totalLevels <= 0 || level != Level(totalLevels) || IsFinished(totalLevels)) return;
+            if (level >= totalLevels) PlayerPrefs.SetInt(CompletedKey, 1);
+            Write(level + 1);
         }
 
-        static void Write(int stage,int seed)
+        static void Write(int stage)
         {
-            PlayerPrefs.SetInt(Layout,seed);
-            PlayerPrefs.SetInt(Stage,stage);
+            PlayerPrefs.SetInt(StageKey, stage);
             PlayerPrefs.Save();
         }
     }

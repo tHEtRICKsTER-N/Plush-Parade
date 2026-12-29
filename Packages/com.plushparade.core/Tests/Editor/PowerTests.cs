@@ -4,8 +4,12 @@ using static PlushParade.Core.Species;
 
 namespace PlushParade.Core.Tests
 {
+    /// <summary>
+    /// Tests Core power-up rules: shared category locks, stitch cutting, Spyglass forecasts, Stopper, and Hint.
+    /// </summary>
     public class PowerTests : Fixture
     {
+        /// <summary>Verifies using Thimble reserves one toy, locks other board-change tools, and leaves information unlocked.</summary>
         [Test]
         public void OneReservationConsumesExactlyOneBoardAction()
         {
@@ -27,6 +31,7 @@ namespace PlushParade.Core.Tests
             Check();
         }
 
+        /// <summary>Verifies Scissors can unlink a stitched pair even on a full belt without emitting any release events.</summary>
         [Test]
         public void FullStitchCanBeCutWithoutReleasing()
         {
@@ -47,6 +52,7 @@ namespace PlushParade.Core.Tests
             Check();
         }
 
+        /// <summary>Verifies Spyglass previews the win on a fork without advancing the live tick or draining live events.</summary>
         [Test]
         public void PreviewPreservesTheLiveQueueAndPredictsWin()
         {
@@ -67,6 +73,7 @@ namespace PlushParade.Core.Tests
             Assert.False(game.Use(Tool.Thimble,"2").Accepted);
         }
 
+        /// <summary>Verifies Stopper skips exactly one compatible catch at the target box and then clears itself.</summary>
         [Test]
         public void StopperSkipsOneCatchThenClears()
         {
@@ -83,6 +90,7 @@ namespace PlushParade.Core.Tests
             Check();
         }
 
+        /// <summary>Verifies Hint advising the player to wait does not spend its charge or lock Spyglass.</summary>
         [Test]
         public void AdviceToWaitIsFree()
         {
@@ -97,6 +105,7 @@ namespace PlushParade.Core.Tests
             Assert.Zero(S.Tick);
         }
 
+        /// <summary>Verifies Hint runs on an isolated fork, leaving live toy IDs and event queues completely untouched.</summary>
         [Test]
         public void HintLeavesIdsAndQueuesUntouched()
         {

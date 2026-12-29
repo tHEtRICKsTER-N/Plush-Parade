@@ -5,8 +5,12 @@ using static PlushParade.Core.Species;
 
 namespace PlushParade.Core.Tests
 {
+    /// <summary>
+    /// Tests level validation, campaign stitch rules, already-solved initial states, and snapshot immutability.
+    /// </summary>
     public class DefinitionTests : Fixture
     {
+        /// <summary>Verifies LevelValidator reports each independent structural error and blocks GameSession creation.</summary>
         [Test]
         public void ReportsIndependentErrorsAndRefusesInvalidSession()
         {
@@ -22,6 +26,7 @@ namespace PlushParade.Core.Tests
             CollectionAssert.Contains(LevelValidator.Validate(Level(2, Box(0))).Select(e => e.Code), "Empty");
         }
 
+        /// <summary>Verifies dangling, repeated, and over-capacity stitch errors are detected together.</summary>
         [Test]
         public void RejectsDanglingOverlappingRepeatedAndTooExpensiveStitches()
         {
@@ -31,19 +36,24 @@ namespace PlushParade.Core.Tests
                 LevelValidator.Validate(level).Select(e => e.Code));
         }
 
+        /// <summary>Verifies CampaignValidator enforces per-level StitchPolicy independent of level position or count.</summary>
         [Test]
         public void CampaignAddsPlacementRulesToGeneralValidation()
         {
             var exposed = Level(8, Box(0, G(Bunny, 4, true), G(Bear, 4)), Box(1, G(Bear, 4), G(Bunny, 4)));
             var buried = Level(8, Box(0, G(Bunny, 2), G(Bear, 4, true), G(Bunny, 2)), Box(1, G(Bear, 4), G(Bunny, 4)));
             Assert.IsEmpty(LevelValidator.Validate(exposed));
-            Assert.IsNotEmpty(CampaignValidator.Validate(exposed, 3));
-            Assert.IsNotEmpty(CampaignValidator.Validate(Endgame(), 3));
-            Assert.IsNotEmpty(CampaignValidator.Validate(buried, 1));
-            Assert.IsNotEmpty(CampaignValidator.Validate(buried, 2));
-            Assert.IsEmpty(CampaignValidator.Validate(buried, 3));
+            Assert.IsNotEmpty(CampaignValidator.Validate(exposed, StitchPolicy.Required));
+            Assert.IsNotEmpty(CampaignValidator.Validate(exposed, StitchPolicy.Optional));
+            Assert.IsNotEmpty(CampaignValidator.Validate(Endgame(), StitchPolicy.Required));
+            Assert.IsEmpty(CampaignValidator.Validate(Endgame(), StitchPolicy.Optional));
+            Assert.IsEmpty(CampaignValidator.Validate(Endgame(), StitchPolicy.None));
+            Assert.IsNotEmpty(CampaignValidator.Validate(buried, StitchPolicy.None));
+            Assert.IsEmpty(CampaignValidator.Validate(buried, StitchPolicy.Optional));
+            Assert.IsEmpty(CampaignValidator.Validate(buried, StitchPolicy.Required));
         }
 
+        /// <summary>Verifies an already-sealed start board wins immediately and emits LevelWon exactly once.</summary>
         [Test]
         public void InitialVictoryEmitsOnlyOnceForRepeatedSetsAndSpare()
         {
@@ -56,6 +66,7 @@ namespace PlushParade.Core.Tests
             Assert.IsEmpty(game.DrainEvents());
         }
 
+        /// <summary>Verifies mutating source arrays or stepping one session never leaks into snapshots or sibling sessions.</summary>
         [Test]
         public void DefinitionAndSnapshotsStayIndependentAcrossSessions()
         {

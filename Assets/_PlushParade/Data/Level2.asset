@@ -12,8 +12,37 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7b0c1432d12403d4ca0796442063cbaf, type: 3}
   m_Name: Level2
   m_EditorClassIdentifier: PlushParade.Runtime::PlushParade.LevelAsset
-  layout: {fileID: 6081799295788693992, guid: 06c9921a5c6597846a64febd7e29c2f2, type: 3}
+  displayName: Wide Loop
+  notes: Wide 22-slot loop introducing tighter belt management and Power-ups (Hint, Thimble, Scissors).
+  route:
+    halfWidth: 7
+    halfHeight: 4
+    cornerSlots: 2
+    compactSideCorners: 0
+    docks:
+    - id: A
+      side: 0
+      offset: -2
+      inner: 0
+    - id: B
+      side: 0
+      offset: 2
+      inner: 0
+    - id: C
+      side: 2
+      offset: -4
+      inner: 0
+    - id: D
+      side: 2
+      offset: 0
+      inner: 0
+    - id: E
+      side: 2
+      offset: 4
+      inner: 0
+  customLayoutPrefab: {fileID: 0}
   milliseconds: 180
+  stitchPolicy: 0
   boxes:
   - id: A
     groups:
@@ -64,3 +93,14 @@ MonoBehaviour:
     - species: 3
       count: 2
       link: 0
+  musicOverride: {fileID: 0}
+  overrideRoom: 0
+  roomOverride:
+    upperLeft: {fileID: 0}
+    lowerLeft: {fileID: 0}
+    companion: {fileID: 0}
+    scale: 1
+    yaw: 0
+    idleMotion: 0
+    guardBelow: 0
+  expectedTaps: {x: 9, y: 12}

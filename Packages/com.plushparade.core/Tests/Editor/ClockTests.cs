@@ -5,8 +5,12 @@ using static PlushParade.Core.Species;
 
 namespace PlushParade.Core.Tests
 {
+    /// <summary>
+    /// Tests fixed-timestep clock slicing, win/loss tick boundaries, and blocked-lap recovery rules.
+    /// </summary>
     public class ClockTests : Fixture
     {
+        /// <summary>Verifies that advancing 450 ms in 1, 3, or 9 chunks yields identical state and event order.</summary>
         [TestCase(450, 1)]
         [TestCase(150, 3)]
         [TestCase(50, 9)]
@@ -32,6 +36,7 @@ namespace PlushParade.Core.Tests
                 game.DrainEvents().Select(e => $"{e.Tick}:{e.Kind}:{e.Toy?.Id}"));
         }
 
+        /// <summary>Verifies winning halts the clock exactly on the boundary tick with zero remainder whether split or not.</summary>
         [TestCase(true)]
         [TestCase(false)]
         public void WinFreezesExactlyAtBoundary(bool split)
@@ -53,6 +58,7 @@ namespace PlushParade.Core.Tests
             Assert.IsEmpty(game.DrainEvents());
         }
 
+        /// <summary>Verifies zero time preserves remainder, negative durations throw, and idle waiting never loses.</summary>
         [Test]
         public void ZeroAndNegativeTimePreserveFractionAndWaitingIsLegal()
         {
@@ -67,6 +73,7 @@ namespace PlushParade.Core.Tests
             Assert.AreEqual(Status.Playing, S.Result);
         }
 
+        /// <summary>Verifies blocked ticks only start counting after the last pending toy inserts, and loss fires once.</summary>
         [Test]
         public void NoCountingUntilLastInsertionThenOneUninterruptedLapLosesOnce()
         {
@@ -81,10 +88,14 @@ namespace PlushParade.Core.Tests
             Step(3);
             Assert.AreEqual(3, S.BlockedTicks);
             Assert.AreEqual(Status.Playing, S.Result);
+
+            // Confirm a fresh session built from the same LevelDefinition starts clean.
             var restarted = new GameSession(level);
             Assert.IsFalse(restarted.State.HasProgress);
             Assert.AreEqual(0, restarted.State.BlockedTicks);
             Assert.IsEmpty(restarted.DrainEvents());
+
+            // Advance well past expiry and ensure tick freezes on loss and LevelLost emits exactly once.
             game.Advance(TimeSpan.FromSeconds(20));
             Check();
             Assert.AreEqual(Status.Lost, S.Result);
@@ -95,6 +106,7 @@ namespace PlushParade.Core.Tests
             Assert.AreEqual(1, game.DrainEvents().Count(e => e.Kind == EventKind.LevelLost));
         }
 
+        /// <summary>Verifies a collection arriving right on the expiry tick recovers the board and resets the lap timer.</summary>
         [Test]
         public void FinalCrossingRecoversBeforeExpiryAndRetapStartsNewLap()
         {
@@ -117,6 +129,7 @@ namespace PlushParade.Core.Tests
             Assert.AreEqual(0, S.BlockedTicks);
         }
 
+        /// <summary>Verifies an empty source catching a passing toy clears a partial blocked state.</summary>
         [Test]
         public void PartialBlockRecoversWhenEmptySourceCollects()
         {
@@ -135,6 +148,7 @@ namespace PlushParade.Core.Tests
             Assert.IsTrue(S.Preview("0").Accepted);
         }
 
+        /// <summary>Verifies a collection resets BlockedTicks even while a stitched release still lacks enough space.</summary>
         [Test]
         public void CollectionCanResetLapWhileStitchIsStillUnaffordable()
         {
@@ -156,6 +170,7 @@ namespace PlushParade.Core.Tests
             Assert.IsFalse(S.Blocked);
         }
 
+        /// <summary>Exercises <see cref="BlockedLap"/> directly to verify reset and expiry boundaries.</summary>
         [Test]
         public void HypotheticalPartialBlockExpiresOnlyWithoutRecovery()
         {
