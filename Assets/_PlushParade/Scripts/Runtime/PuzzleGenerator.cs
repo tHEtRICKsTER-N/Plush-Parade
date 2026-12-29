@@ -54,12 +54,20 @@ namespace PlushParade
             }
         }
 
-        /// <summary>Remaps the species colors currently used in <paramref name="level"/> with a fresh random permutation.</summary>
-        public static void ShuffleSpecies(LevelAsset level)
+        /// <summary>
+        /// Remaps species colors inside <paramref name="level"/> using a fresh random permutation.
+        /// Uses active toys from <paramref name="catalog"/> when supplied, or the built-in enum otherwise.
+        /// </summary>
+        public static void ShuffleSpecies(LevelAsset level, ToyCatalog catalog = null)
         {
             if (!level || level.boxes == null) return;
-            var all = (Species[])Enum.GetValues(typeof(Species));
-            var shuffled = (Species[])all.Clone();
+            var used = level.boxes.SelectMany(b => b.groups).Select(g => g.species).Distinct().ToArray();
+            var pool = catalog && catalog.Count > 0
+                ? catalog.ValidSpecies(activeOnly: true).ToArray()
+                : (Species[])Enum.GetValues(typeof(Species));
+            if (pool.Length < used.Length)
+                pool = used;
+            var shuffled = (Species[])pool.Clone();
             var rng = new Random();
             for (int i = shuffled.Length - 1; i > 0; i--)
             {
@@ -73,8 +81,8 @@ namespace PlushParade
                 for (int r = 0; r < groups.Count; r++)
                 {
                     var row = groups[r];
-                    int idx = Array.IndexOf(all, row.species);
-                    if (idx >= 0) row.species = shuffled[idx];
+                    int idx = Array.IndexOf(used, row.species);
+                    if (idx >= 0 && idx < shuffled.Length) row.species = shuffled[idx];
                     groups[r] = row;
                 }
             }

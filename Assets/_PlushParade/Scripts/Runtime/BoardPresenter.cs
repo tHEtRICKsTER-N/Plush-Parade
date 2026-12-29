@@ -26,8 +26,12 @@ namespace PlushParade
         [Tooltip("Indicator lamp prefab placed beside each conveyor port.")]
         public GameObject lamp;
 
-        /// <summary>Toy model prefabs ordered by <see cref="Species"/> value minus one.</summary>
-        [Tooltip("Toy prefabs indexed by the Core species order.")]
+        /// <summary>Optional catalog resolving toy prefabs, voice clips, and atlas tile indices by ID.</summary>
+        [Tooltip("Optional ToyCatalog asset resolving prefabs, calls, and silhouettes by numeric ID.")]
+        public ToyCatalog toyCatalog;
+
+        /// <summary>Toy model prefabs ordered by <see cref="Species"/> value minus one (fallback when no ToyCatalog is set).</summary>
+        [Tooltip("Fallback toy prefabs indexed by the Core species order.")]
         public GameObject[] toys;
 
         /// <summary>Material rendered on the stitched-group loop lines.</summary>
@@ -138,6 +142,19 @@ namespace PlushParade
         /// <summary>Reusable property block setting the atlas <c>_Tile</c> index per toy species.</summary>
         readonly MaterialPropertyBlock tile = new();
 
+        /// <summary>Optional ToyCatalog used for ID-based prefab and silhouette resolution.</summary>
+        readonly ToyCatalog toyCatalog;
+
+        /// <summary>Resolves the 3D prefab for <paramref name="species"/> by ID from <see cref="toyCatalog"/> (or array fallback).</summary>
+        internal GameObject ResolveToyPrefab(Species species)
+        {
+            if (toyCatalog && toyCatalog.Prefab(species) is { } prefab) return prefab;
+            int idx = (int)species - 1;
+            return idx >= 0 && toysFallback != null && idx < toysFallback.Length ? toysFallback[idx] : null;
+        }
+
+        readonly GameObject[] toysFallback;
+
         /// <summary>Attaches a hidden ready-silhouette quad scaled for the baked species atlas onto <paramref name="toy"/>.</summary>
         internal void Register(Transform toy,Species species)
         {
@@ -152,8 +169,18 @@ namespace PlushParade
             renderer.sharedMaterial=silhouette;
             renderer.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
             renderer.receiveShadows=false;
-            // Species IDs start at 1 while atlas tiles are 0-based.
-            tile.SetFloat("_Tile",(int)species-1);
+            // Resolve tile index from ToyCatalog order so reordering/adding toys never breaks silhouettes.
+            int tileIndex = toyCatalog ? toyCatalog.TileIndex(species) : (int)species - 1;
+            if (tileIndex < 0) tileIndex = (int)species - 1;
+            tile.SetFloat("_Tile", tileIndex);
+            if (toyCatalog)
+            {
+                int cols = ToyCatalog.AtlasColumns;
+                int rows = toyCatalog.AtlasRows;
+                tile.SetFloat("_Cols", cols);
+                tile.SetFloat("_Rows", rows);
+                tile.SetFloat("_AtlasWidth", cols * 128);
+            }
             renderer.SetPropertyBlock(tile);
             renderer.enabled=false;
             rims.Add(toy,renderer);
@@ -188,6 +215,8 @@ namespace PlushParade
             if (Debug.isDebugBuild) BatchRails(art);
 #endif
             silhouette=art.silhouette;
+            toyCatalog=art.toyCatalog;
+            toysFallback=art.toys;
             var cotton=art.straight.GetComponentInChildren<Renderer>().sharedMaterial;
             belt = new MovingBelt(Layout,cotton);
 

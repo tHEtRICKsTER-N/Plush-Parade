@@ -439,10 +439,12 @@ MonoBehaviour:
   campaign: {fileID: 11400000, guid: 9e7289e88cce52042b69b6538bcdc228, type: 2}
   scenarioFixture: {fileID: 11400000, guid: b344fb5dee74312458cf3d3782c05cfe, type: 2}
   feedback: {fileID: 2066148486}
+  toyCatalog: {fileID: 11400000, guid: 3753043d8ac6a2a4ba6f1b1abc9de810, type: 2}
   art:
     packing: {fileID: 919132149155446097, guid: f2b46e1dd6d857d43a79e1081579dab7, type: 3}
     parcel: {fileID: 919132149155446097, guid: 5405f9c4d037efd4798638cad916c26c, type: 3}
     lamp: {fileID: 919132149155446097, guid: 3a80337dd0258324d9413bd2843e9c6a, type: 3}
+    toyCatalog: {fileID: 11400000, guid: 3753043d8ac6a2a4ba6f1b1abc9de810, type: 2}
     toys:
     - {fileID: 919132149155446097, guid: 70e4a41feec60e14a91250a65f7b63bc, type: 3}
     - {fileID: 919132149155446097, guid: 47fef22e22cfb0748ae399d48337b12b, type: 3}
@@ -527,6 +529,7 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 8e50e1d4701442e4f8543eaeb8c19e66, type: 3}
   - {fileID: 8300000, guid: 00bb35563a316ba47a932f76deb91a2d, type: 3}
   musicVolume: 0.23
+  toyCatalog: {fileID: 11400000, guid: 3753043d8ac6a2a4ba6f1b1abc9de810, type: 2}
   calls:
   - {fileID: 8300000, guid: 59c104f7bea3b0949864bf1432a48448, type: 3}
   - {fileID: 8300000, guid: e016e4c4be0fd6345a9ae9f51023d587, type: 3}

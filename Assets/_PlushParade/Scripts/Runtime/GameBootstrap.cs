@@ -26,6 +26,10 @@ namespace PlushParade
         [Tooltip("Plays music, toy voices, effects and haptics for this scene.")]
         public Feedback feedback;
 
+        /// <summary>Optional catalog resolving toys by numeric ID across gameplay, calls, silhouettes, and the Dashboard.</summary>
+        [Tooltip("Ordered ToyCatalog asset. When set, overrides the legacy art.toys and feedback.calls arrays.")]
+        public ToyCatalog toyCatalog;
+
         /// <summary>Shared prefab and material bundle used to construct the route, boxes, and toys.</summary>
         [Tooltip("Prefabs used to assemble the conveyor, toys and boxes at runtime.")]
         public WorkshopArt art;
@@ -118,6 +122,10 @@ namespace PlushParade
             Number = number;
             feedback.ResetBoard();
             feedback.PlayMusic(number, asset.musicOverride);
+
+            // Wire ToyCatalog into art and feedback so IDs resolve cleanly without hardcoded array indices.
+            art.toyCatalog = toyCatalog;
+            feedback.toyCatalog = toyCatalog;
 
             // Build a temporary scene route and consume a pure immutable copy of the LevelAsset.
             var layout = RouteBuilder.Build(asset, art.CreateTile);

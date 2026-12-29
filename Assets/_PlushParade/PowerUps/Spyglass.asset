@@ -14,10 +14,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: PlushParade.Runtime::PlushParade.PowerUpDefinition
   tool: 3
   caption: Spyglass
+  description: 'Development preview: shows predicted toy positions across one belt lap.'
+  enabled: 1
   stage: 2
   charges: 1
   duration: 0.55
   experimental: 1
+  buttonFill:
+    serializedVersion: 2
+    rgba: 4294954149
+  buttonEdge:
+    serializedVersion: 2
+    rgba: 4288894782
+  modelScale: 1.28
+  activateHint: 
+  emptyHint: 
   icon: {fileID: 21300000, guid: 47ac83f6deceb2b4994051285ee5102d, type: 3}
   model: {fileID: 367990433430194781, guid: 4e33a0d9670307a4386f279c305a053b, type: 3}
   sound: {fileID: 0}

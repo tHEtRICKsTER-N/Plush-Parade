@@ -66,7 +66,9 @@ namespace PlushParade
             foreach (var group in state.Groups)
                 for (int i=0;i<group.Count;i++)
                 {
-                    var toy = Object.Instantiate(art.toys[(int)group.Species-1],dock.box);
+                    var prefab = owner.ResolveToyPrefab(group.Species);
+                    if (!prefab) continue;
+                    var toy = Object.Instantiate(prefab,dock.box);
                     toy.transform.rotation = Quaternion.identity;
                     owner.Register(toy.transform,group.Species);
                     seated.Add(toy.transform);

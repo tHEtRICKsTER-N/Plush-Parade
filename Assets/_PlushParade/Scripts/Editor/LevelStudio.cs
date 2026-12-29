@@ -13,10 +13,12 @@ namespace PlushParade.Editor
     /// 2-pane Level Dashboard for full ScriptableObject CRUD (Create, Read, Update, Delete, Reorder),
     /// live rectangular loop &amp; dock layout editing, box/group editing, and isolated click-to-test trials.
     /// </summary>
-    public sealed class LevelStudio : EditorWindow
+    public sealed partial class LevelStudio : EditorWindow
     {
+        enum DashboardTab { Levels, Toys, PowerUps }
         enum WorkspaceMode { Boxes, Layout, Trial }
 
+        [SerializeField] DashboardTab activeTab = DashboardTab.Levels;
         [SerializeField] Campaign campaign;
         [SerializeField] LevelAsset level;
         [SerializeField] int selectedBox;
@@ -32,6 +34,8 @@ namespace PlushParade.Editor
 
         GameSession trial;
         Core.Tool? trialTool;
+        SolveResult solveResult;
+        LevelAsset solveOwner;
         double lastTime;
         bool paused;
         int taps;
@@ -60,11 +64,41 @@ namespace PlushParade.Editor
             window.Show();
         }
 
+        static void NotifyAssetsChanged()
+        {
+            foreach (var win in Resources.FindObjectsOfTypeAll<LevelStudio>())
+            {
+                win.InvalidateAllCaches();
+                win.Repaint();
+            }
+        }
+
+        sealed class DashboardAssetWatcher : AssetPostprocessor
+        {
+            static void OnPostprocessAllAssets(string[] imported, string[] deleted, string[] moved, string[] movedFrom)
+            {
+                if (imported.Any(p => p.StartsWith(Workshop.Root)) ||
+                    deleted.Any(p => p.StartsWith(Workshop.Root)) ||
+                    moved.Any(p => p.StartsWith(Workshop.Root)))
+                {
+                    NotifyAssetsChanged();
+                }
+            }
+        }
+
         void OnEnable()
         {
-            minSize = new Vector2(1040, 680);
+            minSize = new Vector2(1060, 680);
             if (!campaign)
                 campaign = AssetDatabase.LoadAssetAtPath<Campaign>(Workshop.Catalogue);
+            if (!toyCatalog)
+                toyCatalog = AssetDatabase.LoadAssetAtPath<ToyCatalog>(ToyCatalog.DefaultPath);
+            if (!selectedToy && toyCatalog && toyCatalog.Count > 0)
+                selectedToy = toyCatalog.toys.FirstOrDefault(t => t);
+            if (!powerUpCatalog)
+                powerUpCatalog = AssetDatabase.LoadAssetAtPath<PowerUpCatalog>(PowerUpCatalog.DefaultPath);
+            if (!selectedPowerUp && powerUpCatalog && powerUpCatalog.Count > 0)
+                selectedPowerUp = powerUpCatalog.tools.FirstOrDefault(p => p);
             if (!level && campaign && campaign.Count > 0)
                 level = campaign.levels.FirstOrDefault(l => l);
             foreach (Species species in Enum.GetValues(typeof(Species)))
@@ -100,12 +134,19 @@ namespace PlushParade.Editor
         {
             reportCache.Clear();
             cachedSignature = null;
+            solveResult = null;
+            solveOwner = null;
         }
 
         void InvalidateLevel(LevelAsset asset)
         {
             if (asset) reportCache.Remove(asset);
-            if (asset == level) cachedSignature = null;
+            if (asset == level)
+            {
+                cachedSignature = null;
+                solveResult = null;
+                solveOwner = null;
+            }
         }
 
         void Bind(LevelAsset asset)
@@ -122,7 +163,7 @@ namespace PlushParade.Editor
             }
         }
 
-        void Change(string action, Action edit)
+        void Change(string action, Action edit, bool exitGui = true)
         {
             if (!level) return;
             Undo.RecordObject(level, action);
@@ -131,7 +172,9 @@ namespace PlushParade.Editor
             InvalidateLevel(level);
             ResetTrial();
             GUI.FocusControl(null);
-            GUIUtility.ExitGUI();
+            Repaint();
+            // GenericMenu callbacks run outside OnGUI's ExitGUI catch handler; skip ExitGUI there.
+            if (exitGui) GUIUtility.ExitGUI();
         }
 
         // ---------- Public CRUD helpers (also covered by Edit Mode tests) ----------
@@ -288,7 +331,7 @@ namespace PlushParade.Editor
             if (!asset) return null;
             if (!reportCache.TryGetValue(asset, out var report))
             {
-                report = LevelChecks.Level(asset);
+                report = LevelChecks.Level(asset, true, toyCatalog);
                 reportCache[asset] = report;
             }
             return report;
@@ -401,9 +444,25 @@ namespace PlushParade.Editor
 
         void Toy(Rect r, Species species)
         {
+            var entry = toyCatalog ? toyCatalog.Find(species) : null;
+            if (entry && entry.portrait)
+            {
+                GUI.DrawTexture(r, entry.portrait, ScaleMode.ScaleToFit);
+                return;
+            }
             if (pictures.TryGetValue(species, out var image) && image)
+            {
                 GUI.DrawTexture(r, image, ScaleMode.ScaleToFit);
-            else Label(r, "?", 12, Ink, true, true);
+                return;
+            }
+            if (entry)
+            {
+                Tile(r, ColorUtility.ToHtmlStringRGB(entry.swatchColor), 6);
+                string initial = string.IsNullOrWhiteSpace(entry.DisplayLabel) ? "?" : entry.DisplayLabel.Substring(0, 1).ToUpperInvariant();
+                Label(r, initial, 12, Ink, true, true);
+                return;
+            }
+            Label(r, "?", 12, Ink, true, true);
         }
 
         void PlayInParade()
@@ -436,12 +495,25 @@ namespace PlushParade.Editor
 
         void OnGUI()
         {
-            float w = Mathf.Max(1020, position.width);
+            float w = Mathf.Max(1060, position.width);
             float h = Mathf.Max(660, position.height);
             windowScroll = GUI.BeginScrollView(new Rect(0, 0, position.width, position.height), windowScroll, new Rect(0, 0, w, h));
             Tile(new Rect(0, 0, w, h), Lavender, 0);
 
             DrawHeader(w);
+
+            if (activeTab == DashboardTab.Toys)
+            {
+                DrawToysTab(w, h);
+                GUI.EndScrollView();
+                return;
+            }
+            if (activeTab == DashboardTab.PowerUps)
+            {
+                DrawPowerUpsTab(w, h);
+                GUI.EndScrollView();
+                return;
+            }
 
             float sidebarW = 246;
             Rect sidebar = new(12, 68, sidebarW, h - 80);
@@ -474,19 +546,30 @@ namespace PlushParade.Editor
         void DrawHeader(float w)
         {
             Tile(new Rect(0, 0, w, 56), Ink, 0);
-            Label(new Rect(16, 0, 290, 56), "Plush Parade · Level Dashboard", 17, Paper, true);
+            Label(new Rect(16, 0, 136, 56), "Plush Parade", 17, Paper, true);
 
-            Label(new Rect(314, 14, 68, 28), "Campaign", 12, Paper, true);
-            EditorGUI.BeginChangeCheck();
-            var nextCampaign = (Campaign)EditorGUI.ObjectField(new Rect(382, 18, Mathf.Min(250, w - 720), 20), campaign, typeof(Campaign), false);
-            if (EditorGUI.EndChangeCheck())
+            // Top-level Dashboard tabs
+            if (Button(new Rect(156, 12, 74, 32), "Levels", activeTab == DashboardTab.Levels ? Pink : Sand))
+                activeTab = DashboardTab.Levels;
+            if (Button(new Rect(236, 12, 66, 32), "Toys", activeTab == DashboardTab.Toys ? Pink : Sand))
+                activeTab = DashboardTab.Toys;
+            if (Button(new Rect(308, 12, 92, 32), "Power-Ups", activeTab == DashboardTab.PowerUps ? Pink : Sand))
+                activeTab = DashboardTab.PowerUps;
+
+            if (activeTab == DashboardTab.Levels)
             {
-                campaign = nextCampaign;
-                InvalidateAllCaches();
-                if (campaign && campaign.Count > 0) Bind(campaign.levels.FirstOrDefault(l => l));
+                Label(new Rect(416, 14, 62, 28), "Campaign", 11, Paper, true);
+                EditorGUI.BeginChangeCheck();
+                var nextCampaign = (Campaign)EditorGUI.ObjectField(new Rect(480, 18, Mathf.Min(230, w - 814), 20), campaign, typeof(Campaign), false);
+                if (EditorGUI.EndChangeCheck())
+                {
+                    campaign = nextCampaign;
+                    InvalidateAllCaches();
+                    if (campaign && campaign.Count > 0) Bind(campaign.levels.FirstOrDefault(l => l));
+                }
             }
 
-            if (Button(new Rect(w - 318, 11, 102, 34), "Save All", Mint, "Write Campaign and all modified level assets to disk"))
+            if (Button(new Rect(w - 318, 11, 102, 34), "Save All", Mint, "Write Campaign, Toys, Power-Ups and all modified assets to disk"))
             {
                 AssetDatabase.SaveAssets();
                 ShowNotification(new GUIContent("Saved all assets"));
@@ -657,6 +740,19 @@ namespace PlushParade.Editor
                 mode = WorkspaceMode.Layout;
             }
             bool inTrial = mode == WorkspaceMode.Trial;
+            if (Button(new Rect(area.xMax - 238, y, 114, 30), "Check Solvable", Paper,
+                "Run bounded pure-C# search to verify a winning tap sequence without power-ups", valid && !inTrial))
+            {
+                solveOwner = level;
+                solveResult = SolvabilitySolver.Solve(level.Convert());
+                if (solveResult.Solvable)
+                    ShowNotification(new GUIContent($"Solvable in {solveResult.Moves.Count} taps!"));
+                else if (solveResult.BudgetExhausted)
+                    ShowNotification(new GUIContent("Budget reached — try Test Level"));
+                else
+                    ShowNotification(new GUIContent("No winning sequence found"));
+                Repaint();
+            }
             if (Button(new Rect(area.xMax - 118, y, 106, 30), inTrial ? "End Test" : "Test Level ▶",
                 inTrial ? Pink : Mint, "Play an isolated copy of this level (does not modify the asset)", valid || inTrial))
             {
@@ -871,15 +967,16 @@ namespace PlushParade.Editor
                 Change("Corner Slots", () => spec.cornerSlots = 2);
 
             EditorGUI.BeginChangeCheck();
-            bool compact = EditorGUI.ToggleLeft(new Rect(x + 136, y2, 114, 20), "Compact sides", spec.compactSideCorners);
+            bool compact = EditorGUI.Toggle(new Rect(x + 136, y2 + 1, 18, 18), spec.compactSideCorners);
+            Label(new Rect(x + 156, y2, 96, 20), "Compact sides", 11, Ink, true);
             if (EditorGUI.EndChangeCheck()) Change("Toggle Compact Sides", () => spec.compactSideCorners = compact);
 
             if (Button(new Rect(r.xMax - 196, y2 - 3, 96, 24), "Presets ▾", Sand, "Replace loop geometry with a starter preset"))
             {
                 var m = new GenericMenu();
-                m.AddItem(new GUIContent("Small (14 slots · 3 boxes)"), false, () => Change("Preset 1", () => { level.route = RouteSpec.Preset(1); LevelInspector.Sync(level); }));
-                m.AddItem(new GUIContent("Wide (22 slots · 5 boxes)"), false, () => Change("Preset 2", () => { level.route = RouteSpec.Preset(2); LevelInspector.Sync(level); }));
-                m.AddItem(new GUIContent("Inner-Dock (20 slots · 6 boxes)"), false, () => Change("Preset 3", () => { level.route = RouteSpec.Preset(3); LevelInspector.Sync(level); }));
+                m.AddItem(new GUIContent("Small (14 slots · 3 boxes)"), false, () => Change("Preset 1", () => { level.route = RouteSpec.Preset(1); LevelInspector.Sync(level); }, exitGui: false));
+                m.AddItem(new GUIContent("Wide (22 slots · 5 boxes)"), false, () => Change("Preset 2", () => { level.route = RouteSpec.Preset(2); LevelInspector.Sync(level); }, exitGui: false));
+                m.AddItem(new GUIContent("Inner-Dock (20 slots · 6 boxes)"), false, () => Change("Preset 3", () => { level.route = RouteSpec.Preset(3); LevelInspector.Sync(level); }, exitGui: false));
                 m.ShowAsContext();
             }
             if (Button(new Rect(r.xMax - 94, y2 - 3, 84, 24), "Sync Boxes", Mint, "Add missing box entries matching the docks"))
@@ -918,7 +1015,7 @@ namespace PlushParade.Editor
             if (Button(new Rect(x + 150, y - 1, 104, 22), showOverrides ? "Overrides ▲" : "Overrides ▼", Sand, "Optional music, room dressing, notes & custom prefab"))
                 showOverrides = !showOverrides;
             if (Button(new Rect(x + w - 112, y - 1, 112, 22), "Shuffle Colors", Gold, "Randomly swap species colors inside this level (Undoable)"))
-                Change("Shuffle Colors", () => PuzzleGenerator.ShuffleSpecies(level));
+                Change("Shuffle Colors", () => PuzzleGenerator.ShuffleSpecies(level, toyCatalog));
             y += 28;
 
             if (showOverrides)
@@ -949,7 +1046,8 @@ namespace PlushParade.Editor
                 oy += 22;
 
                 EditorGUI.BeginChangeCheck();
-                bool nextOvRoom = EditorGUI.ToggleLeft(new Rect(x + 8, oy, 128, 18), "Override Room", level.overrideRoom);
+                bool nextOvRoom = EditorGUI.Toggle(new Rect(x + 8, oy, 18, 18), level.overrideRoom);
+                Label(new Rect(x + 28, oy, 108, 18), "Override Room", 11, Ink, true);
                 if (EditorGUI.EndChangeCheck()) Change("Toggle Room Override", () => level.overrideRoom = nextOvRoom);
                 if (level.overrideRoom)
                 {
@@ -992,7 +1090,11 @@ namespace PlushParade.Editor
                 Label(new Rect(x, y, w, 18), "FRONT  ·  First group leaves first", 10, Muted, true);
                 y += 20;
 
-                float reservedBottom = 216;
+                var palettePreviewCount = toyCatalog && toyCatalog.Count > 0
+                    ? toyCatalog.toys.Count(t => t && t.active)
+                    : Enum.GetValues(typeof(Species)).Length;
+                int extraPaletteRows = Mathf.Max(0, Mathf.CeilToInt(palettePreviewCount / 8f) - 1);
+                float reservedBottom = 216 + extraPaletteRows * 64;
                 float listHeight = Mathf.Max(90, area.yMax - y - reservedBottom);
                 float line = 34;
                 var viewport = new Rect(x, y, w, listHeight);
@@ -1006,29 +1108,44 @@ namespace PlushParade.Editor
                     "Add to the back · Shift-click for one toy", 11, Muted, true);
                 y += 22;
 
-                var species = (Species[])Enum.GetValues(typeof(Species));
-                float width = w / species.Length;
-                int j = 0;
-                foreach (var animal in species)
+                var palette = toyCatalog && toyCatalog.Count > 0
+                    ? toyCatalog.toys.Where(t => t && t.active).Select(t => (species: t.Species, label: t.DisplayLabel)).ToArray()
+                    : ((Species[])Enum.GetValues(typeof(Species))).Select(s => (species: s, label: s.ToString())).ToArray();
+                int perRow = Mathf.Clamp(palette.Length, 1, 8);
+                float width = w / perRow;
+                int paletteRows = Mathf.CeilToInt(palette.Length / (float)perRow);
+                for (int idxP = 0; idxP < palette.Length; idxP++)
                 {
-                    float left = x + j++ * width;
-                    long count = level.boxes.Sum(b => b.groups.Where(g => g.species == animal).Sum(g => (long)g.count));
+                    var item = palette[idxP];
+                    int col = idxP % perRow, rowP = idxP / perRow;
+                    float left = x + col * width;
+                    float top = y + rowP * 64;
+                    long count = level.boxes.Sum(b => b.groups.Where(g => g.species == item.species).Sum(g => (long)g.count));
                     bool single = Event.current.shift || total == 7;
-                    if (Button(new Rect(left, y, width - 3, 62), "", Sand, "Add " + animal, total < 8))
-                        Change("Add " + animal, () => Append(rows, animal, single ? 1 : 2));
-                    Toy(new Rect(left + width / 2 - 18, y + 2, 34, 34), animal);
-                    Label(new Rect(left - 2, y + 34, width, 14), animal.ToString(), 9, Ink, true, true);
-                    Label(new Rect(left - 2, y + 46, width, 14), count + "/8", 9, count == 8 ? "157251" : count == 0 ? Muted : "A74B32", true, true);
+                    if (Button(new Rect(left, top, width - 3, 60), "", Sand, "Add " + item.label, total < 8))
+                        Change("Add " + item.label, () => Append(rows, item.species, single ? 1 : 2));
+                    Toy(new Rect(left + width / 2 - 17, top + 2, 32, 32), item.species);
+                    Label(new Rect(left - 2, top + 33, width, 13), item.label, 9, Ink, true, true);
+                    Label(new Rect(left - 2, top + 45, width, 13), count + "/8", 9, count == 8 ? "157251" : count == 0 ? Muted : "A74B32", true, true);
                 }
-                y += 66;
+                y += paletteRows * 64 + 2;
 
-                bool hasDock = level.customLayoutPrefab
-                    ? level.customLayoutPrefab.docks.Any(d => d?.id == box.id)
-                    : level.route != null && level.route.docks.Any(d => d.id == box.id);
-                if (!hasDock)
+                int unmatchedCount = level.boxes.Count(b => level.customLayoutPrefab
+                    ? !level.customLayoutPrefab.docks.Any(d => d?.id == b.id)
+                    : level.route == null || !level.route.docks.Any(d => d.id == b.id));
+                if (unmatchedCount > 0)
                 {
-                    if (Button(new Rect(x, y, w, 24), "Remove unmatched box " + box.id, Pink))
-                        Change("Remove unmatched box", () => level.boxes.RemoveAt(selectedBox));
+                    if (Button(new Rect(x, y, w, 24), $"Remove {unmatchedCount} unmatched box{(unmatchedCount == 1 ? "" : "es")}", Pink,
+                        "Clean up orphaned boxes left after removing docks or resizing the loop"))
+                    {
+                        Change("Remove unmatched boxes", () =>
+                        {
+                            level.boxes.RemoveAll(b => level.customLayoutPrefab
+                                ? !level.customLayoutPrefab.docks.Any(d => d?.id == b.id)
+                                : level.route == null || !level.route.docks.Any(d => d.id == b.id));
+                            selectedBox = 0;
+                        });
+                    }
                 }
                 else
                 {
@@ -1037,14 +1154,37 @@ namespace PlushParade.Editor
                 y += 28;
             }
 
-            // Validation footer
+            // Validation + solvability footer
             var lines = report.Errors.Concat(report.Warnings).ToList();
+            var sr = solveOwner == level ? solveResult : null;
+            string boxBg = report.Errors.Count > 0 ? "FFE1E4"
+                : sr != null && !sr.Solvable && !sr.BudgetExhausted ? "FFE1E4"
+                : sr != null && sr.BudgetExhausted ? "FFF0C8"
+                : lines.Count > 0 ? "FFF0C8" : "DBF7ED";
+            string headline = report.Errors.Count > 0 ? $"Fix {report.Errors.Count} issues before testing"
+                : sr != null && sr.Solvable ? "Solvable ✓"
+                : sr != null && sr.BudgetExhausted ? "Solvability unknown"
+                : sr != null ? "Unsolvable ✕"
+                : lines.Count > 0 ? "Ready to test · Review notes" : "Ready to test";
             float boxH = Math.Max(74, area.yMax - y - 12);
-            Tile(new Rect(x, y, w, boxH), report.Errors.Count > 0 ? "FFE1E4" : lines.Count > 0 ? "FFF0C8" : "DBF7ED");
-            Label(new Rect(x + 10, y + 5, w - 20, 22),
-                report.Errors.Count > 0 ? $"Fix {report.Errors.Count} issues before testing" :
-                lines.Count > 0 ? "Ready to test · Review notes" : "Ready to test", 13, Ink, true);
-            if (lines.Count == 0) lines.Add("Layout, groups, stitch policy, and toy totals pass validation.");
+            Tile(new Rect(x, y, w, boxH), boxBg);
+            Label(new Rect(x + 10, y + 5, w - (sr != null && sr.Solvable ? 110 : 20), 22), headline, 13, Ink, true);
+            if (sr != null && sr.Solvable && sr.Moves.Count > 0 &&
+                Button(new Rect(x + w - 98, y + 4, 88, 22), "Copy Steps", Paper, "Copy tick:box winning sequence to clipboard", true, 10))
+            {
+                EditorGUIUtility.systemCopyBuffer = string.Join(" ", sr.Moves.Select(m => m.ToString()));
+                ShowNotification(new GUIContent("Copied solution steps"));
+            }
+            if (sr != null)
+            {
+                lines.Insert(0, sr.Summary);
+                if (sr.Solvable && sr.Moves.Count > 0)
+                    lines.Insert(1, "Steps: " + string.Join(" → ", sr.Moves.Select(m => m.ToString())));
+            }
+            else if (lines.Count == 0)
+            {
+                lines.Add("Layout, groups, stitch policy, and toy totals pass validation. Click Check Solvable to verify a winning line.");
+            }
             var style = new GUIStyle(EditorStyles.wordWrappedLabel) { normal = { textColor = Tint(Ink) }, fontSize = 11 };
             var message = new GUIContent(string.Join("\n", lines));
             float textH = style.CalcHeight(message, w - 40);
@@ -1070,9 +1210,16 @@ namespace PlushParade.Editor
             Tile(new Rect(0, y, width, 31), row.link ? "FFF1C7" : "F4F1F6");
             Toy(new Rect(2, y + 1, 28, 28), row.species);
             float x = width - 252;
+            var speciesList = toyCatalog && toyCatalog.Count > 0
+                ? toyCatalog.toys.Where(t => t).Select(t => (species: t.Species, label: t.DisplayLabel)).ToList()
+                : ((Species[])Enum.GetValues(typeof(Species))).Select(s => (species: s, label: s.ToString())).ToList();
+            if (!speciesList.Any(s => s.species == row.species))
+                speciesList.Insert(0, (row.species, $"#{((int)row.species)} (missing)"));
+            int currentIdx = speciesList.FindIndex(s => s.species == row.species);
             EditorGUI.BeginChangeCheck();
-            var species = (Species)EditorGUI.EnumPopup(new Rect(32, y + 6, x - 36, 19), row.species);
-            if (EditorGUI.EndChangeCheck()) Change("Replace group", () => { row.species = species; rows[index] = row; });
+            int nextIdx = EditorGUI.Popup(new Rect(32, y + 6, x - 36, 19), Math.Max(0, currentIdx), speciesList.Select(s => s.label).ToArray());
+            if (EditorGUI.EndChangeCheck() && nextIdx >= 0 && nextIdx < speciesList.Count)
+                Change("Replace group", () => { row.species = speciesList[nextIdx].species; rows[index] = row; });
             Rect At(float dx, float w = 25) => new(x + dx, y + 3, w, 25);
             if (Button(At(0), "−", Paper, "Remove one", row.count > 1))
                 Change("Remove toy", () => { row.count--; rows[index] = row; });

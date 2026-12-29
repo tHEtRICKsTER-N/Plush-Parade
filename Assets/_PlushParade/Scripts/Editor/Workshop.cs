@@ -71,7 +71,9 @@ namespace PlushParade.Editor
         {
             game.campaign = AssetDatabase.LoadAssetAtPath<Campaign>(Catalogue);
             game.scenarioFixture = AssetDatabase.LoadAssetAtPath<LevelAsset>(ScenarioFixturePath);
+            game.toyCatalog = AssetDatabase.LoadAssetAtPath<ToyCatalog>(ToyCatalog.DefaultPath);
             var art = game.art;
+            art.toyCatalog = game.toyCatalog;
             art.platform = Model("S03");
             game.room = new WorkshopRoom
             {

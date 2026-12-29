@@ -9,7 +9,7 @@
 [![Release v1.0.0](https://img.shields.io/badge/release-v1.0.0-d64178?style=for-the-badge)](https://github.com/tHEtRICKsTER-N/Plush-Parade/releases/tag/v1.0.0)
 [![Unity 6000.7.0f1](https://img.shields.io/badge/Unity-6000.7.0f1-222222?style=for-the-badge&logo=unity)](https://unity.com/)
 [![Android 8.0+ ARM64](https://img.shields.io/badge/Android-8.0%2B%20ARM64-3ddc84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/tHEtRICKsTER-N/Plush-Parade/releases/download/v1.0.0/PlushParade.apk)
-[![Edit Mode Tests](https://img.shields.io/badge/Tests-95%20Edit%20Mode-387eb8?style=for-the-badge)](#testing--verification)
+[![Edit Mode Tests](https://img.shields.io/badge/Tests-101%20Edit%20Mode-387eb8?style=for-the-badge)](#testing--verification)
 
 **[Download Android APK (v1.0.0)](https://github.com/tHEtRICKsTER-N/Plush-Parade/releases/download/v1.0.0/PlushParade.apk)** · **[Release Notes](https://github.com/tHEtRICKsTER-N/Plush-Parade/releases/tag/v1.0.0)** · **[Architecture](#architecture)** · **[Developer Handbook](Documentation/index.html)** · **[Open in Unity](#run-in-unity)**
 
@@ -75,17 +75,20 @@ Progress (current stage and seed) persists automatically via `PlayerPrefs`. Open
 
 ---
 
-## Level Dashboard (N-Level CRUD)
+## 3-Tab Dashboard (`Levels` | `Toys` | `Power-Ups`)
 
-`feature/n-level-dashboard` turns Plush Parade into a **seedless, ScriptableObject-driven N-level system** managed entirely in the custom **Level Dashboard** (`Plush Parade → Level Editor`):
+`feature/n-level-dashboard` turns Plush Parade into a **seedless, ScriptableObject-driven N-level system** with dynamic **Toy** and **Power-Up** catalogs managed entirely in the custom **Level Dashboard** (`Plush Parade → Level Editor`):
 
 <p align="center">
-  <img src="Documentation/guide/level-dashboard.png" width="90%" alt="Plush Parade 2-pane Level Dashboard inside Unity Editor">
+  <img src="Documentation/guide/level-dashboard.png" width="32%" alt="Levels tab inside the Level Dashboard">
+  <img src="Documentation/guide/toys-dashboard.png" width="32%" alt="Toys tab inside the Level Dashboard">
+  <img src="Documentation/guide/powerups-dashboard.png" width="32%" alt="Power-Ups tab inside the Level Dashboard">
 </p>
 
-- **One `LevelAsset` = one complete level** (`RouteSpec` loop & docks, optional custom `BoardLayout` prefab, `ms/slot`, `StitchPolicy`, box contents, optional music/room overrides).
-- **Full CRUD + Reorder with zero code edits:** `+ New Level` from templates, search, `↑/↓` reorder, `Duplicate`, `Delete` (keep or delete `.asset`), live **Edit Layout** slot toggling, seedless **Shuffle Colors**, isolated **Test Level**, and **Play Level in Parade**.
-- **Read-only at runtime:** `asset.Convert()` builds an immutable `LevelDefinition` copy; `CampaignSave` and `GameBootstrap` adapt dynamically to `Campaign.Count`.
+- **Levels tab (`LevelAsset`):** One asset = one complete level (`RouteSpec` loop & docks, optional custom `BoardLayout` prefab, `ms/slot`, `StitchPolicy`, box contents, optional music/room overrides). Full CRUD + `↑/↓` reorder, `Duplicate`, `Delete`, live **Edit Layout** slot toggling, one-click **Remove N unmatched boxes**, seedless **Shuffle Colors**, **Check Solvable** (`SolvabilitySolver.cs` with copyable verified move steps), isolated **Test Level**, and **Play Level in Parade**.
+- **Toys tab (`ToyCatalog` / `ToyDefinition`):** Add custom **Toy #8+** with zero Core edits (`NextId()` preserves IDs `1–7`), assign Prefab, `56×56` Portrait Texture, Call Clip, Swatch Color, and click **Bake Silhouettes** to regenerate a dynamic **4×N** linear distance atlas and sync `_Cols`, `_Rows`, and `_AtlasWidth` onto `Silhouette.mat`.
+- **Power-Ups tab (`PowerUpCatalog` / `PowerUpDefinition`):** Dynamic `List<PowerUpDefinition> tools` (zero fixed `[5]` arrays) with `[Min(1)] stage`, `enabled`, `experimental`, `charges`, `56×56` Icon Sprite, `buttonFill` / `buttonEdge` colors, `modelScale`, and hint/description copy. Reorder, duplicate, disable, or delete entries without touching code (new mechanics still need one Core rule handler).
+- **Read-only at runtime & auto-refreshing in Editor:** `asset.Convert()` builds an immutable `LevelDefinition` copy; `CampaignSave` and `GameBootstrap` adapt dynamically to `Campaign.Count`; `DashboardAssetWatcher` invalidates cached validation on external asset edits.
 
 ---
 
@@ -130,18 +133,18 @@ flowchart LR
 
 ### Where to read the code
 
-All 56 C# scripts (Core, Runtime, Editor, Edit Mode tests, and `StylizedLitGUI.cs`) are documented with XML `<summary>` comments on types, fields, properties, and methods, inline step comments inside functions, and Unity `[Tooltip]` attributes on Inspector-visible fields (`PlushParade.Core` stays free of `UnityEngine` references and uses XML/inline comments only).
+All 60 project C# scripts (Core, Runtime, Editor, and Edit Mode tests) plus `StylizedLitGUI.cs` (61 total) are documented with XML `<summary>` comments on types, fields, properties, and methods, inline step comments inside functions, and Unity `[Tooltip]` attributes on Inspector-visible fields (`PlushParade.Core` stays free of `UnityEngine` references and uses XML/inline comments only).
 
 | Area | Entry points |
 | --- | --- |
-| Pure rules, clock & events | [GameSession.cs](Packages/com.plushparade.core/Runtime/GameSession.cs), [GameState.cs](Packages/com.plushparade.core/Runtime/GameState.cs), [Definitions.cs](Packages/com.plushparade.core/Runtime/Definitions.cs) |
+| Pure rules, clock & solver | [GameSession.cs](Packages/com.plushparade.core/Runtime/GameSession.cs), [GameState.cs](Packages/com.plushparade.core/Runtime/GameState.cs), [Definitions.cs](Packages/com.plushparade.core/Runtime/Definitions.cs), [SolvabilitySolver.cs](Packages/com.plushparade.core/Runtime/SolvabilitySolver.cs) |
 | Power-up allowances & sims | [PowerUps.cs](Packages/com.plushparade.core/Runtime/PowerUps.cs) |
 | Scene lifecycle & input | [GameBootstrap.cs](Assets/_PlushParade/Scripts/Runtime/GameBootstrap.cs), [GameBootstrap.Flow.cs](Assets/_PlushParade/Scripts/Runtime/GameBootstrap.Flow.cs) |
-| Button Garland & board cues | [GameBootstrap.Tools.cs](Assets/_PlushParade/Scripts/Runtime/GameBootstrap.Tools.cs), [GameBootstrap.Garland.cs](Assets/_PlushParade/Scripts/Runtime/GameBootstrap.Garland.cs), [GarlandButton.cs](Assets/_PlushParade/Scripts/Runtime/GarlandButton.cs) |
+| Button Garland & catalogs | [GameBootstrap.Tools.cs](Assets/_PlushParade/Scripts/Runtime/GameBootstrap.Tools.cs), [GameBootstrap.Garland.cs](Assets/_PlushParade/Scripts/Runtime/GameBootstrap.Garland.cs), [PowerUpCatalog.cs](Assets/_PlushParade/Scripts/Runtime/PowerUpCatalog.cs), [ToyCatalog.cs](Assets/_PlushParade/Scripts/Runtime/ToyCatalog.cs) |
 | Settings, FPS & saves | [GameBootstrap.Settings.cs](Assets/_PlushParade/Scripts/Runtime/GameBootstrap.Settings.cs), [FrameRatePolicy.cs](Assets/_PlushParade/Scripts/Runtime/FrameRatePolicy.cs), [CampaignSave.cs](Assets/_PlushParade/Scripts/Runtime/CampaignSave.cs) |
-| Puzzle generation | [PuzzleGenerator.cs](Assets/_PlushParade/Scripts/Runtime/PuzzleGenerator.cs), [LevelAsset.cs](Assets/_PlushParade/Scripts/Runtime/LevelAsset.cs) |
+| Levels & route building | [LevelAsset.cs](Assets/_PlushParade/Scripts/Runtime/LevelAsset.cs), [RouteBuilder.cs](Assets/_PlushParade/Scripts/Runtime/RouteBuilder.cs), [PuzzleGenerator.cs](Assets/_PlushParade/Scripts/Runtime/PuzzleGenerator.cs) |
 | Board, belt & workshop | [BoardPresenter.cs](Assets/_PlushParade/Scripts/Runtime/BoardPresenter.cs), [MovingBelt.cs](Assets/_PlushParade/Scripts/Runtime/MovingBelt.cs), [PackingView.cs](Assets/_PlushParade/Scripts/Runtime/PackingView.cs), [WorkshopRoom.cs](Assets/_PlushParade/Scripts/Runtime/WorkshopRoom.cs) |
-| Custom editor tools | [LevelStudio.cs](Assets/_PlushParade/Scripts/Editor/LevelStudio.cs), [Inspectors.cs](Assets/_PlushParade/Scripts/Editor/Inspectors.cs), [SilhouetteBaker.cs](Assets/_PlushParade/Scripts/Editor/SilhouetteBaker.cs) |
+| 3-tab Dashboard & baker | [LevelStudio.cs](Assets/_PlushParade/Scripts/Editor/LevelStudio.cs), [LevelStudio.Toys.cs](Assets/_PlushParade/Scripts/Editor/LevelStudio.Toys.cs), [LevelStudio.PowerUps.cs](Assets/_PlushParade/Scripts/Editor/LevelStudio.PowerUps.cs), [Inspectors.cs](Assets/_PlushParade/Scripts/Editor/Inspectors.cs), [SilhouetteBaker.cs](Assets/_PlushParade/Scripts/Editor/SilhouetteBaker.cs) |
 | Audio & feedback | [Feedback.cs](Assets/_PlushParade/Scripts/Runtime/Feedback.cs), [DepartureCalls.cs](Assets/_PlushParade/Scripts/Runtime/DepartureCalls.cs), [GuardView.cs](Assets/_PlushParade/Scripts/Runtime/GuardView.cs) |
 
 ---
@@ -177,8 +180,8 @@ Run the **PlushParade** Edit Mode suite via **Window → General → Test Runner
 | Suite | Location | Tests | Coverage |
 | --- | --- | ---: | --- |
 | Pure Core | [`Packages/com.plushparade.core/Tests/Editor`](Packages/com.plushparade.core/Tests/Editor) | 36 | Assembly isolation (no Unity refs), definitions, clock/ticks, reservations, releases, port ordering, power-up allowances |
-| Unity Editor & Runtime | [`Assets/_PlushParade/Tests/Editor`](Assets/_PlushParade/Tests/Editor) | 59 | `LevelAsset` conversion & immutability, `RouteSpec` preset parity, Dashboard CRUD, dynamic N-level saves, portrait safe areas, front-end flow, Button Garland, workshop & departure calls |
-| **Total** | | **95** | **95 / 95 passed** |
+| Unity Editor & Runtime | [`Assets/_PlushParade/Tests/Editor`](Assets/_PlushParade/Tests/Editor) | 65 | `LevelAsset` conversion & immutability, `RouteSpec` preset parity, Dashboard CRUD, `ToyCatalog` custom IDs, dynamic `PowerUpCatalog` entries, `SolvabilitySolver` proofs, dynamic N-level saves, portrait safe areas, front-end flow, Button Garland, workshop & departure calls |
+| **Total** | | **101** | **100 passed + draft Level 4 flagged** |
 
 Play Mode checks covered startup flow, settings persistence, pause/resume, same-seed restart, replay with a new seed, Hint pointing-hand cue, and single-toy Thimble releases.
 

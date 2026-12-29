@@ -117,8 +117,11 @@ namespace PlushParade.Core
     /// </summary>
     public static class LevelValidator
     {
-        /// <summary>Returns every structural validation error found in <paramref name="level"/>.</summary>
-        public static IReadOnlyList<ValidationError> Validate(LevelDefinition level)
+        /// <summary>
+        /// Returns every structural validation error found in <paramref name="level"/>.
+        /// When <paramref name="validSpecies"/> is supplied, checks membership; otherwise accepts any positive ID so custom toys work without Core edits.
+        /// </summary>
+        public static IReadOnlyList<ValidationError> Validate(LevelDefinition level, IReadOnlyCollection<Species> validSpecies = null)
         {
             if (level == null) throw new ArgumentNullException(nameof(level));
             var errors = new List<ValidationError>();
@@ -147,7 +150,10 @@ namespace PlushParade.Core
                 {
                     var group = box.Groups[i];
                     if (group.Count <= 0) Error("Count", $"Group {i} needs a positive count.");
-                    if (!Enum.IsDefined(typeof(Species), group.Species))
+                    bool validId = validSpecies != null
+                        ? validSpecies.Contains(group.Species)
+                        : (int)group.Species > 0;
+                    if (!validId)
                         Error("Species", $"Unknown species in group {i}.");
                     if (group.Count > 0)
                     {
@@ -179,9 +185,9 @@ namespace PlushParade.Core
     public static class CampaignValidator
     {
         /// <summary>Validates structural rules plus the level's configured <see cref="StitchPolicy"/>.</summary>
-        public static IReadOnlyList<ValidationError> Validate(LevelDefinition level, StitchPolicy policy)
+        public static IReadOnlyList<ValidationError> Validate(LevelDefinition level, StitchPolicy policy, IReadOnlyCollection<Species> validSpecies = null)
         {
-            var errors = LevelValidator.Validate(level).ToList();
+            var errors = LevelValidator.Validate(level, validSpecies).ToList();
             bool found = false;
             foreach (var box in level.Boxes)
             {

@@ -14,10 +14,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: PlushParade.Runtime::PlushParade.PowerUpDefinition
   tool: 4
   caption: Stopper
+  description: 'Development tool: skips the next matching catch on a selected box.'
+  enabled: 1
   stage: 3
   charges: 1
   duration: 0.55
   experimental: 1
+  buttonFill:
+    serializedVersion: 2
+    rgba: 4293831879
+  buttonEdge:
+    serializedVersion: 2
+    rgba: 4287447900
+  modelScale: 1.28
+  activateHint: 
+  emptyHint: 
   icon: {fileID: 21300000, guid: cd9a3b860cadbbc40bfb6636422e486e, type: 3}
   model: {fileID: 978909225549352469, guid: 0bd046cb1486e8140945913c8e9af256, type: 3}
   sound: {fileID: 0}

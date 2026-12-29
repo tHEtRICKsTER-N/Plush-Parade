@@ -167,5 +167,96 @@ namespace PlushParade.Tests
                 AssetDatabase.DeleteAsset(folder);
             }
         }
+
+        /// <summary>Verifies the pure-C# SolvabilitySolver finds verified winning sequences for Levels 1–3.</summary>
+        [TestCase(1)]
+        [TestCase(2)]
+        [TestCase(3)]
+        public void SolverProvesCampaignLevelsSolvable(int stage)
+        {
+            var asset = Replays.Data.GetLevel(stage);
+            Assert.IsNotNull(asset);
+            var result = SolvabilitySolver.Solve(asset.Convert(), maxNodes: 25000, timeBudgetMs: 3000);
+            Assert.IsTrue(result.Solvable, $"Level {stage}: {result.Summary}");
+            Assert.Greater(result.Moves.Count, 0);
+            Debug.Log($"Level {stage} -> {result.Summary}");
+        }
+
+        /// <summary>Verifies SolvabilitySolver detects a deadlocked unsolvable board cleanly without false positives.</summary>
+        [Test]
+        public void SolverDetectsUnsolvableBoard()
+        {
+            // Tiny 2-slot loop where A (4 bunnies + 4 chicks) and B (4 chicks + 4 bunnies) cannot clear a full cycle without deadlocking.
+            var def = new LevelDefinition(2, System.TimeSpan.FromMilliseconds(180),
+                new BoxDefinition("A", 0, new Group(Species.Bunny, 2), new Group(Species.Chick, 2), new Group(Species.Bunny, 2), new Group(Species.Chick, 2)),
+                new BoxDefinition("B", 1, new Group(Species.Chick, 2), new Group(Species.Bunny, 2), new Group(Species.Chick, 2), new Group(Species.Bunny, 2)));
+            var result = SolvabilitySolver.Solve(def, maxNodes: 5000, timeBudgetMs: 1000);
+            Assert.IsFalse(result.Solvable);
+        }
+
+        /// <summary>Verifies ToyCatalog CRUD creates Toy #8+ with zero code changes and passes Core validation.</summary>
+        [Test]
+        public void ToyCatalogCrudSupportsCustomToyIds()
+        {
+            const string folder = "Assets/_PlushParade/Toys/CrudTestTemp";
+            if (!AssetDatabase.IsValidFolder("Assets/_PlushParade/Toys"))
+                AssetDatabase.CreateFolder("Assets/_PlushParade", "Toys");
+            AssetDatabase.CreateFolder("Assets/_PlushParade/Toys", "CrudTestTemp");
+            var catalog = ScriptableObject.CreateInstance<ToyCatalog>();
+            try
+            {
+                var penguin = LevelStudio.CreateToyAsset(catalog, "Penguin", folder);
+                Assert.AreEqual(1, penguin.id);
+                penguin.id = 8; // custom ID beyond the original 7-value Species enum
+                var custom = new LevelDefinition(8, System.TimeSpan.FromMilliseconds(180),
+                    new BoxDefinition("A", 0, new Group((Species)8, 4)),
+                    new BoxDefinition("B", 4, new Group((Species)8, 4)));
+                Assert.IsEmpty(LevelValidator.Validate(custom, catalog.ValidSpecies()));
+                Assert.IsEmpty(LevelValidator.Validate(custom));
+                Assert.AreEqual("Penguin", catalog.DisplayName((Species)8));
+
+                var dup = LevelStudio.DuplicateToyAsset(catalog, penguin);
+                Assert.AreEqual(9, dup.id);
+                Assert.AreEqual(2, catalog.Count);
+                Assert.IsTrue(LevelStudio.MoveToy(catalog, 1, -1));
+                Assert.AreSame(dup, catalog.toys[0]);
+                Assert.AreEqual(0, catalog.TileIndex((Species)9));
+                Assert.IsTrue(LevelStudio.RemoveToy(catalog, 0, deleteAssetFile: true));
+                Assert.AreEqual(1, catalog.Count);
+            }
+            finally
+            {
+                Object.DestroyImmediate(catalog);
+                AssetDatabase.DeleteAsset(folder);
+            }
+        }
+
+        /// <summary>Verifies PowerUpCatalog CRUD supports reordering, duplication, Level 4+ unlocks, and deletion.</summary>
+        [Test]
+        public void PowerUpCatalogCrudSupportsDynamicEntries()
+        {
+            const string folder = "Assets/_PlushParade/PowerUps/CrudTestTemp";
+            AssetDatabase.CreateFolder("Assets/_PlushParade/PowerUps", "CrudTestTemp");
+            var catalog = ScriptableObject.CreateInstance<PowerUpCatalog>();
+            try
+            {
+                var a = LevelStudio.CreatePowerUpAsset(catalog, Core.Tool.Hint, folder);
+                a.stage = 5; // beyond the old [Range(1,3)] limit
+                Assert.AreEqual(5, a.stage);
+                var b = LevelStudio.DuplicatePowerUpAsset(catalog, a);
+                Assert.AreEqual(2, catalog.Count);
+                Assert.IsTrue(LevelStudio.MovePowerUp(catalog, 1, -1));
+                Assert.AreSame(b, catalog.tools[0]);
+                Assert.IsTrue(LevelStudio.RemovePowerUp(catalog, 0, deleteAssetFile: true));
+                Assert.AreEqual(1, catalog.Count);
+                Assert.IsTrue(LevelStudio.RemovePowerUp(catalog, 0, deleteAssetFile: true));
+                Assert.AreEqual(0, catalog.Count);
+            }
+            finally
+            {
+                Object.DestroyImmediate(catalog);
+                AssetDatabase.DeleteAsset(folder);
+            }
+        }
     }
 }

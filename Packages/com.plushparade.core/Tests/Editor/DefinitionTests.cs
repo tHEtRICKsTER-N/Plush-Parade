@@ -17,7 +17,8 @@ namespace PlushParade.Core.Tests
             var invalid = new LevelDefinition(3, TimeSpan.Zero,
                 Box(0, G(Bunny, 9), G(Bunny, 1)), Box(0, G((Species)99, -2)),
                 new BoxDefinition("", 3, G(Bear, 0)), null);
-            var errors = LevelValidator.Validate(invalid);
+            var knownSpecies = (Species[])Enum.GetValues(typeof(Species));
+            var errors = LevelValidator.Validate(invalid, knownSpecies);
             CollectionAssert.IsSubsetOf(new[] { "Interval", "Id", "Port", "Count", "Adjacent", "Size",
                 "Species", "MissingBox", "Total" }, errors.Select(e => e.Code));
             Assert.IsTrue(errors.Any(e => e.Code == "Size" && e.BoxId == "0" && e.Message.Length > 0));

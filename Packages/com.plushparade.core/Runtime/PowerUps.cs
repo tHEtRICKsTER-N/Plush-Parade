@@ -72,6 +72,9 @@ namespace PlushParade.Core
             forecasting = true;
         }
 
+        /// <summary>Returns an isolated forecasting copy suitable for <see cref="SolvabilitySolver"/>.</summary>
+        internal GameSession CloneForSearch() => new GameSession(this);
+
         /// <summary>Resets tool charges and category locks for a fresh attempt and clamps the Hint search budget.</summary>
         public void Refill(int searchBudget = 24)
         {

@@ -19,7 +19,7 @@ namespace PlushParade.Tests
         public void CatalogMatchesArtworkAndProgression(Tool tool,int level,bool experimental)
         {
             var catalog=AssetDatabase.LoadAssetAtPath<PowerUpCatalog>("Assets/_PlushParade/PowerUps/Catalog.asset");
-            Assert.AreEqual(5,catalog.tools.Length);
+            Assert.AreEqual(5,catalog.tools.Count);
             var entry=catalog.Find(tool);
             Assert.AreEqual(level,entry.stage);
             Assert.AreEqual(experimental,entry.experimental);

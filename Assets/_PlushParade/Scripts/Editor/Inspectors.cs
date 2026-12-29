@@ -131,6 +131,29 @@ namespace PlushParade.Editor
         }
     }
 
+    [CustomEditor(typeof(ToyCatalog))]
+    sealed class ToyCatalogInspector : UnityEditor.Editor
+    {
+        public override void OnInspectorGUI()
+        {
+            if (GUILayout.Button("Open Toys Dashboard", GUILayout.Height(30))) LevelStudio.Open();
+            EditorGUILayout.Space(4);
+            DrawDefaultInspector();
+            if (GUILayout.Button("Bake Toy Silhouettes")) SilhouetteBaker.Bake();
+        }
+    }
+
+    [CustomEditor(typeof(PowerUpCatalog))]
+    sealed class PowerUpCatalogInspector : UnityEditor.Editor
+    {
+        public override void OnInspectorGUI()
+        {
+            if (GUILayout.Button("Open Power-Ups Dashboard", GUILayout.Height(30))) LevelStudio.Open();
+            EditorGUILayout.Space(4);
+            DrawDefaultInspector();
+        }
+    }
+
     /// <summary>
     /// Custom Inspector and Scene view gizmos for optional handcrafted <see cref="BoardLayout"/> prefabs.
     /// </summary>

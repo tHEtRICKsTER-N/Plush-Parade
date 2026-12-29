@@ -20,7 +20,7 @@ namespace PlushParade
         void Warn(string message) => Warnings.Add(prefix + message);
 
         /// <summary>Validates every entry in <paramref name="catalogue"/> using each level's own <see cref="StitchPolicy"/>.</summary>
-        public static LevelChecks Campaign(Campaign catalogue)
+        public static LevelChecks Campaign(Campaign catalogue, ToyCatalog toys = null)
         {
             var report = new LevelChecks();
             if (!catalogue)
@@ -47,7 +47,7 @@ namespace PlushParade
                 if (!seen.Add(level))
                     report.Error($"{level.DisplayLabel} is listed more than once.");
                 layoutKeys.Add(LayoutSignature(level));
-                report.Check(level, enforcePolicy: true);
+                report.Check(level, enforcePolicy: true, toys);
             }
             if (catalogue.levels.Count >= 2 && layoutKeys.Count < 2)
                 report.Warnings.Add("All levels share the same layout. Consider adding layout variety.");
@@ -55,7 +55,7 @@ namespace PlushParade
         }
 
         /// <summary>Validates a single <see cref="LevelAsset"/> including geometry, box contents, and stitch policy.</summary>
-        public static LevelChecks Level(LevelAsset level, bool enforceStitchPolicy = true)
+        public static LevelChecks Level(LevelAsset level, bool enforceStitchPolicy = true, ToyCatalog toys = null)
         {
             var report = new LevelChecks { prefix = (level ? level.DisplayLabel : "Level") + " · " };
             if (!level)
@@ -63,7 +63,7 @@ namespace PlushParade
                 report.Error("Missing level asset.");
                 return report;
             }
-            report.Check(level, enforceStitchPolicy);
+            report.Check(level, enforceStitchPolicy, toys);
             return report;
         }
 
@@ -77,7 +77,7 @@ namespace PlushParade
             return $"spec:{r.halfWidth}x{r.halfHeight}:c{r.cornerSlots}:s{(r.compactSideCorners ? 1 : 0)}:{docks}";
         }
 
-        void Check(LevelAsset level, bool enforcePolicy)
+        void Check(LevelAsset level, bool enforcePolicy, ToyCatalog toys)
         {
             if (level.customLayoutPrefab)
             {
@@ -104,10 +104,11 @@ namespace PlushParade
                 return;
             }
 
+            var validSpecies = toys && toys.Count > 0 ? toys.ValidSpecies(activeOnly: false) : null;
             var def = level.Convert();
             var issues = enforcePolicy
-                ? CampaignValidator.Validate(def, level.stitchPolicy)
-                : LevelValidator.Validate(def);
+                ? CampaignValidator.Validate(def, level.stitchPolicy, validSpecies)
+                : LevelValidator.Validate(def, validSpecies);
             foreach (var issue in issues) Error(issue.ToString());
             foreach (var box in def.Boxes)
             {
@@ -118,7 +119,10 @@ namespace PlushParade
                 Error("Board is already solved.");
             var totals = def.Boxes.SelectMany(b => b.Groups).GroupBy(g => g.Species);
             foreach (var group in totals)
-                if (group.Sum(g => (long)g.Count) != 8) Warn($"Expected eight {group.Key} toys.");
+            {
+                string label = toys ? toys.DisplayName(group.Key) : group.Key.ToString();
+                if (group.Sum(g => (long)g.Count) != 8) Warn($"Expected eight {label} toys.");
+            }
         }
 
         /// <summary>Validates a <see cref="RouteSpec"/> geometry by checking dimensions, docks, and clearances.</summary>

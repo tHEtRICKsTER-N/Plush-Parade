@@ -42,8 +42,12 @@ namespace PlushParade
         [Range(0,1)] public float musicVolume = .23f;
 
         [Header("Character calls in Species order")]
-        /// <summary>Animal departure call clips in Species enum order (Bunny first).</summary>
-        [Tooltip("One clip per species, starting with Bunny. Empty slots are silent.")]
+        /// <summary>Optional ToyCatalog used to resolve departure voice clips by numeric ID.</summary>
+        [Tooltip("Optional ToyCatalog asset resolving departure call clips by numeric ID.")]
+        public ToyCatalog toyCatalog;
+
+        /// <summary>Fallback animal departure call clips in Species enum order (Bunny first).</summary>
+        [Tooltip("Fallback clip array per species when ToyCatalog is unset. Empty slots are silent.")]
         public AudioClip[] calls = new AudioClip[7];
 
         /// <summary>Base gain for character voice calls before the Voice slider.</summary>
@@ -69,9 +73,15 @@ namespace PlushParade
         /// <summary>Queues the voice clip for <paramref name="species"/> and attempts immediate playback.</summary>
         public void Call(Core.Species species)
         {
-            int i=(int)species-1;
-            if (i<0 || i>=calls.Length || !calls[i] || callVolume<=0) return;
-            pending.Enqueue(calls[i]);
+            if (callVolume <= 0) return;
+            AudioClip clip = toyCatalog ? toyCatalog.CallClip(species) : null;
+            if (!clip && !toyCatalog)
+            {
+                int i = (int)species - 1;
+                if (i >= 0 && calls != null && i < calls.Length) clip = calls[i];
+            }
+            if (!clip) return;
+            pending.Enqueue(clip);
             PlayNext();
         }
 

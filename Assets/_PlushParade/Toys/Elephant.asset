@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac2abfb2463909f4eab2868a7ec68da1, type: 3}
+  m_Name: Elephant
+  m_EditorClassIdentifier: PlushParade.Runtime::PlushParade.ToyDefinition
+  id: 5
+  displayName: Elephant
+  active: 1
+  prefab: {fileID: 919132149155446097, guid: 30f6746baa5a5b84399b79f1b53fdb7a, type: 3}
+  callClip: {fileID: 8300000, guid: 25f71a8742260704eb1bbc80c934f7c7, type: 3}
+  portrait: {fileID: 2800000, guid: 2f5b2f7cfc7d9154ea232cd79bda161d, type: 3}
+  swatchColor: {r: 0.59, g: 0.77, b: 0.96, a: 1}

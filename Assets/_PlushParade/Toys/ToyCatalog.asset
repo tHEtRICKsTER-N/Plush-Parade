@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e3a07c4662c467d4bb4e2921f0e5fdb4, type: 3}
+  m_Name: ToyCatalog
+  m_EditorClassIdentifier: PlushParade.Runtime::PlushParade.ToyCatalog
+  toys:
+  - {fileID: 11400000, guid: cd7b3d6112d42f04288af08aa708e496, type: 2}
+  - {fileID: 11400000, guid: a5d9969f7cb19184ebaef3829cb8341e, type: 2}
+  - {fileID: 11400000, guid: 1ad0a9a28dd0f2449a3d976d4ec2bf92, type: 2}
+  - {fileID: 11400000, guid: 07aead6c1b7def244aeeb1614a32cc1d, type: 2}
+  - {fileID: 11400000, guid: 20f4d24edd490c34e9cd3012a93bb441, type: 2}
+  - {fileID: 11400000, guid: fbba8802c31a7eb4aafd700a60d4b84e, type: 2}
+  - {fileID: 11400000, guid: 920c27c446da7e445acbf00f2b220644, type: 2}
+  - {fileID: 11400000, guid: e8d04bce99918e4438424a7967d7a00f, type: 2}

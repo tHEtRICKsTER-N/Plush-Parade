@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac2abfb2463909f4eab2868a7ec68da1, type: 3}
+  m_Name: Cat
+  m_EditorClassIdentifier: PlushParade.Runtime::PlushParade.ToyDefinition
+  id: 7
+  displayName: Cat
+  active: 1
+  prefab: {fileID: 919132149155446097, guid: a35444dfc418e764f846e6f94d84fb19, type: 3}
+  callClip: {fileID: 8300000, guid: 9ba13db89c43e3b46846726943b43fbc, type: 3}
+  portrait: {fileID: 2800000, guid: bd61f6c197dc7084cab0112764d2e781, type: 3}
+  swatchColor: {r: 0.77, g: 0.66, b: 0.93, a: 1}
