@@ -26,7 +26,7 @@ Read the [assignment](Assignment.pdf) for the submission requirements. The [game
 
 ## Working agreements
 
-- Keep Git local. Do not add a remote or publish the project.
+- Publish source and release builds to [tHEtRICKsTER-N/Plush-Parade](https://github.com/tHEtRICKsTER-N/Plush-Parade). Exclude unused third-party Asset Store packs via `.gitignore` (keeping only the three referenced SFX WAVs tracked).
 - Use only the live Blender MCP connection for Blender work. Preserve existing user scenes.
 - For later Unity Editor operations, read the installed official unity:unity-cli skill before connecting and use the official Unity CLI. Use Graphify for Unity dependency and impact analysis, keep graphs outside Assets and verify findings against source and saved scene references. Diagnose and report missing tools before substituting a workflow.
 - After each milestone, update the asset register, unresolved issues and development log. Record actual outputs and verification separately from plans.

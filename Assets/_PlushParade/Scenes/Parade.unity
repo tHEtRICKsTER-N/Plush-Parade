@@ -435,6 +435,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5208fbf8370f2f842997e0cf9db53a69, type: 3}
   m_Name: 
   m_EditorClassIdentifier: PlushParade.Runtime::PlushParade.GameBootstrap
+  catalog: {fileID: 11400000, guid: 87777885668b97f4fb9bbb97a1d2304c, type: 2}
   feedback: {fileID: 2066148486}
   fixedSeed: 0
   art:

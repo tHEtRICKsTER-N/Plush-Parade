@@ -12,8 +12,11 @@ namespace PlushParade
 
     public sealed class BoardLayout : MonoBehaviour
     {
+        [Tooltip("Conveyor points in travel order, including each dock crossing.")]
         public Transform[] slots = Array.Empty<Transform>();
+        [Tooltip("Each dock ties a box to one of the conveyor slots.")]
         public Dock[] docks = Array.Empty<Dock>();
+        [Tooltip("Board width and depth used to fit the portrait camera.")]
         public Vector2 size;
         public int Index(Dock dock) => Array.IndexOf(slots, dock.port);
 

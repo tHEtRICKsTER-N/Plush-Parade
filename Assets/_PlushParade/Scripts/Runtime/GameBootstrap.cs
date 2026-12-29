@@ -1,4 +1,5 @@
 using System;
+using DG.Tweening;
 using PlushParade.Core;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -6,19 +7,27 @@ using Screen = UnityEngine.Device.Screen;
 
 namespace PlushParade
 {
-    public sealed class GameBootstrap : MonoBehaviour
+    public sealed partial class GameBootstrap : MonoBehaviour
     {
+        [Header("Scene connections")]
+        [Tooltip("Plays music, toy voices, effects and haptics for this scene.")]
         public Feedback feedback;
-        [Tooltip("Zero rolls a fresh campaign. A nonzero seed reproduces the Level Editor preview.")]
+        [Tooltip("Zero resumes the saved campaign. A nonzero seed reproduces the Level Editor preview.")]
         public int fixedSeed;
         public int Seed { get; private set; }
+        [Tooltip("Prefabs used to assemble the conveyor, toys and boxes at runtime.")]
         public WorkshopArt art;
+        [Tooltip("Decorations for each stage. Keep entries in level order.")]
         public WorkshopRoom room = new();
+        [Tooltip("Parent for the current generated route. Rebuilt on retry and level changes.")]
         public Transform board;
+        [Tooltip("Orthographic camera used for framing and tap detection.")]
         public Camera view;
+        [Tooltip("Saved HUD prefab. Menu overlays are created separately at startup.")]
         public HudView hud;
+        [Tooltip("Keep at 1 for the saved campaign. Choose 2 or 3 to preview without changing saves.")]
         [Range(1,3)] public int startLevel = 1;
-        public GameState State => session.State;
+        public GameState State => session?.State;
         public int Number { get; private set; }
         public Panel Dialog { get; private set; }
         BoardPresenter presentation;
@@ -29,31 +38,44 @@ namespace PlushParade
         bool suspended, skipFrame;
         float finishing;
 
-        void Start()
+        // Load the artwork and preferences first. Only a menu tap creates a session.
+        System.Collections.IEnumerator Start()
         {
             if (Application.isMobilePlatform) Screen.orientation = ScreenOrientation.Portrait;
+            FrameRatePolicy.Apply();
+            yield return CreateFrontEnd();
             feedback.Setup(view,hud);
+            RestoreMix();
             ui = new HudPresenter(hud,view);
-            Load(startLevel,true);
+            loadingTarget=.76f;
+            yield return null;
+            BuildTools();
+            hud.gameObject.SetActive(false);
+            loadingTarget=1;
+            while (loadProgress<1) yield return null;
+            ChangeScreen(EnterMenu,true);
         }
 
-        void Load(int number,bool fresh = false)
+        // Reuse the campaign seed on retry. Non-negative scenarios are developer trials.
+        void Load(int number,bool opening = false, int scenario = -1)
         {
             presentation?.Dispose();
             Number = number;
-            if (fresh) Seed = fixedSeed != 0 ? fixedSeed : UnityEngine.Random.Range(1,int.MaxValue);
             feedback.ResetBoard();
             feedback.PlayMusic(number);
             var level = ScriptableObject.CreateInstance<LevelAsset>();
             level.layout = RouteBuilder.Build(number,art.CreateTile);
             PuzzleGenerator.Generate(level,number,Seed);
+            if (scenario>=0) PuzzleGenerator.FillOriginal(level,number);
             session = new GameSession(level.Convert());
+            winRecorded=false;
             presentation = new BoardPresenter(level.layout,board,art,State,feedback);
             room.Build(presentation,number);
             Destroy(level);
             Dialog = Panel.None;
             finishing = 0;
-            ui.Begin(number,fresh && number == 1);
+            ui.Begin(number,opening && number == 1);
+            ResetTools(scenario);
             Fit();
             Deliver();
         }
@@ -73,6 +95,7 @@ namespace PlushParade
         void Update()
         {
             if (suspended || skipFrame) { skipFrame = false; return; }
+            if (FrontEndInput()) return;
             if (area != Screen.safeArea || screenSize.x != Screen.width || screenSize.y != Screen.height)
             {
                 Fit();
@@ -81,7 +104,7 @@ namespace PlushParade
             }
             if (Dialog == Panel.None)
             {
-                if (State.Result == Status.Playing)
+                if (State.Result == Status.Playing && !ToolsFrozen())
                 {
                     long tick = State.Tick;
                     session.Advance(TimeSpan.FromSeconds(Time.unscaledDeltaTime));
@@ -90,6 +113,12 @@ namespace PlushParade
                 }
                 if (State.Result != Status.Playing)
                 {
+                    if (State.Result==Status.Won && !winRecorded)
+                    {
+                        winRecorded=true;
+                        if (!testBoard && !PreviewRun)
+                            CampaignSave.Win(Number,Seed);
+                    }
                     finishing += Mathf.Min(.05f,Time.unscaledDeltaTime);
                     if (finishing >= (State.Result == Status.Won ? 1.15f : .2f))
                         Show(State.Result == Status.Lost ? Panel.Lost : Number == 3 ? Panel.Finale : Panel.Won);
@@ -99,13 +128,14 @@ namespace PlushParade
             if (hud.Locked) return;
             if (Keyboard.current?.escapeKey.wasPressedThisFrame == true)
             {
-                if (Dialog == Panel.Pause) Show(Panel.None);
-                else if (Dialog == Panel.None) Show(Panel.Pause);
+                if (DismissTools()) return;
+                if (Dialog == Panel.None) OpenPause();
                 return;
             }
             var pointer = Pointer.current;
             if (pointer == null) return;
             Vector2 p = pointer.position.ReadValue();
+            if (Dialog==Panel.None && ToolInput(pointer,p)) return;
             if (pointer.press.wasPressedThisFrame) Press(p);
             if (pointer is Touchscreen screen &&
                 screen.primaryTouch.phase.ReadValue() == UnityEngine.InputSystem.TouchPhase.Canceled)
@@ -125,6 +155,8 @@ namespace PlushParade
                 if (id != null)
                 {
                     var result = session.TryRelease(id);
+                    ClearAdvice();
+                    RefreshTools();
                     if (result.Accepted) Deliver(true);
                     else
                     {
@@ -144,11 +176,13 @@ namespace PlushParade
         {
             foreach (var e in session.DrainEvents()) presentation.Apply(e);
             ui.Refresh(State,presentation,accepted);
+            SyncTools();
             room.ShowLower(!hud.hint.transform.parent.gameObject.activeSelf);
         }
 
         void Show(Panel panel)
         {
+            CloseTools(panel);
             if (panel == Panel.Won || panel == Panel.Finale) feedback.Celebrate();
             Dialog = panel;
             presentation.Pause(panel != Panel.None);
@@ -170,28 +204,42 @@ namespace PlushParade
             }
             if (key == Key.Restart)
             {
-                if (State.HasProgress) Show(Panel.Pause);
-                else Load(Number);
+                OpenPause();
             }
-            else if (Dialog == Panel.Pause && key != Key.Secondary) Show(Panel.None);
-            else if (key == Key.Secondary || (key == Key.Primary && Dialog == Panel.Lost)) Load(Number);
-            else if (key == Key.Primary && Dialog == Panel.Won) Load(Number+1);
-            else if (key == Key.Primary && Dialog == Panel.Finale) Load(1,true);
+            else if (Dialog==Panel.Finale && key==Key.Secondary) GoHome();
+            else if (key == Key.Secondary || (key == Key.Primary && Dialog == Panel.Lost))
+                ChangeScreen(()=>Load(Number),false,true);
+            else if (key == Key.Primary && Dialog == Panel.Won)
+                ChangeScreen(()=>Load(Number+1),false);
+            else if (key == Key.Primary && Dialog == Panel.Finale)
+                ChangeScreen(()=>StartRun(true),false);
         }
 
         void OnApplicationFocus(bool focused)
         {
-            if (!focused && hud) hud.Cancel();
+            if (focused) FrameRatePolicy.Apply();
+            else { ReleaseFrontInput(); if (presentation!=null) { hud.Cancel(); DismissTools(); } }
         }
 
         void OnApplicationPause(bool pause)
         {
             suspended = pause;
+            if (pause)
+            {
+                ReleaseFrontInput();
+                if (presentation!=null) DismissTools();
+            }
+            else FrameRatePolicy.Apply();
             skipFrame = true;
             if (hud) hud.Cancel();
-            presentation?.Pause(pause || Dialog != Panel.None);
+            presentation?.Pause(pause || Dialog != Panel.None || changing);
         }
 
-        void OnDestroy() => presentation?.Dispose();
+        void OnDestroy()
+        {
+            DOTween.Kill(this);
+            if (overlay) Destroy(overlay.gameObject);
+            presentation?.Dispose();
+        }
     }
 }

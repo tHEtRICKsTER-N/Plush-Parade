@@ -125,3 +125,29 @@ Record the date, milestone, files changed, decisions, checks actually run, unres
 - Added [FPS and WIN](../Documentation/index.html#development) to the safe-area header. DevelopmentHud uses existing sprites and fonts. GameBootstrap checks eligibility before opening the standard completion panel. Core and the saved scene are unchanged.
 - Refreshed Graphify and checked HudView against Parade. All 63 Edit Mode tests passed. Unity CLI pointer checks at 1080 × 2280 covered all three stages, Replay, Next and Play Again. With Development Build off, both controls disappeared and a direct Win command was ignored. Restored the original disabled flag. Two DOTween lifecycle warnings during compilation. Final console clean.
 - The user will build and test on Android. [Next session](NEXT_SESSION.md) starts power-up design.
+
+## 020 · Power-up gameplay prototype
+
+- Added a [temporary tray](../Documentation/index.html#next), shared allowances, simulation copies, bounded Hint, single-toy Thimble and exposed Scissors. Spyglass and Stopper are opt-in experiments. Added Level Studio trial controls, seven development scenario buttons and an Inspector catalog. The saved Parade scene gained only the catalog reference.
+- The Unity CLI baseline passed 63 Edit Mode tests. The expanded suite passed 72, including predictions on five seeds per stage. At 1080 × 2280, simulated taps opened Tools, cancelled and used Thimble, cut at 20/20, previewed a lap and armed Stopper at A. The CLI warned that the manual Input System controls have no UI raycast receiver. Live state confirmed the actions. Two known DOTween lifecycle warnings appeared during compilation.
+- Verified the handbook offline in Edge, including links, navigation, script filtering, the release demo and the allowance example. Await gameplay review before tray art. Device performance and physical input remain open.
+
+## 021 · Sewing Tray review
+
+- Gameplay approved. Captured the three boards at seed 427 with the official Unity CLI. Hid the prototype tray in Play Mode and captured alternate lower-prop states for levels 2 and 3. Restored Development Build. No scene or runtime changes.
+- Added an [offline comparison](../Documentation/guide/tray-review.html) of three treatments. Checked controls, image loading, bounds, category locks and selection at 360 and 1180 CSS pixels wide. These are browser layout checks. The Unity captures use one 1080 × 2280 profile. Await visual approval before producing models.
+
+## 022 · Button Garland integration
+
+- Integrated option B with original Blender models and icons, articulated Scissors, contextual locks and locally saved lessons. See the [three Unity captures](../Documentation/guide/garland-review.png) at seed 427. Spyglass and Stopper remain development experiments. Test boards cannot advance the campaign and tool updates skip the menu when there is no active session.
+- The official Unity CLI passed 78 of 78 Edit Mode tests in an isolated copy. A separate temporary Play Mode test passed from Home through a full-belt cut, pause and resume, charge reset, Hint and return home. Blade separation reached 34 degrees while simulation ticks stayed fixed. Two DOTween lifecycle warnings appeared during earlier compilation. The offline handbook passed 153 local reference checks and interactive examples in Edge.
+- The three generated workshop sounds could not be transferred locally. Tool cues use the existing click until Sound fields are assigned. Android builds, frame pacing, touch, vibration and device audio remain for the [hardware review](NEXT_SESSION.md).
+
+
+## 023 · 2026-12-29 · GitHub release, README & documentation audit
+
+- Unlocked Hint, Thimble and Scissors from Level 2 with on-board cues (pointing hand for Hint, pulsing circles for Thimble and Scissors). All 90 Edit Mode tests (36 Core + 54 Editor/runtime) pass in Unity 6000.7.0f1.
+- Excluded unused third-party Asset Store folders (`Assets/Lana Studio/` and unused files in `Assets/Free UI Click Sound Effects Pack/`) via `.gitignore`, keeping only the three referenced SFX WAVs tracked in Git.
+- Verified `Build/PlushParade.apk` (42,836,887 bytes / 40.85 MB, `com.plushparade.game`, `versionCode 1`, `versionName 1.0.0`, ARM64-only, `minSdk 26`, `targetSdk 36`, non-debuggable, 0 corrupt ZIP entries, SHA-256 `B2B63CA6E612359C26505CDACB2EA9AD9ACDF85D5D9A8598A4A9156E392188D4`).
+- Updated [README.md](../README.md), [developer handbook](../Documentation/index.html), [asset register](ASSETS.md), [project notes](README.md) and [release handoff](NEXT_SESSION.md) to fix stale test counts (78 → 90), unlock descriptions and broken image/asset links (`Art/Branding/Launcher.png`, `PowerUps/Materials/Enamel.mat`, `PowerUps/Icons/*.png`).
+- Completed merge with `origin/main`, pushed to `tHEtRICKsTER-N/Plush-Parade`, tagged `v1.0.0` and published `PlushParade.apk` as a GitHub Release. Physical Android device validation and the Bear departure clip remain open.

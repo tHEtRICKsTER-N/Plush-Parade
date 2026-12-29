@@ -89,3 +89,25 @@ Sound generated six original effects. The [mono WAVs](../Assets/_PlushParade/Aud
 [SalutingGuard.blend](../Art/Blender/SalutingGuard.blend) supersedes the static S06 in MapleAtelier. Blender MCP split the original guard into GuardBody (5,568 triangles) and SaluteArm (424), with a stationary two-triangle shadow under GuardRig. Preserve the arm origin at the shoulder. Export Glint separately to S12. The three reused stars and guard solids share Maple.mat. The contact plane uses MapleContact.mat.
 
 Sound generated a new wooden clack. The trimmed [mono PCM clip](../Assets/_PlushParade/Audio/GuardClack.wav) is 185 ms at 24 kHz. Feedback plays it at 0.55 gain, 160 ms into the salute. The [preview](../Documentation/guide/guard-salute.mp4) combines sampled Unity frames with the effect at its cue.
+
+## Power-up prototype
+
+[Catalog.asset](../Assets/_PlushParade/PowerUps/Catalog.asset) references Hint, Thimble, Scissors, Spyglass and Stopper definitions in the same directory. Parade assigns the catalog to GameBootstrap. The temporary tray reuses the existing HUD font and groove sprite. The preview uses translucent labels. No production tool meshes, icons or audio have been added at the gameplay checkpoint.
+
+## Sewing Tray studies
+
+The [interactive comparison](../Documentation/guide/tray-review.html) contains editable SVG icon studies and CSS layouts. The tray-level PNGs show the three seed 427 boards. The tray-clear variants show levels 2 and 3 with the lower props hidden. [Tray options](../Documentation/guide/tray-options.png) shows the default comparison. These files are documentation only.
+
+## Button Garland · option B
+
+The [main Blender scene](../Art/Blender/ButtonGarland.blend) contains five original miniature tools. The [articulated Scissors](../Art/Blender/SnipRig.blend) supplies East, West and Pivot in SnipRig.fbx. Keep the pivots at the hinge. The original single-mesh version is the icon pose. Each prefab uses [Enamel.mat](../Assets/_PlushParade/PowerUps/Materials/Enamel.mat) with Stylized Lit and the 16-color Enamel.asset palette. Import the transparent 256 × 256 renders as single sprites with mipmaps off.
+
+| Tool | Render | Activation |
+|---|---|---|
+| Hint | [Lens](../Assets/_PlushParade/PowerUps/Icons/Hint.png) | Magnifier travels to the suggested group |
+| Thimble | [Enamel thimble](../Assets/_PlushParade/PowerUps/Icons/Thimble.png) | Single release |
+| Scissors | [Brass hinge](../Assets/_PlushParade/PowerUps/Icons/Scissors.png) | Blades close around the pivot |
+| Spyglass | [Telescope](../Assets/_PlushParade/PowerUps/Icons/Spyglass.png) | Experimental ghost preview |
+| Stopper | [Wooden button](../Assets/_PlushParade/PowerUps/Icons/Stopper.png) | Experimental catch skip |
+
+The three original Sound recordings have not transferred to the project. Null Sound fields use the existing interface click. See the [integration notes](NEXT_SESSION.md).

@@ -6,6 +6,9 @@ namespace PlushParade
     // Draw the glove and expanding contact ring in canvas units.
     public sealed class TapGuide : Graphic
     {
+        // Target selection uses a continuous halo without the tutorial glove.
+        public bool ringOnly;
+        public Color accent = new Color32(96,255,210,255);
         float elapsed;
 
         protected override void OnEnable()
@@ -24,6 +27,15 @@ namespace PlushParade
         {
             mesh.Clear();
             float phase=Mathf.Repeat(elapsed,1.32f);
+            if(ringOnly)
+            {
+                float wave=.5f+.5f*Mathf.Cos(phase*(2*Mathf.PI/1.32f));
+                float radius=54+9*wave;
+                Ring(mesh,radius-6,19,new Color32(52,26,69,220));
+                Ring(mesh,radius,8,accent);
+                Ring(mesh,radius+15+wave*16,5,new Color(1,1,.85f,1-wave));
+                return;
+            }
             float press=Mathf.SmoothStep(0,1,phase/.32f)*(1-Mathf.SmoothStep(0,1,(phase-.43f)/.4f));
             float pulse=Mathf.Clamp01((phase-.27f)/.71f);
             if (pulse>0 && pulse<1)
@@ -72,6 +84,21 @@ namespace PlushParade
             }
             Pill(19,-121,4,17,ink);
             Pill(19,-121,4,12,new Color32(255,159,175,255));
+        }
+
+        static void Ring(VertexHelper mesh,float radius,float width,Color color)
+        {
+            for(int i=0;i<=48;i++)
+            {
+                float angle=i*Mathf.PI/24;
+                var axis=new Vector2(Mathf.Cos(angle),Mathf.Sin(angle));
+                int k=mesh.currentVertCount;
+                mesh.AddVert(axis*radius,color,Vector2.zero);
+                mesh.AddVert(axis*(radius+width),color,Vector2.zero);
+                if(i==0) continue;
+                mesh.AddTriangle(k-2,k,k-1);
+                mesh.AddTriangle(k-1,k,k+1);
+            }
         }
     }
 }

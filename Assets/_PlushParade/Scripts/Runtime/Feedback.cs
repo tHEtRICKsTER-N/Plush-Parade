@@ -8,9 +8,12 @@ namespace PlushParade
         public AudioClip button, seat, negative, clack;
         [Range(0,1)] public float clackVolume = .55f;
         public Material puff;
+        [Tooltip("Looping tracks in level order. The menu uses the first track.")]
         public AudioClip[] music;
+        [Tooltip("Base gain before the player's Music slider and crossfade.")]
         [Range(0,1)] public float musicVolume = .23f;
         [Header("Character calls in Species order")]
+        [Tooltip("One clip per species, starting with Bunny. Empty slots are silent.")]
         public AudioClip[] calls = new AudioClip[7];
         [Range(0,1)] public float callVolume = .39f;
         [Range(0,.1f)] public float pitchVariation = .035f;
@@ -41,7 +44,7 @@ namespace PlushParade
                 if (voice.isPlaying) continue;
                 voice.clip=pending.Dequeue();
                 voice.pitch=Random.Range(1-pitchVariation,1+pitchVariation);
-                voice.volume=callVolume;
+                voice.volume=callVolume*voiceGain;
                 voice.Play();
                 nextCall=Time.unscaledTime+.14f;
                 return;
@@ -70,8 +73,24 @@ namespace PlushParade
             return channel;
         }
 
+        float musicGain=1, voiceGain=1, songLevel, fadingLevel;
+
+        public void SetMix(float musicLevel, float effects, float speech)
+        {
+            musicGain=musicLevel;
+            voiceGain=speech;
+            source.volume=effects;
+            foreach (var voice in voices) voice.volume=callVolume*voiceGain;
+            if(song) song.volume=songLevel*musicGain;
+            if(fading) fading.volume=fadingLevel*musicGain;
+        }
+
         Tween Fade(AudioSource channel,float volume,float duration) =>
-            DOTween.To(()=>channel.volume,value=>channel.volume=value,volume,duration)
+            DOTween.To(()=>channel==song?songLevel:fadingLevel,value=>{
+                if(channel==song) songLevel=value;
+                else fadingLevel=value;
+                channel.volume=value*musicGain;
+            },volume,duration)
                 .SetTarget(channel).SetUpdate(true).SetLink(gameObject);
 
         public void PlayMusic(int stage)
@@ -81,6 +100,8 @@ namespace PlushParade
             var clip = music[stage-1];
             if (song.clip==clip && song.isPlaying) return;
             (song,fading) = (fading,song);
+            fadingLevel=songLevel;
+            songLevel=0;
             song.DOKill();
             fading.DOKill();
             if (fading.isPlaying)
@@ -158,6 +179,13 @@ namespace PlushParade
         }
 
         public void Click() => source.PlayOneShot(button,.56f);
+        public static bool VibrationOn => PlayerPrefs.GetInt("Parade.Vibration",1)!=0;
+        public void ToolCue(AudioClip clip)
+        {
+            if(clip) source.PlayOneShot(clip,.52f);
+            else Click();
+            Impact();
+        }
         public void Reject() => source.PlayOneShot(negative,.36f);
         public void Celebrate() => source.PlayOneShot(button,.68f);
 
@@ -177,6 +205,12 @@ namespace PlushParade
             StopShake();
             origin = view.transform.position;
             shake = view.transform.DOShakePosition(.105f,new Vector3(.024f,.042f,.014f),5,40,false,true);
+            Impact();
+        }
+
+        public void Impact()
+        {
+            if(!VibrationOn) return;
 #if UNITY_ANDROID && !UNITY_EDITOR
             using var player = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
             using var activity = player.GetStatic<AndroidJavaObject>("currentActivity");

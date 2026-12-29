@@ -28,15 +28,22 @@ namespace PlushParade
 
     public sealed class HudView : MonoBehaviour
     {
+        [Header("Portrait layout")]
+        [Tooltip("The safe frame contains the HUD. Its children follow the device cutout and aspect ratio.")]
         public RectTransform safe, bar, card, badge, header;
+        [Tooltip("Sliced pill sprite shared by the progress meter and runtime controls.")]
         public Image groove;
         public Text level, meter, warning, hint, cost, title, message, primaryLabel, secondaryLabel;
         public Image fill, shade, banner, portrait;
+        [Tooltip("Result portraits in order of win, loss and campaign completion.")]
         public Sprite[] portraits;
+        [Tooltip("Reusable pieces for the win animation. Feedback expands the pool at startup.")]
         public RectTransform[] confetti;
         public GameObject stripes;
         Sequence reveal;
         Tween pulse;
+        [Header("Input")]
+        [Tooltip("Restart opens Pause. Primary and secondary follow the visible result dialog.")]
         public CandyButton restart, primary, secondary;
         public bool Locked { get; private set; }
         CandyButton held;

@@ -19,6 +19,7 @@ namespace PlushParade.Editor
         readonly Dictionary<Species,Texture2D> pictures = new();
         readonly List<Row> clipboard = new();
         GameSession trial;
+        Core.Tool? trialTool;
         double lastTime;
         bool paused;
         int taps;
@@ -132,6 +133,7 @@ namespace PlushParade.Editor
                 ResetTrial();
             if (trial == null || paused || trial.State.Result != Status.Playing) return;
             double now = EditorApplication.timeSinceStartup;
+            if (trialTool.HasValue) { lastTime=now; return; }
             trial.Advance(TimeSpan.FromSeconds(Math.Clamp(now-lastTime,0,.15)));
             lastTime = now;
             if (trial.State.Tick == lastTick) return;
@@ -252,6 +254,8 @@ namespace PlushParade.Editor
         void StartTrial()
         {
             trial = new GameSession(level.Convert());
+            trial.Refill();
+            trialTool=null;
             lastTick = 0;
             paused = false;
             feedback = "";
@@ -364,6 +368,17 @@ namespace PlushParade.Editor
                 if (GUI.Button(bounds,GUIContent.none,GUIStyle.none) || GUI.Button(tag,GUIContent.none,GUIStyle.none))
                 {
                     if (trial==null) { selected=index; groupScroll=Vector2.zero; }
+                    else if (trialTool.HasValue)
+                    {
+                        var outcome=trial.Use(trialTool.Value,dock.id);
+                        feedback=outcome.Message;
+                        if(outcome.Accepted)
+                        {
+                            if(trialTool==Core.Tool.Thimble) taps++;
+                            trialTool=null;
+                            lastTime=EditorApplication.timeSinceStartup;
+                        }
+                    }
                     else if (!paused)
                     {
                         var result = trial.TryRelease(dock.id);
@@ -553,6 +568,20 @@ namespace PlushParade.Editor
             if (Button(new Rect(x+120,y+215,124,36),"Start over",Mint))
                 StartTrial();
             if (Button(new Rect(x,y+268,w,36),"Back to editing",Pink)) ResetTrial();
+            if(trial==null || state.Result!=Status.Playing) return;
+            for(int i=0;i<5;i++)
+            {
+                var tool=(Core.Tool)i;
+                if(!Button(new Rect(x+i%2*w/2,y+320+i/2*42,w/2-4,37),tool.ToString(),
+                    trialTool==tool ? Mint : Sand,"Trial only",!trial.Locked(tool))) continue;
+                if(GameSession.Information(tool))
+                {
+                    var outcome=trial.Use(tool);
+                    feedback=outcome.Target==null ? outcome.Message : "Try box "+outcome.Target;
+                }
+                else trialTool=trialTool==tool ? null : tool;
+            }
+            if(Button(new Rect(x+w/2,y+404,w/2-4,37),"Refill",Mint)) trial.Refill();
         }
     }
 }

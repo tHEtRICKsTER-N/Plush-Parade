@@ -92,7 +92,7 @@ namespace PlushParade
                     hud.Show(panel,"Level Complete!","All packed and ready to go!","Next Level","Replay",new Color32(244,163,184,255));
                     break;
                 case Panel.Finale:
-                    hud.Show(panel,"Game Complete!","All 3 levels complete!","Play Again","",Gold);
+                    hud.Show(panel,"Parade complete!","More Levels Coming Soon!","Replay","Home",Gold);
                     break;
                 case Panel.Lost:
                     hud.Show(panel,"Out of Space!","There wasn’t enough room for the next group.","Restart","",new Color32(201,182,228,255));

@@ -1,4 +1,15 @@
 const $ = selector => document.querySelector(selector);
+$('#tool-demo').addEventListener('click',event=>{
+    const button=event.target.closest('button');
+    if (!button) return;
+    const kind=button.dataset.kind;
+    for (const item of event.currentTarget.querySelectorAll('[data-kind]')) {
+        if (kind && item.dataset.kind!==kind) continue;
+        item.disabled=Boolean(kind);
+        item.textContent=item.textContent.split(' · ')[0]+(!kind?'':item===button?' · 0':' · 1 locked');
+    }
+    event.currentTarget.querySelector('p').textContent=kind?(kind==='info'?'Information used.':'Board change used.'):'Both allowances available.';
+});
 const sections = [...document.querySelectorAll('article section')];
 const nav = $('#contents');
 const entries = [];

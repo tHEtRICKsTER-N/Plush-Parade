@@ -11,9 +11,13 @@ namespace PlushParade
     [Serializable]
     public class WorkshopArt
     {
+        [Tooltip("Box, outgoing package and indicator prefabs used at each dock.")]
         public GameObject packing, parcel, lamp;
+        [Tooltip("Toy prefabs indexed by the Core species order.")]
         public GameObject[] toys;
+        [Tooltip("Materials for stitches and outlines on toys ready to leave.")]
         public Material thread, silhouette;
+        [Tooltip("Fixed route pieces. Straight, dock and corner models need readable meshes for rail batching.")]
         public GameObject platform, straight, dock, corner, bridge;
 
         public GameObject CreateTile(string code) => Object.Instantiate(code switch
@@ -36,6 +40,27 @@ namespace PlushParade
 
         internal readonly Feedback Effects;
         readonly MovingBelt belt;
+        readonly HashSet<Mesh> combinedRails = new();
+
+        // Combine only the fixed track. Lamps, packing flaps and trays move.
+        void BatchRails(WorkshopArt art)
+        {
+            var originals = new HashSet<Mesh>();
+            foreach (var prefab in new[]{art.straight,art.dock,art.corner})
+                foreach(var filter in prefab.GetComponentsInChildren<MeshFilter>())
+                    if(filter.sharedMesh && filter.sharedMesh.isReadable)
+                        originals.Add(filter.sharedMesh);
+
+            var rails = Layout.GetComponentsInChildren<MeshFilter>()
+                .Where(f=>originals.Contains(f.sharedMesh) && f.GetComponent<MeshRenderer>())
+                .ToArray();
+            if (rails.Length<2) return;
+            StaticBatchingUtility.Combine(rails.Select(f=>f.gameObject).ToArray(), Layout.gameObject);
+            foreach(var rail in rails)
+                if(rail.GetComponent<MeshRenderer>().isPartOfStaticBatch &&
+                   !originals.Contains(rail.sharedMesh))
+                    combinedRails.Add(rail.sharedMesh);
+        }
         readonly DepartureCalls calls = new();
         readonly Material silhouette;
         readonly Dictionary<Transform,Renderer> rims = new();
@@ -79,6 +104,11 @@ namespace PlushParade
             Effects = effects;
             Layout = layout;
             Layout.transform.SetParent(parent,false);
+#if UNITY_EDITOR || PARADE_BATCH_RAILS
+            BatchRails(art);
+#else
+            if (Debug.isDebugBuild) BatchRails(art);
+#endif
             silhouette=art.silhouette;
             var cotton=art.straight.GetComponentInChildren<Renderer>().sharedMaterial;
             belt = new MovingBelt(Layout,cotton);
@@ -182,6 +212,8 @@ namespace PlushParade
             if (!Layout) return;
             Layout.gameObject.SetActive(false);
             Object.Destroy(Layout.gameObject);
+            foreach(var mesh in combinedRails) if(mesh) Object.Destroy(mesh);
+            combinedRails.Clear();
         }
     }
 }

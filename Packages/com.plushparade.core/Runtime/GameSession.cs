@@ -13,7 +13,7 @@ namespace PlushParade.Core
         internal static bool Expired(int ticks, int capacity) => ticks >= capacity;
     }
 
-    public sealed class GameSession
+    public sealed partial class GameSession
     {
         private readonly List<GameEvent> events = new List<GameEvent>();
         private readonly List<BoxState> completions = new List<BoxState>();
@@ -48,16 +48,26 @@ namespace PlushParade.Core
         {
             var source = State.Boxes.FirstOrDefault(b => b.Id == boxId);
             var result = State.Evaluate(source);
-            if (!result.Accepted) return result;
+            if (!result.Accepted)
+            {
+                if (source?.StitchCost > 0 && (result.Reason == Rejection.Full ||
+                    result.Reason == Rejection.InsufficientStitchSpace)) StitchBlocked = true;
+                return result;
+            }
+            Reserve(source, result.Count);
+            Record(null, boxId);
+            return result;
+        }
 
+        void Reserve(BoxState source, int count)
+        {
             bool stitched = source.StitchCost > 0;
-            var batch = source.Reserve(result.Count, ref lastId);
-            State.Occupancy += result.Count;
-            State.Pending += result.Count;
+            var batch = source.Reserve(count, ref lastId);
+            State.Occupancy += count;
+            State.Pending += count;
             State.HasProgress = true;
             State.BlockedTicks = 0;
             events.Add(new GameEvent(EventKind.ReleaseAccepted, State.Tick, source, batch: batch, stitchBroken: stitched));
-            return result;
         }
 
         public void Advance(TimeSpan elapsed)
@@ -86,13 +96,20 @@ namespace PlushParade.Core
             bool collected = false;
             foreach (var box in State.Boxes)
             {
-                if (!(belt[box.Port] is Toy toy) || !box.Collect(toy)) continue;
+                if (!(belt[box.Port] is Toy toy)) continue;
+                if (StoppedBox == box.Id && box.CanCollect(toy))
+                {
+                    StoppedBox = null;
+                    continue;
+                }
+                if (!box.Collect(toy)) continue;
                 collected = true;
                 belt[box.Port] = null;
                 State.Occupancy--;
                 events.Add(new GameEvent(EventKind.ToyCollected, State.Tick, box, toy));
                 if (box.Sealed) completions.Add(box);
             }
+            if (State.Tick >= stopUntil) StoppedBox = null;
             foreach (var box in completions)
                 events.Add(new GameEvent(EventKind.BoxCompleted, State.Tick, box));
             completions.Clear();

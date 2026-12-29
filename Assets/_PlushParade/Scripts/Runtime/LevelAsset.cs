@@ -24,8 +24,11 @@ namespace PlushParade
     [CreateAssetMenu(menuName = "Plush Parade/Level")]
     public sealed class LevelAsset : ScriptableObject
     {
+        [Tooltip("Route with a dock for every box ID in this level.")]
         public BoardLayout layout;
+        [Tooltip("Milliseconds per belt step, independent of rendering frame rate.")]
         public int milliseconds = 180;
+        [Tooltip("Initial toy groups, ordered from the release end of each box.")]
         public List<Contents> boxes = new();
 
         public LevelDefinition Convert()

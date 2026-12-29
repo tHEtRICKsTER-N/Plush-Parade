@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7df2d5b601410fa4a8de1b0ddf513e2f, type: 3}
+  m_Name: Scissors
+  m_EditorClassIdentifier: PlushParade.Runtime::PlushParade.PowerUpDefinition
+  tool: 2
+  caption: Scissors
+  stage: 2
+  charges: 1
+  duration: 0.55
+  experimental: 0
+  icon: {fileID: 21300000, guid: efe61e0e6c644c441bcbe868a9928772, type: 3}
+  model: {fileID: 3327598905498903274, guid: 35f9fdbf5ce18ce43b882bf414b5f308, type: 3}
+  sound: {fileID: 0}
+  sparkle: {fileID: 0}

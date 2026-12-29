@@ -17,13 +17,15 @@ namespace PlushParade
             public bool idleMotion, guardBelow;
         }
 
+        [Tooltip("Shared room prefabs. Their instances belong to the current route and are discarded with it.")]
         public GameObject floor, guard, packingShade, glint;
         GuardView sentry;
+        [Tooltip("One set per level. Element 0 decorates Level 1.")]
         public Dressing[] stages = Array.Empty<Dressing>();
 
         Transform ground, upper, lower, soldier, companion;
         Dressing preset;
-        bool lowerFits, guardFits, companionFits;
+        bool lowerFits, guardFits, companionFits, guardInLowerSlot;
         const float FloorY = -.66f;
 
         public void Build(BoardPresenter owner,int stage)
@@ -75,9 +77,9 @@ namespace PlushParade
 
         public void ShowLower(bool visible)
         {
-            if (companion && !preset.guardBelow && companion.gameObject.activeSelf != (visible && companionFits))
+            if (companion && !guardInLowerSlot && companion.gameObject.activeSelf != (visible && companionFits))
                 companion.gameObject.SetActive(visible && companionFits);
-            if (soldier && preset.guardBelow && soldier.gameObject.activeSelf != (visible && guardFits))
+            if (soldier && guardInLowerSlot && soldier.gameObject.activeSelf != (visible && guardFits))
             {
                 if (!visible) sentry.Reset();
                 soldier.gameObject.SetActive(visible && guardFits);
@@ -114,7 +116,7 @@ namespace PlushParade
             Rect Slot(float x1,float y1,float x2,float y2) => Rect.MinMaxRect(x1,y1,x2,y2);
             var a = Slot(left,top,middle-gap,ceiling);
             var b = Slot(middle+gap,top,right,ceiling);
-            var c = Slot(left,safe.yMin+14*s,middle-gap,bottom);
+            var c = Slot(left,safe.yMin+195*s,middle-gap,bottom);
             // Taller routes on tablets leave useful strips beside the workbench.
             float edge = size.x*.5f/unit+14*s;
             var side = Slot(center.x+edge,center.y-175*s,right,center.y+175*s);
@@ -156,12 +158,13 @@ namespace PlushParade
                 return true;
             }
 
-            var d = Slot(middle+gap,safe.yMin+14*s,right,bottom);
+            var d = Slot(middle+gap,safe.yMin+195*s,right,bottom);
             Place(upper,a,preset.yaw,420,305,false);
-            var guardSlot = preset.guardBelow ? d : b;
+            guardInLowerSlot=preset.guardBelow && d.height>=112*s;
+            var guardSlot = guardInLowerSlot ? d : b;
             guardFits = Place(soldier,guardSlot,-3,210,360,true);
             if (guardFits) sentry.Fit(guardSlot,camera,frame);
-            companionFits = Place(companion,preset.guardBelow ? b : d,7,420,280,true);
+            companionFits = Place(companion,guardInLowerSlot ? b : d,7,420,280,true);
             lowerFits = Place(lower,c,-preset.yaw,390,275,false);
         }
     }

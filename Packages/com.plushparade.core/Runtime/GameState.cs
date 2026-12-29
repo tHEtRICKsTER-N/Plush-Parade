@@ -102,6 +102,15 @@ namespace PlushParade.Core
             return queue.ToArray();
         }
 
+        internal void Unlink()
+        {
+            var front = groups[0];
+            groups[0] = new Group(front.Species, front.Count);
+        }
+
+        internal bool CanCollect(Toy toy) => Count < BoxDefinition.Size &&
+            (Count == 0 || groups[0].Species == toy.Species);
+
         internal bool Collect(Toy toy)
         {
             if (Count == BoxDefinition.Size) return false;

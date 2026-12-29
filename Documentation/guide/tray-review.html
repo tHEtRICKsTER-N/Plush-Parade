@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plush Parade · Sewing Tray review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f9f5ef;color:#392546;font:15px/1.5 "Segoe UI",sans-serif}button,a{font:inherit;color:inherit}button{border:none;background:none;cursor:pointer;font-weight:650}button:focus-visible,a:focus-visible{outline:3px solid #108879;outline-offset:3px}
+main{width:min(1190px,95%);margin:auto;padding:23px 0 40px}header,.row,nav,.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}header{border-bottom:1px solid #dacfc7;padding-bottom:15px}header a{text-decoration:none;font-weight:700}.brand{letter-spacing:2px;font-size:12px;text-transform:uppercase;font-weight:800;color:#7a567f}.intro{margin:20px 0 14px}h1,h2,p{margin:0}h1,h2{font-family:"Trebuchet MS",sans-serif;letter-spacing:-.04em}h1{font-size:clamp(22px,3vw,36px)}p{color:#6d5c6c}nav{gap:14px;margin:17px 0 19px}.controls{gap:7px;font-weight:600;font-size:14px}.seg{display:flex;background:#eae3e9;padding:4px;border-radius:17px;gap:2px}.seg button,#reset{border-radius:13px;padding:7px 14px}.seg button[aria-pressed=true],#reset{background:#49305b;color:white}#reset{padding:10px 19px}
+section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+article{min-width:0}.heading{display:flex;align-items:center;gap:10px;margin:0 auto 10px;width:94%}h2{font-size:21px}.letter{border-radius:50%;font:900 15px/31px "Trebuchet MS";text-align:center;width:31px;background:#e7d9f4;color:#523965}
+.screen{width:100%;isolation:isolate;position:relative;container-type:inline-size;overflow:hidden;border-radius:20px;box-shadow:0 4px 12px #5836281c,0 0 0 1px #4a203026}
+.scene{width:100%;display:block}
+article p{margin:12px 3% 0;font-size:14px;min-height:42px}footer{margin-top:20px;border-top:1px solid #dacecc;padding-top:14px;color:#766277;font-size:14px}
+.tray{position:absolute;bottom:2.3cqw;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;height:18.6cqw;gap:3.6cqw;width:76cqw}
+.tray:before,.tray:after,.slot:before,.slot:after{content:"";position:absolute;pointer-events:none}
+.tray:before{inset:0;border-radius:7cqw;background:linear-gradient(165deg,#e1d3fa,#b298d4 72%,#a486c1);box-shadow:inset 0 .8cqw .5cqw #fff7,inset 0 -1cqw .7cqw #61487b59,0 .95cqw #735183,0 1.7cqw 1.7cqw #512c3759}
+.tray:after{inset:1.05cqw;border-radius:6cqw;border:.5cqw dashed #fff0d1}
+.slot{padding:0;isolation:isolate;position:relative;width:17cqw;height:18cqw;display:grid;place-items:center;z-index:1;flex:none;-webkit-tap-highlight-color:transparent}
+.slot:before{inset:.55cqw 0 1.45cqw;border-radius:5cqw;background:linear-gradient(#fffdf2,#ffe5c4);box-shadow:0 .85cqw #d4a679,0 1.5cqw .1cqw #785384,0 1.75cqw .7cqw #4f295e66,inset 0 .65cqw .45cqw #fff}
+.slot svg{width:14cqw;height:14cqw;position:relative;top:-.8cqw;filter:drop-shadow(.2cqw .6cqw .3cqw #6c35414d);transition:transform .16s ease;overflow:visible}
+.slot:hover svg{transform:translateY(-.55cqw) rotate(-5deg)}.slot:active{transform:translateY(.55cqw)}
+.count{position:absolute;bottom:.2cqw;right:-1.15cqw;min-width:6.35cqw;height:6.35cqw;padding:0 .5cqw;display:grid;place-items:center;background:#4b315f;color:white;border:.55cqw solid #fff6df;box-shadow:0 .55cqw .5cqw #58314150;border-radius:50%;font:900 4cqw/1 "Trebuchet MS",sans-serif}
+.pin{position:absolute;left:2.2cqw;width:4.1cqw;height:4.1cqw;border-radius:50%;box-shadow:inset 0 .5cqw .4cqw #fff8,0 .55cqw #895230,0 .75cqw .5cqw #572b5488;background:radial-gradient(circle at 35% 50%,#8b5034 9%,transparent 12%),radial-gradient(circle at 65% 50%,#8b5034 9%,transparent 12%),#e7a764;z-index:1}.pin:last-child{left:auto;right:2.2cqw}
+.B .tray{width:90cqw;gap:6cqw}.B .tray:before{inset:5cqw 7cqw;border-radius:3cqw;box-shadow:inset 0 .6cqw .4cqw #fff7,0 .75cqw #815690,0 1.4cqw 1.2cqw #60373955}.B .tray:after{inset:6cqw 8cqw;border-radius:2.5cqw}.B .pin{display:none}.B .slot{width:19cqw;height:20cqw}.B .slot:before{border-radius:50%;inset:0 0 1cqw;background:linear-gradient(#fff8f3,var(--felt));box-shadow:inset 0 0 0 1.2cqw var(--felt),0 1cqw var(--rim),0 1.8cqw 1.1cqw #60373973}.B .slot:after{inset:1.2cqw 1.2cqw 2.2cqw;border-radius:50%;border:.46cqw dashed #fff9db;z-index:-1}.B .count{background:var(--rim);right:-.3cqw}
+.C .tray{width:81cqw;gap:4cqw}.C .tray:before{border-radius:4cqw;background:repeating-linear-gradient(5deg,#ffecaa22 0 .38cqw,transparent .42cqw 1.5cqw),linear-gradient(#ffda99,#cf8355);box-shadow:inset 0 .65cqw .45cqw #fff0be,0 1cqw #995535,0 1.7cqw 1.5cqw #552a3466}
+.C .tray:after{inset:1.7cqw 2.1cqw 1.3cqw;background:repeating-linear-gradient(45deg,transparent 0 3cqw,#fff2 3.1cqw 3.45cqw),repeating-linear-gradient(-45deg,#fff0 0 3cqw,#60326822 3.1cqw 3.45cqw),#bba0d6;border:.5cqw dashed #fff3da;border-radius:3cqw;box-shadow:0 0 0 .6cqw #95604e,inset 0 .9cqw 1.3cqw #61417788}
+.C .slot{height:19cqw;width:18cqw}.C .slot:before{inset:1.25cqw .1cqw 1.15cqw;border-radius:4cqw 4cqw 2.8cqw 2.8cqw;background:linear-gradient(#fff6db,#ffdaa9);box-shadow:0 .6cqw #804960,0 1cqw 1cqw #4b244b70,inset 0 -.8cqw .5cqw #bf684a44,inset 0 .5cqw white}.C .slot svg{top:-2.15cqw;width:15cqw;height:15cqw}.C .pin{width:3.3cqw;height:3.3cqw;left:3.4cqw}.C .pin:last-child{left:auto;right:3.4cqw}.C .count{left:50%;transform:translateX(-50%);right:auto;border-radius:2cqw;min-width:9cqw;height:5.4cqw;bottom:.18cqw;background:#654174;font-size:3.7cqw}
+.five .tray{width:97cqw;gap:1.8cqw}.five .pin{display:none}.five .slot{width:16cqw;height:17cqw}.five .slot svg{width:13cqw;height:13cqw}
+.slot[aria-pressed=true]:before{background:linear-gradient(#dbfff3,#71dcba);box-shadow:0 0 0 .85cqw #fffcdb,0 0 0 1.6cqw #299e90,0 1.65cqw 1.2cqw #3e3756a1}
+.slot[aria-pressed=true] svg{transform:translateY(-.8cqw) rotate(6deg)}
+.slot[data-state=locked] svg,.slot[data-state=spent] svg{filter:grayscale(.68);opacity:.5}
+.slot[data-state=spent] .count{background:#86728e}.slot[data-state=locked] .count{border-radius:3.1cqw;min-width:8cqw;padding-left:3.5cqw}.slot[data-state=locked] .count:before,.slot[data-state=locked] .count:after{content:"";position:absolute;background:#fff3d4;width:2.7cqw;height:2cqw;border-radius:.4cqw;left:.9cqw;bottom:1cqw}.slot[data-state=locked] .count:after{width:1.15cqw;height:1.7cqw;border:.48cqw solid #fff3d4;background:none;bottom:2cqw;left:1.2cqw;border-radius:2cqw}
+.tip{position:absolute;bottom:23cqw;left:50%;transform:translateX(-50%);background:#fff8e9;box-shadow:0 .7cqw #99768f,0 1.3cqw 1.5cqw #5f384634;color:#452749;padding:1.2cqw 3cqw;font:700 3.6cqw/1.25 "Trebuchet MS";border-radius:4cqw;white-space:nowrap}.tip:empty{display:none}
+@media(max-width:780px){section{grid-template-columns:1fr;gap:24px}article{max-width:410px;margin:auto;width:100%}article p{min-height:auto}nav{justify-content:flex-start;gap:8px}.seg button{padding:6px 10px}.controls{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.C:not(.five) .tray{width:74cqw;gap:2.6cqw}
+.C:not(.five) .pin{left:2.2cqw}.C:not(.five) .pin:last-child{left:auto;right:2.2cqw}
+.compact .tray{bottom:1.7cqw;transform:translateX(-50%) scale(.80);transform-origin:center bottom}
+.compact .slot{padding-block:1cqw}
+section.closeup{grid-template-columns:1fr;max-width:690px;margin:auto}
+section.closeup article{width:100%;max-width:none}
+section.closeup .screen{max-height:290px}section.closeup .scene{position:absolute;bottom:0;left:0}
+section.closeup article{container-type:inline-size}
+@media(max-width:780px){section.closeup .screen{height:40cqw}section.closeup .tray{zoom:1.015}}
+section.closeup .screen{height:39cqw}
+.screen img{aspect-ratio:1080/2280}
+#zoom{padding:7px 12px;border:1px solid #bca9bf;border-radius:13px}#zoom[aria-pressed=true]{background:#49305b;color:white}
+</style></head><body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute"><defs>
+<linearGradient id="brass" x1="0" y1="0" x2=".4" y2="1"><stop stop-color="#fff7ba"/><stop offset=".54" stop-color="#fcb44b"/><stop offset="1" stop-color="#b75b26"/></linearGradient>
+<linearGradient id="aqua" x1="0" y1="0" x2=".4" y2="1"><stop stop-color="#d5fffc"/><stop offset=".54" stop-color="#61d8d0"/><stop offset="1" stop-color="#27868c"/></linearGradient>
+<linearGradient id="rose" x1="0" y1="0" x2=".4" y2="1"><stop stop-color="#ffd8dc"/><stop offset=".54" stop-color="#ff879c"/><stop offset="1" stop-color="#ba426c"/></linearGradient>
+<linearGradient id="steel" x1="0" y1="0" x2=".4" y2="1"><stop stop-color="#ffffff"/><stop offset=".54" stop-color="#d5e2fa"/><stop offset="1" stop-color="#8497c7"/></linearGradient>
+<linearGradient id="wood" x1="0" y1="0" x2=".4" y2="1"><stop stop-color="#ffcb83"/><stop offset=".54" stop-color="#d47c41"/><stop offset="1" stop-color="#944438"/></linearGradient>
+<linearGradient id="blue" x1="0" y1="0" x2=".4" y2="1"><stop stop-color="#c9ecff"/><stop offset=".54" stop-color="#62addf"/><stop offset="1" stop-color="#59569f"/></linearGradient>
+<symbol id="lens" viewBox="0 0 100 100">
+<g stroke="#773e46" stroke-width="4">
+<path d="M50 59L62 47 91 76Q99 85 91 92T75 92Z" fill="url(#rose)"/>
+<path d="M49 60L62 47 73 58 59 72Z" fill="url(#brass)"/>
+<circle cx="38" cy="38" r="32" fill="url(#brass)"/><circle cx="38" cy="38" r="23.5" fill="url(#aqua)" stroke="#956349" stroke-width="3"/>
+</g><path d="M16 20Q29 4 48 11M23 31Q26 23 36 21M72 66L88 82" stroke="#fff9df" stroke-width="5" fill="none" stroke-linecap="round"/>
+<path d="M46 26Q47 39 58 40Q47 42 46 54Q44 42 33 40Q44 39 46 26" fill="white"/>
+</symbol>
+<symbol id="thimble" viewBox="0 0 100 100">
+<g transform="rotate(12 50 50)"><path d="M14 76L21 24Q22 7 50 7T79 24L86 76Q55 95 14 76Z" stroke="#49385c" stroke-width="4" fill="url(#aqua)"/>
+<path d="M27 20Q40 10 61 14" stroke="#effffa" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="28" cy="29" r="4" fill="#177a83"/><path d="M25 32q3 4 6 0" fill="none" stroke="#bcfff3" stroke-width="2"/><circle cx="42" cy="29" r="4" fill="#177a83"/><path d="M39 32q3 4 6 0" fill="none" stroke="#bcfff3" stroke-width="2"/><circle cx="56" cy="29" r="4" fill="#177a83"/><path d="M53 32q3 4 6 0" fill="none" stroke="#bcfff3" stroke-width="2"/><circle cx="70" cy="29" r="4" fill="#177a83"/><path d="M67 32q3 4 6 0" fill="none" stroke="#bcfff3" stroke-width="2"/>
+<circle cx="32" cy="41" r="4" fill="#177a83"/><path d="M29 44q3 4 6 0" fill="none" stroke="#bcfff3" stroke-width="2"/><circle cx="46" cy="41" r="4" fill="#177a83"/><path d="M43 44q3 4 6 0" fill="none" stroke="#bcfff3" stroke-width="2"/><circle cx="60" cy="41" r="4" fill="#177a83"/><path d="M57 44q3 4 6 0" fill="none" stroke="#bcfff3" stroke-width="2"/><circle cx="74" cy="41" r="4" fill="#177a83"/><path d="M71 44q3 4 6 0" fill="none" stroke="#bcfff3" stroke-width="2"/>
+<circle cx="28" cy="53" r="4" fill="#177a83"/><path d="M25 56q3 4 6 0" fill="none" stroke="#bcfff3" stroke-width="2"/><circle cx="42" cy="53" r="4" fill="#177a83"/><path d="M39 56q3 4 6 0" fill="none" stroke="#bcfff3" stroke-width="2"/><circle cx="56" cy="53" r="4" fill="#177a83"/><path d="M53 56q3 4 6 0" fill="none" stroke="#bcfff3" stroke-width="2"/><circle cx="70" cy="53" r="4" fill="#177a83"/><path d="M67 56q3 4 6 0" fill="none" stroke="#bcfff3" stroke-width="2"/>
+<circle cx="32" cy="65" r="4" fill="#177a83"/><path d="M29 68q3 4 6 0" fill="none" stroke="#bcfff3" stroke-width="2"/><circle cx="46" cy="65" r="4" fill="#177a83"/><path d="M43 68q3 4 6 0" fill="none" stroke="#bcfff3" stroke-width="2"/><circle cx="60" cy="65" r="4" fill="#177a83"/><path d="M57 68q3 4 6 0" fill="none" stroke="#bcfff3" stroke-width="2"/><circle cx="74" cy="65" r="4" fill="#177a83"/><path d="M71 68q3 4 6 0" fill="none" stroke="#bcfff3" stroke-width="2"/>
+<path d="M15 68Q50 80 85 68C92 67 94 81 87 85Q50 99 13 85C5 81 8 67 15 68Z" fill="url(#brass)" stroke="#844244" stroke-width="4"/>
+<path d="M16 75L34 79" stroke="#fff3c1" fill="none" stroke-linecap="round" stroke-width="4"/>
+<path d="M50 76C41 65 29 79 50 89C71 79 59 65 50 76" fill="url(#rose)" stroke="#a84355" stroke-width="2"/></g></symbol>
+<symbol id="snip" viewBox="0 0 100 100"><g transform="rotate(16 50 50)" stroke-width="4" stroke-linejoin="round">
+<path d="M31 68L69 5Q77 9 70 29L45 76Z" fill="url(#steel)" stroke="#4b4059"/>
+<path d="M68 70L28 5Q20 9 28 30L55 76Z" fill="url(#steel)" stroke="#4b4059"/>
+<path d="M29 15L47 45M67 15L54 37" fill="none" stroke="white"/>
+<path fill-rule="evenodd" fill="url(#rose)" stroke="#82364e" d="M47 70C38 42 3 58 10 81C16 102 54 101 47 70ZM36 74C39 85 24 87 21 78C18 68 33 63 36 74ZM53 70C62 42 97 58 90 81C84 102 46 101 53 70ZM64 74C61 85 76 87 79 78C82 68 67 63 64 74Z"/>
+<circle cx="50" cy="49" r="9" fill="url(#brass)" stroke="#784344"/><circle cx="48" cy="46" r="3" fill="#fff5b1" stroke="none"/>
+<path d="M15 70Q18 62 26 62M64 64Q72 58 79 62" stroke="#ffe3d5" stroke-linecap="round" fill="none"/></g></symbol>
+<symbol id="scope" viewBox="0 0 100 100"><g transform="rotate(-32 50 50)" stroke="#523952" stroke-width="4" stroke-linejoin="round">
+<rect x="5" y="37" width="48" height="28" rx="6" fill="url(#brass)"/><rect x="27" y="31" width="42" height="40" rx="6" fill="url(#blue)"/><rect x="55" y="25" width="32" height="52" rx="6" fill="url(#brass)"/><ellipse cx="83" cy="51" rx="14" ry="28" fill="url(#wood)"/><ellipse cx="84" cy="51" rx="9" ry="20" fill="url(#aqua)"/><rect x="2" y="32" width="13" height="38" rx="6" fill="url(#wood)"/><path d="M33 38H48M60 32H73M85 38V46" fill="none" stroke="#fff9dd" stroke-linecap="round"/></g></symbol>
+<symbol id="stop" viewBox="0 0 100 100"><g transform="rotate(-15 50 50)"><circle cx="50" cy="53" r="41" fill="#974c3f" stroke="#633647" stroke-width="4"/><circle cx="50" cy="48" r="41" fill="url(#wood)" stroke="#703c46" stroke-width="4"/><circle cx="50" cy="48" r="29" fill="url(#brass)" stroke="#904637" stroke-width="4"/><path d="M21 26Q33 10 52 13" fill="none" stroke="#fff3c2" stroke-linecap="round" stroke-width="4"/>
+<g fill="#753349"><circle cx="39" cy="37" r="7"/><circle cx="61" cy="37" r="7"/><circle cx="39" cy="59" r="7"/><circle cx="61" cy="59" r="7"/></g>
+<path d="M39 37L61 59M39 59L61 37" stroke="#fff5cf" stroke-width="7" stroke-linecap="round"/></g></symbol>
+</defs></svg>
+<main>
+<header><span class="brand">Plush Parade &nbsp; / &nbsp; Maple Workshop</span><a href="../index.html#next">Developer handbook ↗</a></header>
+<div class="intro"><h1>Choose the Sewing Tray</h1><p>Tap a tool to compare its selected state across all three designs. Tap it again to cancel.</p></div>
+<nav aria-label="Preview controls">
+<div class="controls">Level<div class="seg" id="levels"><button>1</button><button>2</button><button>3</button></div></div>
+<div class="controls">Tools<div class="seg" id="amount"><button>3</button><button>5</button></div></div>
+<div class="controls">State<div class="seg" id="state"><button>Ready</button><button>Targeting</button><button>Spent</button><button>Tutorial</button></div></div>
+<div class="controls"><button id="zoom" aria-pressed="false">Close-up</button><button id="reset">Reset</button></div>
+</nav>
+<section aria-label="Tray options"></section>
+<footer>Visual study · Seed 427 · Unity captures at 1080 × 2280. The lower decorations hide where space is tight. The overlays illustrate UI states independently of the puzzle and unlock rules. Five tools shows the development layout without its debug controls. The vector icons stand in for future Blender renders.</footer>
+</main>
+<script>
+const variants=[
+ ['A','Padded cushion','Cream keys on lavender padding. The high contrast keeps the icons and counters easy to read.'],
+ ['B','Button garland','Round fabric buttons sit on a narrow ribbon. Each color helps distinguish a tool at a glance.'],
+ ['C','Maple tool case','A wood frame surrounds quilted fabric. Centered counters leave more room between tools.']
+];
+const tools=[
+ ['lens','Hint','#9adbd3','#207872','Try the highlighted group.'],
+ ['thimble','Thimble','#ffdb95','#955125','Choose a group to send one toy.'],
+ ['snip','Scissors','#ffadc1','#a33862','Choose an exposed stitch.'],
+ ['scope','Spyglass','#b8d7ff','#465baa','Preview one conveyor lap.'],
+ ['stop','Stopper','#c7aff0','#62488a','Choose a box to skip one catch.']
+];
+let level=3,number=3,state=0,selected=-1;
+const $=s=>document.querySelector(s);
+function render(){
+ for(const [id,index] of [['levels',level-1],['amount',number===3?0:1],['state',state]])
+  Array.from($('#'+id).children).forEach((el,i)=>el.setAttribute('aria-pressed',i===index));
+ $('section').innerHTML=variants.map(([v,name,sub])=>`<article class="${v} ${level===2 && number===3?'compact':''} ${number===5?'five':''}"><div class="heading"><span class="letter">${v}</span><h2>${name}</h2></div>
+ <div class="screen"><img class="scene" width="1080" style="height:auto" alt="Level ${level} board" src="tray-${level>1 && (number===5 || state!==0) ? 'clear' : 'level'}-${level}.png">
+ <div class="tip">${state===1?tools[selected][4]:state===2?'Board tool used this attempt.':state===3?['Tap a box to send the outlined toys.','Thimble sends just one toy.','Stitched groups leave together.'][level-1]:''}</div>
+ <div class="tray"><span class="pin"></span>${tools.slice(0,number).map(([id,label,fill,rim],i)=>{
+ const status=state===2?(i===1?'spent':[2,4].includes(i)?'locked':'ready'):'ready';
+ return `<button class="slot" data-i="${i}" data-state="${status}" aria-label="${name} · ${label} · ${status}" title="${label}" aria-pressed="${selected===i}" style="--felt:${fill};--rim:${rim}"><svg aria-hidden="true" viewBox="0 0 100 100"><use href="#${id}"/></svg><span class="count">${status==='spent'?0:1}</span></button>`
+ }).join('')}<span class="pin"></span></div></div><p>${sub}</p></article>`).join('');
+}
+$('#levels').onclick=e=>{if(e.target.tagName==='BUTTON'){level=+e.target.textContent;render()}};
+$('#amount').onclick=e=>{if(e.target.tagName==='BUTTON'){number=+e.target.textContent;if(selected>=number){state=0;selected=-1}render()}};
+$('#state').onclick=e=>{if(e.target.tagName==='BUTTON'){state=[...e.currentTarget.children].indexOf(e.target);selected=state===1?1:-1;render()}};
+$('#zoom').onclick=()=>$('#zoom').setAttribute('aria-pressed',$('section').classList.toggle('closeup'));
+$('#reset').onclick=()=>{$('section').classList.remove('closeup');$('#zoom').setAttribute('aria-pressed',false);level=3;number=3;state=0;selected=-1;render()};
+$('section').onclick=e=>{
+ const el=e.target.closest('.slot');if(!el || el.dataset.state!=='ready')return;
+ const i=+el.dataset.i,v=el.closest('article').classList[0];
+ selected=selected===i?-1:i;state=selected<0?0:1;render();
+ if(!e.detail) $('.'+v+' [data-i="'+i+'"]').focus({preventScroll:true});
+};
+render();
+</script></body></html>
